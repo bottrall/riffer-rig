@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-require_relative '../../docs-site/public_api'
+require_relative '../../rakelib/public_api'
 
-describe 'docs-site/public_api.rb' do
+describe 'rakelib/public_api.rb' do
   sig = File.expand_path('../fixtures/public_api/sig', __dir__)
   loaded = nil
 

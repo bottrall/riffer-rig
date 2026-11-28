@@ -45,6 +45,9 @@ jobs:
         with:
           name: site
           path: _site
+      # Without it GitHub Pages runs Jekyll, which turns the guides' .md copies
+      # into HTML.
+      - run: touch _site/.nojekyll
       - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           branch: gh-pages

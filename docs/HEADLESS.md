@@ -56,7 +56,7 @@ With follow-up turns, the code is the last turn's.
 
 `--json` replaces the reply text on stdout with one JSON object per line, one for every event of the run. Each record is flat: the event's fields plus a `type`.
 
-```json
+```jsonl
 {"type":"session_start","id":"0198…","reason":"new"}
 {"role":"assistant","content":"Reading the failing test first.","type":"text_done"}
 {"role":"assistant","item_id":"call_1","call_id":"call_1","name":"read","arguments":"{\"path\":\"x\"}","type":"tool_call_done"}
