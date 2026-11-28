@@ -22,8 +22,5 @@ group :development, :test do
 
   gem 'webrick', require: false
 
-  gem 'kramdown', require: false
-  gem 'kramdown-parser-gfm', require: false
-  # kramdown's rouge integration trips deprecation warnings on rouge 5.
-  gem 'rouge', '~> 5.1', require: false
+  gem 'bearings', '~> 0.2', require: false
 end

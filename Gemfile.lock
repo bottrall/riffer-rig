@@ -22,6 +22,11 @@ GEM
       standardwebhooks (~> 1.0)
     ast (2.4.3)
     base64 (0.3.0)
+    bearings (0.2.0)
+      kramdown (~> 2.6)
+      kramdown-parser-gfm (~> 1.1)
+      rouge (~> 5.1)
+      zeitwerk (~> 2.8)
     bigdecimal (4.1.3)
     coderay (1.1.3)
     concurrent-ruby (1.3.8)
@@ -63,7 +68,7 @@ GEM
       hana (~> 1.3)
       regexp_parser (~> 2.0)
       simpleidn (~> 0.2)
-    kramdown (2.5.2)
+    kramdown (2.6.1)
       rexml (>= 3.4.4)
     kramdown-parser-gfm (1.1.0)
       kramdown (~> 2.0)
@@ -199,17 +204,15 @@ PLATFORMS
 
 DEPENDENCIES
   anthropic (~> 1.78)
+  bearings (~> 0.2)
   guard
   guard-shell
-  kramdown
-  kramdown-parser-gfm
   minitest (~> 6.0)
   openai (~> 0.103)
   rake (~> 13.0)
   rbs (~> 4.2)
   rbs-inline (~> 0.14)
   riffer-rig!
-  rouge (~> 5.1)
   rubocop-bottrall (~> 0.1)
   steep (~> 2.1)
   webrick
@@ -219,6 +222,7 @@ CHECKSUMS
   anthropic (1.82.0) sha256=4226ee819e35373e18eeffd49d65fbd3cd5f1daceef0e8670254627ca3146fb0
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
+  bearings (0.2.0) sha256=655b7ab9d2cb3beed28d3c6874dcc272c18f0fa79105a268f474aa750fce8ae6
   bigdecimal (4.1.3) sha256=61ebe1e5e559bdc3cc6f2c0ee7f427321fc838f59611c294356eb04d6e21cf66
   bundler (4.0.24) sha256=16ca64e20816a0cf151a948fb141d788602996d2b4d73577b74388fe84fa98bc
   coderay (1.1.3) sha256=dc530018a4684512f8f38143cd2a096c9f02a1fc2459edcfe534787a7fc77d4b
@@ -241,7 +245,7 @@ CHECKSUMS
   io-console (0.9.5) sha256=83dd9bbf4c4680416629245b39cd4212eb5f4d9a4ea91804870c1f6b846414d5
   json (3.1.0) sha256=3ce7ccf8fde58960177a3a756c31f292a4c1e1dedee884547096a5b0604e3bd8
   json_schemer (2.5.0) sha256=2f01fb4cce721a4e08dd068fc2030cffd0702a7f333f1ea2be6e8991f00ae396
-  kramdown (2.5.2) sha256=1ba542204c66b6f9111ff00dcc26075b95b220b07f2905d8261740c82f7f02fa
+  kramdown (2.6.1) sha256=fbef3479b69c875aacb118dde77a40d6cc3a91e2c1d505a4c3f3f9e92d142641
   kramdown-parser-gfm (1.1.0) sha256=fb39745516427d2988543bf01fc4cf0ab1149476382393e0e9c48592f6581729
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
   lint_roller (1.1.0) sha256=2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87

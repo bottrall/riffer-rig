@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'bearings/rake'
 require 'fileutils'
 require 'rake/testtask'
 require 'rbconfig'
@@ -7,6 +8,8 @@ require 'rubocop/rake_task'
 require 'tmpdir'
 
 GEMSPEC = 'riffer-rig.gemspec'
+
+Bearings::Rake.install
 
 # bin/test passes TEST as a comma-separated list of files and globs, and
 # Rake::TestTask would read it as one glob, so it's taken out of ENV and split.
@@ -52,7 +55,7 @@ PUBLIC_API = 'docs/PUBLIC_API.md'
 
 def public_api_entries
   require 'yaml'
-  require_relative 'docs-site/public_api'
+  require_relative 'rakelib/public_api'
   PublicApi.entries(YAML.safe_load_file('public_api.yml'))
 end
 
@@ -131,26 +134,6 @@ end
 
 desc 'Check the signatures, the public API document and the RBS collection are current, then type-check'
 task typecheck: %w[rbs:check api:check rbs:collection_check rbs:lint_manual steep:check]
-
-namespace :docs do
-  desc 'Build the docs site (landing, guides, 404, assets) into _site/'
-  task :site do
-    ruby 'docs-site/build.rb'
-  end
-
-  desc 'Build the full docs tree and validate all internal links and anchors'
-  task check: :site do
-    ruby 'docs-site/check.rb'
-  end
-
-  desc 'Build the docs site and serve it at http://localhost:8000'
-  task serve: :site do
-    ruby '-run -e httpd _site -p 8000'
-  end
-end
-
-desc 'Build the full deployable docs tree into _site/'
-task docs: 'docs:site'
 
 namespace :gemspec do
   desc 'Fail if the gemspec depends on a provider SDK at runtime'

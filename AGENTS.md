@@ -22,10 +22,10 @@ Everything runs through its `bin/` script, never a tool directly (`rake`, `ruboc
 
 - **Entry point.** `lib/riffer/rig.rb` sets up Zeitwerk (file paths match constant names) and defines `Riffer::Rig`. Code uses the compact style (`module Riffer::Rig::Tools::Read`). The one exception is `lib/riffer/rig/version.rb`, which nests because the gemspec loads it before riffer.
 - **Executable.** `exe/riffer` starts `Riffer::Rig::CLI`, and the gemspec ships it as the `riffer` command.
-- **Tests.** Minitest with the spec DSL (`describe` / `it`, `assert_*`). `test/riffer/rig/` mirrors `lib/riffer/rig/`, shared fakes and helpers live in `test/support/`, fixtures in `test/fixtures/<topic>/`, and `test/docs-site/` covers the docs build.
+- **Tests.** Minitest with the spec DSL (`describe` / `it`, `assert_*`). `test/riffer/rig/` mirrors `lib/riffer/rig/`, shared fakes and helpers live in `test/support/`, fixtures in `test/fixtures/<topic>/`, and `test/rakelib/` covers the Rakefile's helpers in `rakelib/`.
 - **Signatures.** `sig/generated/`, `sig/manual/` and `sig/_private/`, as in [Ruby typing](#ruby-typing). Other gems' signatures come from `rbs collection` (`rbs_collection.yaml` plus the committed lockfile). `bin/setup` installs them, and `bin/typecheck` fails if the lockfile is stale. Bump the pinned collection revision deliberately, with `bundle exec rbs collection update`.
 - **Public API.** `public_api.yml` lists the public constants and methods, so changing the public surface means editing it. `bin/generate` renders it, with the signatures in `sig/`, into `docs/PUBLIC_API.md`, and `bin/typecheck` fails when that file is stale or a guide names a `Riffer::Rig` constant the list leaves out.
-- **Docs.** The guides are `docs/*.md`. `docs-site/` builds them, with the landing page, into `_site/`, which `bin/docs` writes and the `docs` workflow deploys to GitHub Pages.
+- **Docs.** The guides are `docs/*.md`. [bearings](https://github.com/bottrall/bearings) builds them into `_site/` from `docs-site/`: the manifest that lists every guide, the layout, the landing and 404 templates, and the files it copies into the site as they are. `bin/docs` writes `_site/`, `bin/docs --check` also runs bearings' checks, and the `docs` workflow deploys the site to GitHub Pages.
 - **Build.** `bin/build` fails before building if the gemspec depends on a provider SDK (`anthropic`, `openai`, `aws-sdk-bedrockruntime`) at runtime. Those gems are development dependencies only.
 
 ### Where code goes
