@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -301,7 +305,8 @@
 
 <p>The model never has to poll for the exit: riffer-rig tells it, with a notice holding the command, the exit status (or the signal that killed it), the duration, the output path and the last 2,000 bytes of output:</p>
 
-<pre><code class="language-text">&lt;background-job id="a1b2c3d4" status="completed" exit-code="0" duration="12.3s"&gt;
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">&lt;background-job id="a1b2c3d4" status="completed" exit-code="0" duration="12.3s"&gt;
 &lt;command&gt;make build&lt;/command&gt;
 &lt;output-path&gt;/tmp/jobs/a1b2c3d4&lt;/output-path&gt;
 &lt;output-tail&gt;
@@ -310,14 +315,17 @@ done
 &lt;/output-tail&gt;
 &lt;/background-job&gt;
 </code></pre>
+</div>
 
 <p>When the model hears depends on what the session is doing when the job exits:</p>
 
-<pre><code class="language-text">  a turn running                    idle               the next turn
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">  a turn running                    idle               the next turn
  |=============================|   |----------------|  |============
           ^                    ^          ^
           1                    2          3
 </code></pre>
+</div>
 
 <table>
   <thead>
@@ -387,7 +395,8 @@ done
 
 <p>Register a tool with the same identifier from a later extension:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">SandboxedBash</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Tool</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">SandboxedBash</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Tool</span>
   <span class="n">identifier</span> <span class="s1">'bash'</span>
   <span class="n">description</span> <span class="s1">'Run a shell command inside the sandbox.'</span>
 
@@ -402,7 +411,8 @@ done
 <span class="k">end</span>
 
 <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="p">.</span><span class="nf">extension</span><span class="p">(</span><span class="s1">'sandbox'</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">rig</span><span class="o">|</span> <span class="n">rig</span><span class="p">.</span><span class="nf">tool</span> <span class="no">SandboxedBash</span> <span class="p">}</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>The later registration <a href="/guides/extensions/#bundled-extensions-and-replacement">takes the earlier tool’s place</a>. Replacement is per identifier: a replaced <code>bash</code> leaves <code>bash_output</code> and <code>bash_kill</code> registered, acting on the jobs in the session’s job registry, where a replacement can <a href="/guides/embedding/#starting-jobs-from-your-own-tool">register its own</a>.</p>
 

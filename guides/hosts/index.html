@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -178,7 +182,8 @@
 
 <h2 id="a-minimal-host">A minimal host</h2>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">require</span> <span class="s1">'riffer/rig'</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">require</span> <span class="s1">'riffer/rig'</span>
 
 <span class="k">class</span> <span class="nc">ConsoleHost</span>
   <span class="kp">include</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Hosts</span><span class="o">::</span><span class="no">NonInteractive</span>
@@ -210,7 +215,8 @@
 <span class="k">end</span>
 
 <span class="n">runtime</span><span class="p">.</span><span class="nf">close</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p><code>cancel</code> is called from a new thread because it takes a lock, which Ruby doesn’t allow inside a signal handler. This host can’t ask questions, so a missing model or credential raises a <a href="/guides/embedding/#building-a-runtime-with-the-loader"><code>ConfigurationError</code></a> at startup, and an untrusted project <code>rig.rb</code> is skipped.</p>
 
@@ -319,7 +325,7 @@
 
 <p>A host that offers <code>/exit</code>, <code>/new</code>, <code>/resume</code> or <code>/help</code> implements them itself: they end, replace or describe the Runtime. A host that swaps one Runtime for another closes the old one and subscribes again on the new one.</p>
 
-<p>Use only the public API of the Runtime, the Loader, the host classes and the events; anything else a host needs should become part of that API, so every embedder gets it.</p>
+<p>Use only the <a href="/guides/public-api/">public API</a> of the Runtime, the Loader, the host classes and the events; anything else a host needs should become part of that API, so every embedder gets it.</p>
 
 <h2 id="the-shipped-hosts">The shipped hosts</h2>
 

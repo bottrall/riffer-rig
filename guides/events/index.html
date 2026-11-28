@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -168,7 +172,7 @@
             </ul>
           </nav>
           
-<p>A turn streams events: riffer’s <a href="https://riffer.ai/guides/stream-events/">stream events</a> unchanged — text and reasoning deltas, tool calls, token usage — plus riffer-rig’s own events below. <code>Runtime#prompt</code> yields them, <a href="/guides/headless/#the-ndjson-stream---json"><code>--json</code></a> prints them, and a <a href="/guides/hosts/">host</a> renders them. Match on the events you know and ignore the rest; new events can be added in a minor release.</p>
+<p>A turn streams events: riffer’s <a href="https://riffer.ai/guides/stream-events/">stream events</a> unchanged — text and reasoning deltas, tool calls, token usage — plus riffer-rig’s own events below. <code>Runtime#prompt</code> yields them, <a href="/guides/headless/#the-ndjson-stream---json"><code>--json</code></a> prints them, and a <a href="/guides/hosts/">host</a> renders them. Match on the events you know and ignore the rest; new events can be added in a <a href="/guides/public-api/">minor release</a>.</p>
 
 <p>Every rig event has <code>type</code>, its snake_case name, and <code>to_h</code>, its fields with the type included, so each one prints as a JSON record as-is.</p>
 
@@ -237,7 +241,8 @@
 
 <p>When the model asks for tools, riffer first announces every call of the response with <code>ToolCallDone</code>. The tools then run one at a time, each between a <code>before_tool_call</code> and an <code>after_tool_call</code>:</p>
 
-<pre><code class="language-text">model response
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">model response
   ├─ ToolCallDone        call 1
   ├─ ToolCallDone        call 2
   ├─ before_tool_call    call 1 ─┐
@@ -248,6 +253,7 @@
   └─ after_tool_call     call 2 ─┘
 next model response
 </code></pre>
+</div>
 
 <p>Every call gets exactly one <code>after_tool_call</code>, whatever happened to it:</p>
 

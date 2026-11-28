@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -178,7 +182,7 @@
             </ul>
           </nav>
           
-<p><code>Riffer::Rig::Runtime</code> runs the agent inside any Ruby process. It never prints, never reads the filesystem and assumes no terminal: everything the shipped hosts can do goes through the same API described here.</p>
+<p><code>Riffer::Rig::Runtime</code> runs the agent inside any Ruby process. It never prints, never reads the filesystem and assumes no terminal: everything the shipped hosts can do goes through the same API described here. <a href="/guides/public-api/">Public API</a> lists its signatures.</p>
 
 <p>There are two ways to get one:</p>
 
@@ -189,8 +193,10 @@
 
 <h2 id="building-a-runtime-with-the-loader">Building a Runtime with the Loader</h2>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Loader</span><span class="p">.</span><span class="nf">runtime</span><span class="p">(</span><span class="ss">cwd: </span><span class="no">Dir</span><span class="p">.</span><span class="nf">pwd</span><span class="p">,</span> <span class="ss">host: </span><span class="no">MyHost</span><span class="p">.</span><span class="nf">new</span><span class="p">)</span>
-</code></pre></div></div>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Loader</span><span class="p">.</span><span class="nf">runtime</span><span class="p">(</span><span class="ss">cwd: </span><span class="no">Dir</span><span class="p">.</span><span class="nf">pwd</span><span class="p">,</span> <span class="ss">host: </span><span class="no">MyHost</span><span class="p">.</span><span class="nf">new</span><span class="p">)</span>
+</code></pre></div>  </div>
+</div>
 
 <p>The Loader reads the <a href="/guides/configuration/">settings</a>, picks the <a href="/guides/configuration/#where-each-value-comes-from">model</a>, ensures its <a href="/guides/providers/overview/#sdk-gems">SDK gem</a>, resolves its <a href="/guides/configuration/#where-each-value-comes-from">credentials</a>, loads the bundled extensions and the <a href="/guides/extensions/#the-rigrb-files"><code>rig.rb</code> files</a>, and builds the Runtime. It also adds the <code>/reload</code> command, <code>/trace</code> when the session is saved, and <a href="/guides/reloading/">automatic reloading</a>.</p>
 
@@ -260,19 +266,23 @@
 
 <p>The host is asked only when its <code>capabilities</code> include <code>:ask</code>. Anything the Loader can’t settle raises <code>Riffer::Rig::Loader::ConfigurationError</code>, whose message is written for the user: no model and no way to ask, an unknown provider, an invalid <code>RIFFER_MODEL</code> or reasoning level, a missing credential or SDK gem, or a settings or <code>auth.json</code> file that doesn’t parse.</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">begin</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">begin</span>
   <span class="n">runtime</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Loader</span><span class="p">.</span><span class="nf">runtime</span><span class="p">(</span><span class="ss">cwd: </span><span class="no">Dir</span><span class="p">.</span><span class="nf">pwd</span><span class="p">,</span> <span class="ss">host: </span><span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Hosts</span><span class="o">::</span><span class="no">Null</span><span class="p">.</span><span class="nf">new</span><span class="p">)</span>
 <span class="k">rescue</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Loader</span><span class="o">::</span><span class="no">ConfigurationError</span> <span class="o">=&gt;</span> <span class="n">e</span>
   <span class="nb">warn</span> <span class="n">e</span><span class="p">.</span><span class="nf">message</span>
   <span class="nb">exit</span> <span class="mi">2</span>
 <span class="k">end</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <h3 id="loader-options">Loader options</h3>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">options</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Loader</span><span class="o">::</span><span class="no">Options</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">model: </span><span class="s1">'anthropic/claude-sonnet-4-6'</span><span class="p">,</span> <span class="ss">skills: </span><span class="kp">false</span><span class="p">)</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">options</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Loader</span><span class="o">::</span><span class="no">Options</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">model: </span><span class="s1">'anthropic/claude-sonnet-4-6'</span><span class="p">,</span> <span class="ss">skills: </span><span class="kp">false</span><span class="p">)</span>
 <span class="n">runtime</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Loader</span><span class="p">.</span><span class="nf">runtime</span><span class="p">(</span><span class="ss">cwd: </span><span class="no">Dir</span><span class="p">.</span><span class="nf">pwd</span><span class="p">,</span> <span class="ss">host: </span><span class="no">MyHost</span><span class="p">.</span><span class="nf">new</span><span class="p">,</span> <span class="ss">options: </span><span class="n">options</span><span class="p">)</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>Every keyword is optional, and each matches a <a href="/guides/cli/#flags">command-line flag</a>:</p>
 
@@ -325,12 +335,14 @@
 
 <h2 id="constructing-a-runtime">Constructing a Runtime</h2>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Runtime</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Runtime</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
   <span class="s1">'anthropic/claude-sonnet-4-6'</span><span class="p">,</span>
   <span class="ss">extensions: </span><span class="p">[</span><span class="o">*</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="p">.</span><span class="nf">bundled</span><span class="p">,</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="p">.</span><span class="nf">extension</span><span class="p">(</span><span class="s1">'my_ext'</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">rig</span><span class="o">|</span> <span class="n">rig</span><span class="p">.</span><span class="nf">tool</span> <span class="no">MyTool</span> <span class="p">}],</span>
   <span class="ss">host: </span><span class="no">MyHost</span><span class="p">.</span><span class="nf">new</span><span class="p">,</span>
 <span class="p">)</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>The model is positional; everything else is an optional keyword. Provider credentials reach riffer through <code>Riffer.config</code>, one set per process: resolve them with <a href="#credentials"><code>Credentials.install</code></a>, or set them yourself with <code>Riffer.configure</code>.</p>
 
@@ -444,21 +456,25 @@
 
 <p><code>prompt(text)</code> runs one turn on the calling thread. With a block it yields each <a href="/guides/events/">event</a> as it happens; without one it returns an <code>Enumerator</code>:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span><span class="p">.</span><span class="nf">prompt</span><span class="p">(</span><span class="s1">'Explain this repository'</span><span class="p">)</span> <span class="k">do</span> <span class="o">|</span><span class="n">event</span><span class="o">|</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span><span class="p">.</span><span class="nf">prompt</span><span class="p">(</span><span class="s1">'Explain this repository'</span><span class="p">)</span> <span class="k">do</span> <span class="o">|</span><span class="n">event</span><span class="o">|</span>
   <span class="k">case</span> <span class="n">event</span>
   <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">TextDelta</span> <span class="k">then</span> <span class="nb">print</span> <span class="n">event</span><span class="p">.</span><span class="nf">content</span>
   <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">ToolCallDone</span> <span class="k">then</span> <span class="nb">puts</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">[tool: </span><span class="si">#{</span><span class="n">event</span><span class="p">.</span><span class="nf">name</span><span class="si">}</span><span class="s2">]"</span>
   <span class="k">end</span>
 <span class="k">end</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p><code>ask(text)</code> runs a turn to completion and returns riffer’s <code>Riffer::Agent::Response</code>:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">response</span> <span class="o">=</span> <span class="n">runtime</span><span class="p">.</span><span class="nf">ask</span><span class="p">(</span><span class="s1">'Fix the failing test'</span><span class="p">)</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">response</span> <span class="o">=</span> <span class="n">runtime</span><span class="p">.</span><span class="nf">ask</span><span class="p">(</span><span class="s1">'Fix the failing test'</span><span class="p">)</span>
 <span class="nb">puts</span> <span class="n">response</span><span class="p">.</span><span class="nf">content</span>
 <span class="nb">puts</span> <span class="n">response</span><span class="p">.</span><span class="nf">outcome</span><span class="p">.</span><span class="nf">reason</span>      <span class="c1"># :completed, :max_steps, :length, :interrupted, …</span>
 <span class="nb">puts</span> <span class="n">response</span><span class="p">.</span><span class="nf">token_usage</span><span class="o">&amp;</span><span class="p">.</span><span class="nf">cost</span>   <span class="c1"># this turn, in USD, when priced</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>One turn runs at a time per Runtime: a second <code>prompt</code>, <code>ask</code>, command or rebuild while one runs raises <code>Riffer::Rig::Runtime::BusyError</code>, and <code>busy?</code> tells another thread whether one is running. For parallel work, use more Runtimes in more threads.</p>
 
@@ -466,28 +482,34 @@
 
 <p>riffer prices each model call from the <a href="/guides/configuration/#catalog_files">catalog</a>. <code>tally</code> is the Runtime’s running total, a riffer <code>TokenUsage</code>, or <code>nil</code> before the first turn:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">catalog_files</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'catalog.json'</span><span class="p">]</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">catalog_files</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'catalog.json'</span><span class="p">]</span>
 <span class="n">runtime</span><span class="p">.</span><span class="nf">ask</span><span class="p">(</span><span class="s1">'Fix the failing test'</span><span class="p">).</span><span class="nf">token_usage</span><span class="p">.</span><span class="nf">cost</span> <span class="c1"># =&gt; this turn, in USD</span>
 <span class="n">runtime</span><span class="p">.</span><span class="nf">tally</span><span class="p">.</span><span class="nf">cost</span>                                    <span class="c1"># =&gt; every turn so far</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>Cache reads and writes count inside <code>input_tokens</code> and are priced at their own rates. A model with no catalog entry has a <code>cost</code> of <code>nil</code>, never zero. The Loader sets <code>catalog_files</code> from the settings; without the Loader, set it before the first request.</p>
 
 <p>The <code>cost</code> command shows the tally, then each turn:</p>
 
-<pre><code class="language-text">session   ↑4100 · ↓132 · cache_write:900 · cache_read:900 · ~$0.0109
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">session   ↑4100 · ↓132 · cache_write:900 · cache_read:900 · ~$0.0109
 turn 1    ↑2600 · ↓120 · cache_write:900 · cache_read:900 · ~$0.0063
 turn 2    ↑1500 · ↓12 · ~$0.0046
 </code></pre>
+</div>
 
 <h2 id="cancelling-a-turn">Cancelling a turn</h2>
 
 <p><code>cancel</code> stops the running turn. Call it from another thread — a UI thread, a request handler — while <code>prompt</code> or <code>ask</code> blocks; it returns at once, and the turn ends on its own thread.</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">turn</span> <span class="o">=</span> <span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="n">runtime</span><span class="p">.</span><span class="nf">prompt</span><span class="p">(</span><span class="s1">'refactor everything'</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">event</span><span class="o">|</span> <span class="n">render</span><span class="p">(</span><span class="n">event</span><span class="p">)</span> <span class="p">}</span> <span class="p">}</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">turn</span> <span class="o">=</span> <span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="n">runtime</span><span class="p">.</span><span class="nf">prompt</span><span class="p">(</span><span class="s1">'refactor everything'</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">event</span><span class="o">|</span> <span class="n">render</span><span class="p">(</span><span class="n">event</span><span class="p">)</span> <span class="p">}</span> <span class="p">}</span>
 <span class="n">runtime</span><span class="p">.</span><span class="nf">cancel</span>
 <span class="n">turn</span><span class="p">.</span><span class="nf">join</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <table>
   <thead>
@@ -520,22 +542,26 @@ turn 2    ↑1500 · ↓12 · ~$0.0046
 
 <p><code>run_command(name, args)</code> runs one on the calling thread and yields its events: <code>command_output</code> for each <code>ctx.say</code>, a whole turn’s events if the command starts one, and <code>notify</code> for anything reported. An unknown name, or a command that raises, is reported through the host and never raises from <code>run_command</code>.</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span><span class="p">.</span><span class="nf">run_command</span><span class="p">(</span><span class="s1">'log'</span><span class="p">,</span> <span class="s1">'5'</span><span class="p">)</span> <span class="k">do</span> <span class="o">|</span><span class="n">event</span><span class="o">|</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span><span class="p">.</span><span class="nf">run_command</span><span class="p">(</span><span class="s1">'log'</span><span class="p">,</span> <span class="s1">'5'</span><span class="p">)</span> <span class="k">do</span> <span class="o">|</span><span class="n">event</span><span class="o">|</span>
   <span class="k">case</span> <span class="n">event</span>
   <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Events</span><span class="o">::</span><span class="no">CommandOutput</span> <span class="k">then</span> <span class="nb">puts</span> <span class="n">event</span><span class="p">.</span><span class="nf">text</span>
   <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">TextDelta</span> <span class="k">then</span> <span class="nb">print</span> <span class="n">event</span><span class="p">.</span><span class="nf">content</span>
   <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Events</span><span class="o">::</span><span class="no">Notify</span> <span class="k">then</span> <span class="nb">warn</span> <span class="n">event</span><span class="p">.</span><span class="nf">message</span>
   <span class="k">end</span>
 <span class="k">end</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p><a href="/guides/hosts/#the-loop">Hosts</a> covers the commands a host implements itself.</p>
 
 <h2 id="switching-the-model-and-reasoning-level">Switching the model and reasoning level</h2>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span><span class="p">.</span><span class="nf">model</span> <span class="o">=</span> <span class="s1">'openai/gpt-5'</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span><span class="p">.</span><span class="nf">model</span> <span class="o">=</span> <span class="s1">'openai/gpt-5'</span>
 <span class="n">runtime</span><span class="p">.</span><span class="nf">reasoning</span> <span class="o">=</span> <span class="s1">'low'</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>Both apply from the next model call and keep the conversation, tally and tools. An invalid value raises <code>Riffer::ArgumentError</code> and changes nothing. The <code>model</code> command does more than the setter: it ensures the provider’s SDK gem and credentials first, refusing the switch if either is missing (<a href="/guides/configuration/#model">Configuration</a>).</p>
 
@@ -543,18 +569,22 @@ turn 2    ↑1500 · ↓12 · ~$0.0046
 
 <p><code>rebuild(extensions:, settings:)</code> replaces everything the extensions registered with what a new extension list registers. The Loader’s <code>/reload</code> uses it; an app with its own code reloading calls it directly:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Rails</span><span class="p">.</span><span class="nf">application</span><span class="p">.</span><span class="nf">reloader</span><span class="p">.</span><span class="nf">to_prepare</span> <span class="k">do</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Rails</span><span class="p">.</span><span class="nf">application</span><span class="p">.</span><span class="nf">reloader</span><span class="p">.</span><span class="nf">to_prepare</span> <span class="k">do</span>
   <span class="n">runtime</span><span class="p">.</span><span class="nf">rebuild</span><span class="p">(</span><span class="ss">extensions: </span><span class="p">[</span><span class="o">*</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="p">.</span><span class="nf">bundled</span><span class="p">,</span> <span class="no">MyApp</span><span class="p">.</span><span class="nf">rig_extension</span><span class="p">],</span> <span class="ss">settings: </span><span class="no">MyApp</span><span class="p">.</span><span class="nf">rig_settings</span><span class="p">)</span>
 <span class="k">end</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>The new extensions are loaded aside and swapped in only when all of them succeed. If any fails, <code>rebuild</code> raises its error and nothing changes — stricter than construction, which skips a failing extension. The conversation, tally, id, host, any model or reasoning switch and every other constructor keyword are kept. Extensions’ <a href="/guides/extensions/#the-rigon-seam">lifecycle hooks</a> run around the swap. <code>rebuild</code> runs between turns, or from a command or hook within one.</p>
 
 <h2 id="capping-the-loop">Capping the loop</h2>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Runtime</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s1">'anthropic/claude-sonnet-4-6'</span><span class="p">,</span> <span class="ss">max_steps: </span><span class="mi">8</span><span class="p">)</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Runtime</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s1">'anthropic/claude-sonnet-4-6'</span><span class="p">,</span> <span class="ss">max_steps: </span><span class="mi">8</span><span class="p">)</span>
 <span class="n">runtime</span><span class="p">.</span><span class="nf">ask</span><span class="p">(</span><span class="s1">'do the thing'</span><span class="p">).</span><span class="nf">outcome</span><span class="p">.</span><span class="nf">reason</span> <span class="c1"># =&gt; :max_steps if the cap stopped it</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p><code>max_steps:</code> caps the model calls in one run. The model’s partial output stays on the response. A turn continued for a <a href="#background-jobs">background job</a> starts a new run with its own cap, but the turn isn’t continued once its runs have used the cap between them.</p>
 
@@ -562,11 +592,13 @@ turn 2    ↑1500 · ↓12 · ~$0.0046
 
 <p>A Runtime saves to and restores from a plain hash. Storing it is up to you:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">File</span><span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="s1">'session.json'</span><span class="p">,</span> <span class="no">JSON</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="n">runtime</span><span class="p">.</span><span class="nf">to_h</span><span class="p">))</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">File</span><span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="s1">'session.json'</span><span class="p">,</span> <span class="no">JSON</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="n">runtime</span><span class="p">.</span><span class="nf">to_h</span><span class="p">))</span>
 
 <span class="n">snapshot</span> <span class="o">=</span> <span class="no">JSON</span><span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="no">File</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span><span class="s1">'session.json'</span><span class="p">),</span> <span class="ss">symbolize_names: </span><span class="kp">true</span><span class="p">)</span>
 <span class="n">runtime</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Runtime</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s1">'anthropic/claude-sonnet-4-6'</span><span class="p">,</span> <span class="ss">extensions: </span><span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="p">.</span><span class="nf">bundled</span><span class="p">,</span> <span class="ss">credentials: </span><span class="n">credentials</span><span class="p">,</span> <span class="ss">snapshot: </span><span class="n">snapshot</span><span class="p">)</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <table>
   <thead>
@@ -582,7 +614,7 @@ turn 2    ↑1500 · ↓12 · ~$0.0046
     </tr>
     <tr>
       <td><code>:messages</code></td>
-      <td>the conversation as riffer message hashes, system message first</td>
+      <td>the conversation as riffer message hashes, system messages first</td>
     </tr>
     <tr>
       <td><code>:model</code></td>
@@ -606,23 +638,30 @@ turn 2    ↑1500 · ↓12 · ~$0.0046
   <li>tool calls left without a result by a crash get an “interrupted” error and are never run;</li>
   <li>a saved model is used only if <code>credentials:</code> has its provider, otherwise the given model is used and the host is told;</li>
   <li>skills that no longer exist are dropped;</li>
+  <li>a snapshot whose messages don’t open with the system message rig builds at a session’s first turn (one saved before that turn) gets a fresh one at its first turn, and the reasoning in its messages is not replayed;</li>
   <li>the tally is recomputed from the messages.</li>
 </ul>
 
 <h2 id="observing-messages">Observing messages</h2>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span><span class="p">.</span><span class="nf">on_message</span> <span class="p">{</span> <span class="o">|</span><span class="n">message</span><span class="o">|</span> <span class="n">log</span><span class="p">.</span><span class="nf">puts</span><span class="p">(</span><span class="no">JSON</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="n">message</span><span class="p">.</span><span class="nf">to_h</span><span class="p">))</span> <span class="p">}</span>
-</code></pre></div></div>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span><span class="p">.</span><span class="nf">on_message</span> <span class="p">{</span> <span class="o">|</span><span class="n">message</span><span class="o">|</span> <span class="n">log</span><span class="p">.</span><span class="nf">puts</span><span class="p">(</span><span class="no">JSON</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="n">message</span><span class="p">.</span><span class="nf">to_h</span><span class="p">))</span> <span class="p">}</span>
+</code></pre></div>  </div>
+</div>
 
-<p><code>on_message</code> calls the block with each message the conversation gains — your prompt, each assistant reply, each tool result, each <a href="#background-jobs">background job notice</a> — as riffer <code>Riffer::Messages</code> objects, on the turn’s thread. This is how a store saves a session as it happens. The system message is not delivered, since it is rebuilt every turn.</p>
+<p><code>on_message</code> calls the block with each message the conversation gains — the <a href="/guides/instructions/">system messages</a> at the session’s first turn, your prompt, each assistant reply, each tool result, each <a href="#background-jobs">background job notice</a>, each <a href="/guides/instructions/#changes-during-a-session">context update</a> — as riffer <code>Riffer::Messages</code> objects, on the turn’s thread. This is how a store saves a session as it happens.</p>
+
+<p>A context update is a <code>Riffer::Rig::Runtime::ContextUpdate</code>, a user-role message whose <code>to_h</code> adds <code>context_update: true</code> and <code>sections</code>, the new text of each section that changed (<code>nil</code> for one that no longer applies), so anything reading saved messages can tell it from a prompt someone typed. A snapshot restores these as <code>ContextUpdate</code>s.</p>
 
 <h2 id="background-jobs">Background jobs</h2>
 
 <p><a href="/guides/tools/#background-jobs">Tools</a> describes jobs from the model’s side. A host has two ways to follow them:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span><span class="p">.</span><span class="nf">on_job_exit</span> <span class="p">{</span> <span class="o">|</span><span class="n">completion</span><span class="o">|</span> <span class="n">exits</span> <span class="o">&lt;&lt;</span> <span class="n">completion</span> <span class="p">}</span>  <span class="c1"># as each job exits</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span><span class="p">.</span><span class="nf">on_job_exit</span> <span class="p">{</span> <span class="o">|</span><span class="n">completion</span><span class="o">|</span> <span class="n">exits</span> <span class="o">&lt;&lt;</span> <span class="n">completion</span> <span class="p">}</span>  <span class="c1"># as each job exits</span>
 <span class="n">runtime</span><span class="p">.</span><span class="nf">running_job_count</span>                                  <span class="c1"># =&gt; 2</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p><code>on_job_exit</code> runs on a background thread, once per job, the moment it exits. Push the completion onto a queue rather than rendering or prompting from the block. The completion is a frozen <code>Riffer::Rig::Runtime::JobCompletion</code> with <code>job_id</code>, <code>command</code>, <code>exit_status</code> (<code>nil</code> if a signal ended it), <code>signal</code> (such as <code>"TERM"</code>), <code>duration</code>, <code>output_path</code> and <code>tail</code> (the last 2,000 bytes).</p>
 
@@ -632,14 +671,16 @@ turn 2    ↑1500 · ↓12 · ~$0.0046
 
 <p>A host whose model stops with jobs still running can wait and give the model a turn for each exit, as <a href="/guides/headless/#background-jobs">headless</a> does:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span><span class="p">.</span><span class="nf">prompt</span><span class="p">(</span><span class="s1">'run the three test suites in the background'</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">event</span><span class="o">|</span> <span class="n">render</span><span class="p">(</span><span class="n">event</span><span class="p">)</span> <span class="p">}</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span><span class="p">.</span><span class="nf">prompt</span><span class="p">(</span><span class="s1">'run the three test suites in the background'</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">event</span><span class="o">|</span> <span class="n">render</span><span class="p">(</span><span class="n">event</span><span class="p">)</span> <span class="p">}</span>
 <span class="k">while</span> <span class="n">runtime</span><span class="p">.</span><span class="nf">pending_jobs?</span>
   <span class="k">break</span> <span class="k">unless</span> <span class="n">runtime</span><span class="p">.</span><span class="nf">await_job_exit</span><span class="p">(</span><span class="ss">timeout: </span><span class="mi">600</span><span class="p">)</span>
 
   <span class="n">runtime</span><span class="p">.</span><span class="nf">follow_up</span> <span class="p">{</span> <span class="o">|</span><span class="n">event</span><span class="o">|</span> <span class="n">render</span><span class="p">(</span><span class="n">event</span><span class="p">)</span> <span class="p">}</span>
 <span class="k">end</span>
 <span class="n">runtime</span><span class="p">.</span><span class="nf">close</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <table>
   <thead>
@@ -676,14 +717,16 @@ turn 2    ↑1500 · ↓12 · ~$0.0046
 
 <p>A tool finds the Runtime’s job registry at <code>context[:jobs]</code>. A job registered there is one like any <code>bash</code> job: the model is told of its exit, <code>bash_output</code> and <code>bash_kill</code> act on it, and <code>close</code> stops it.</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">call</span><span class="p">(</span><span class="n">context</span><span class="p">:,</span> <span class="n">command</span><span class="p">:)</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">call</span><span class="p">(</span><span class="n">context</span><span class="p">:,</span> <span class="n">command</span><span class="p">:)</span>
   <span class="n">reader</span><span class="p">,</span> <span class="n">writer</span> <span class="o">=</span> <span class="no">IO</span><span class="p">.</span><span class="nf">pipe</span>
   <span class="n">pid</span> <span class="o">=</span> <span class="no">Process</span><span class="p">.</span><span class="nf">spawn</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="ss">pgroup: </span><span class="kp">true</span><span class="p">,</span> <span class="ss">in: </span><span class="no">File</span><span class="o">::</span><span class="no">NULL</span><span class="p">,</span> <span class="ss">out: </span><span class="n">writer</span><span class="p">,</span> <span class="ss">err: </span><span class="sx">%i[child out]</span><span class="p">)</span>
   <span class="n">writer</span><span class="p">.</span><span class="nf">close</span>
   <span class="n">job</span> <span class="o">=</span> <span class="n">context</span><span class="p">[</span><span class="ss">:jobs</span><span class="p">].</span><span class="nf">register</span><span class="p">(</span><span class="n">pid</span><span class="p">,</span> <span class="n">command</span><span class="p">,</span> <span class="n">reader</span><span class="p">)</span>
   <span class="n">text</span><span class="p">(</span><span class="s2">"Job </span><span class="si">#{</span><span class="n">job</span><span class="p">.</span><span class="nf">id</span><span class="si">}</span><span class="s2"> started; output in </span><span class="si">#{</span><span class="n">job</span><span class="p">.</span><span class="nf">output_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="k">end</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p><code>register(pid, command, output)</code> takes the pid of a process started in its own process group (<code>pgroup: true</code>), the command to show in its notice, and an IO it reads to the end into the job’s output file. It returns the job, whose <code>id</code> and <code>output_path</code> the model needs. Don’t wait on or detach the process yourself: the registry reaps it.</p>
 
@@ -695,10 +738,12 @@ turn 2    ↑1500 · ↓12 · ~$0.0046
 
 <p><code>Riffer::Rig::Credentials</code> resolves provider credentials the way the Loader does, for an app that builds its Runtime directly:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">resolution</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Credentials</span><span class="p">.</span><span class="nf">install</span><span class="p">(</span><span class="ss">:azure_openai</span><span class="p">,</span> <span class="ss">host: </span><span class="n">host</span><span class="p">)</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">resolution</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Credentials</span><span class="p">.</span><span class="nf">install</span><span class="p">(</span><span class="ss">:azure_openai</span><span class="p">,</span> <span class="ss">host: </span><span class="n">host</span><span class="p">)</span>
 <span class="n">resolution</span><span class="p">.</span><span class="nf">values</span>  <span class="c1"># =&gt; { endpoint: "https://…", api_key: "…" }</span>
 <span class="n">resolution</span><span class="p">.</span><span class="nf">missing</span> <span class="c1"># =&gt; []</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <table>
   <thead>

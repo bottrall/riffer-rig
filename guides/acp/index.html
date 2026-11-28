@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -178,12 +182,14 @@
 
 <p>Register the command <code>riffer acp</code>. In <a href="https://zed.dev">Zed</a>, open Agent Settings → External Agents → Add Agent → Add Custom Agent, or add it to <code>settings.json</code> yourself:</p>
 
-<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+<div class="code-block" data-language="json">
+  <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
   </span><span class="nl">"agent_servers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="nl">"Riffer"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"custom"</span><span class="p">,</span><span class="w"> </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"riffer"</span><span class="p">,</span><span class="w"> </span><span class="nl">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"acp"</span><span class="p">],</span><span class="w"> </span><span class="nl">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">}</span><span class="w">
   </span><span class="p">}</span><span class="w">
 </span><span class="p">}</span><span class="w">
-</span></code></pre></div></div>
+</span></code></pre></div>  </div>
+</div>
 
 <p>Each session loads exactly as the terminal does — settings, credentials, trusted <code>rig.rb</code> files, skills — for the working directory the client sends. The model comes from <code>RIFFER_MODEL</code> or the settings (<a href="/guides/configuration/#where-each-value-comes-from">precedence</a>). The agent can’t ask while a session starts, so a session whose model or credentials are missing is refused with the reason: set them up in the terminal first.</p>
 
@@ -356,7 +362,8 @@
 
 <p><code>riffer acp</code> serves one connection on stdio, then exits. A Ruby process that manages its own connections builds the agent itself, once per connection:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">live</span> <span class="o">=</span> <span class="p">{}</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">live</span> <span class="o">=</span> <span class="p">{}</span>
 <span class="n">build</span> <span class="o">=</span> <span class="nb">lambda</span> <span class="k">do</span> <span class="o">|</span><span class="n">cwd</span><span class="p">,</span> <span class="n">host</span><span class="p">,</span> <span class="n">servers</span><span class="o">|</span>
   <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">ACP</span><span class="p">.</span><span class="nf">build_runtime</span><span class="p">(</span><span class="n">cwd</span><span class="p">,</span> <span class="n">host</span><span class="p">,</span> <span class="n">servers</span><span class="p">,</span> <span class="ss">env: </span><span class="n">env</span><span class="p">,</span> <span class="ss">home: </span><span class="no">Dir</span><span class="p">.</span><span class="nf">home</span><span class="p">).</span><span class="nf">tap</span> <span class="p">{</span> <span class="o">|</span><span class="n">runtime</span><span class="o">|</span> <span class="n">live</span><span class="p">[</span><span class="n">runtime</span><span class="p">.</span><span class="nf">id</span><span class="p">]</span> <span class="o">=</span> <span class="n">runtime</span> <span class="p">}</span>
 <span class="k">end</span>
@@ -364,7 +371,8 @@
 <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">ACP</span><span class="p">.</span><span class="nf">for</span><span class="p">(</span><span class="ss">input: </span><span class="n">input</span><span class="p">,</span> <span class="ss">output: </span><span class="n">output</span><span class="p">,</span> <span class="ss">env: </span><span class="n">env</span><span class="p">,</span> <span class="ss">home: </span><span class="no">Dir</span><span class="p">.</span><span class="nf">home</span><span class="p">,</span> <span class="ss">cwd: </span><span class="no">Dir</span><span class="p">.</span><span class="nf">pwd</span><span class="p">,</span> <span class="ss">build: </span><span class="n">build</span><span class="p">,</span> <span class="ss">adopt: </span><span class="o">-&gt;</span><span class="p">(</span><span class="nb">id</span><span class="p">)</span> <span class="p">{</span> <span class="n">live</span><span class="p">[</span><span class="nb">id</span><span class="p">]</span> <span class="p">}).</span><span class="nf">run</span> <span class="k">do</span> <span class="o">|</span><span class="n">connection</span><span class="o">|</span>
   <span class="c1"># the client has disconnected; the process moves on when this block returns</span>
 <span class="k">end</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <table>
   <thead>

@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Public API — riffer rig</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script src="/copy.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <nav>
+          <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
+          <div class="links">
+            <a href="/guides/overview/">Guides</a>
+            <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
+            <span class="version">v0.20.0</span>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <div class="wrap docs-layout">
+      <aside class="sidebar">
+        <details class="sidebar-nav">
+          <summary>Chapters</summary>
+          <div class="sidebar-links">
+            <span class="group-label">Start here</span>
+            <ul>
+              <li>
+                <a href="/guides/overview/"
+                  ><span class="num">01</span>Overview</a
+                >
+              </li>
+              <li>
+                <a href="/guides/getting-started/"
+                  ><span class="num">02</span>Getting started</a
+                >
+              </li>
+              <li>
+                <a href="/guides/troubleshooting/"
+                  ><span class="num">03</span>Troubleshooting</a
+                >
+              </li>
+            </ul>
+            <span class="group-label">Using the terminal</span>
+            <ul>
+              <li>
+                <a href="/guides/terminal/"
+                  ><span class="num">04</span>Terminal</a
+                >
+              </li>
+              <li>
+                <a href="/guides/cli/"
+                  ><span class="num">05</span>Command line</a
+                >
+              </li>
+              <li>
+                <a href="/guides/configuration/"
+                  ><span class="num">06</span>Configuration</a
+                >
+              </li>
+              <li>
+                <a href="/guides/instructions/"
+                  ><span class="num">07</span>Instructions</a
+                >
+              </li>
+              <li>
+                <a href="/guides/tools/"
+                  ><span class="num">08</span>Tools</a
+                >
+              </li>
+              <li>
+                <a href="/guides/skills/"
+                  ><span class="num">09</span>Skills</a
+                >
+              </li>
+              <li>
+                <a href="/guides/mcp/"
+                  ><span class="num">10</span>MCP</a
+                >
+              </li>
+              <li>
+                <a href="/guides/reloading/"
+                  ><span class="num">11</span>Reloading</a
+                >
+              </li>
+              <li>
+                <a href="/guides/sessions/"
+                  ><span class="num">12</span>Sessions</a
+                >
+              </li>
+              <li>
+                <a href="/guides/headless/"
+                  ><span class="num">13</span>Headless mode</a
+                >
+              </li>
+              <li>
+                <a href="/guides/acp/"
+                  ><span class="num">14</span>ACP</a
+                >
+              </li>
+            </ul>
+            <span class="group-label">Extending and embedding</span>
+            <ul>
+              <li>
+                <a href="/guides/extensions/"
+                  ><span class="num">15</span>Extensions</a
+                >
+              </li>
+              <li>
+                <a href="/guides/embedding/"
+                  ><span class="num">16</span>Embedding riffer-rig</a
+                >
+              </li>
+              <li>
+                <a href="/guides/events/"
+                  ><span class="num">17</span>Events</a
+                >
+              </li>
+              <li>
+                <a href="/guides/hosts/"
+                  ><span class="num">18</span>Hosts</a
+                >
+              </li>
+              <li>
+                <a href="/guides/stores/"
+                  ><span class="num">19</span>Session stores</a
+                >
+              </li>
+              <li>
+                <a href="/guides/public-api/" class="active" aria-current="page"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
+            </ul>
+            <span class="group-label">Providers</span>
+            <ul>
+              <li>
+                <a href="/guides/providers/overview/"
+                  ><span class="num">21</span>Providers</a
+                >
+              </li>
+              <li>
+                <a href="/guides/providers/custom/"
+                  ><span class="num">22</span>Custom providers</a
+                >
+              </li>
+            </ul>
+          </div>
+        </details>
+      </aside>
+
+      <main>
+        <article>
+          <p class="kicker"><span class="chapter">Extending and embedding · 20</span></p>
+          <h1>Public API</h1>
+          <nav class="toc" aria-label="On this page">
+            <span class="toc-label">On this page</span>
+            <ul>
+              <li><a href="#rifferrig">Riffer::Rig</a></li>
+              <li><a href="#rifferrigacp">Riffer::Rig::ACP</a></li>
+              <li><a href="#rifferrigcommand">Riffer::Rig::Command</a></li>
+              <li><a href="#rifferrigcommandcontext">Riffer::Rig::Command::Context</a></li>
+              <li><a href="#rifferrigcommandinvocation">Riffer::Rig::Command::INVOCATION</a></li>
+              <li><a href="#rifferrigcredentials">Riffer::Rig::Credentials</a></li>
+              <li><a href="#rifferrigcredentialsresolution">Riffer::Rig::Credentials::Resolution</a></li>
+              <li><a href="#rifferrigenv">Riffer::Rig::Env</a></li>
+              <li><a href="#rifferrigenvinvalid">Riffer::Rig::Env::Invalid</a></li>
+              <li><a href="#rifferrigeventsafterresponse">Riffer::Rig::Events::AfterResponse</a></li>
+              <li><a href="#rifferrigeventsaftertoolcall">Riffer::Rig::Events::AfterToolCall</a></li>
+              <li><a href="#rifferrigeventsbeforeprompt">Riffer::Rig::Events::BeforePrompt</a></li>
+              <li><a href="#rifferrigeventsbeforerequest">Riffer::Rig::Events::BeforeRequest</a></li>
+              <li><a href="#rifferrigeventsbeforetoolcall">Riffer::Rig::Events::BeforeToolCall</a></li>
+              <li><a href="#rifferrigeventscommandoutput">Riffer::Rig::Events::CommandOutput</a></li>
+              <li><a href="#rifferrigeventsjobexit">Riffer::Rig::Events::JobExit</a></li>
+              <li><a href="#rifferrigeventsnotify">Riffer::Rig::Events::Notify</a></li>
+              <li><a href="#rifferrigeventssessionend">Riffer::Rig::Events::SessionEnd</a></li>
+              <li><a href="#rifferrigeventssessionstart">Riffer::Rig::Events::SessionStart</a></li>
+              <li><a href="#rifferrigeventsskillactivated">Riffer::Rig::Events::SkillActivated</a></li>
+              <li><a href="#rifferrigeventsturnend">Riffer::Rig::Events::TurnEnd</a></li>
+              <li><a href="#rifferrigevents_event">Riffer::Rig::Events::_Event</a></li>
+              <li><a href="#rifferrigextension">Riffer::Rig::Extension</a></li>
+              <li><a href="#rifferrigextensionfailure">Riffer::Rig::Extension::Failure</a></li>
+              <li><a href="#rifferrighostsmirror">Riffer::Rig::Hosts::Mirror</a></li>
+              <li><a href="#rifferrighostsnoninteractive">Riffer::Rig::Hosts::NonInteractive</a></li>
+              <li><a href="#rifferrighostsnull">Riffer::Rig::Hosts::Null</a></li>
+              <li><a href="#rifferrighosts_host">Riffer::Rig::Hosts::_Host</a></li>
+              <li><a href="#rifferrigloader">Riffer::Rig::Loader</a></li>
+              <li><a href="#rifferrigloaderconfigurationerror">Riffer::Rig::Loader::ConfigurationError</a></li>
+              <li><a href="#rifferrigloaderoptions">Riffer::Rig::Loader::Options</a></li>
+              <li><a href="#rifferrigregistrar">Riffer::Rig::Registrar</a></li>
+              <li><a href="#rifferrigruntime">Riffer::Rig::Runtime</a></li>
+              <li><a href="#rifferrigruntimebusyerror">Riffer::Rig::Runtime::BusyError</a></li>
+              <li><a href="#rifferrigruntimecancelflag">Riffer::Rig::Runtime::CancelFlag</a></li>
+              <li><a href="#rifferrigruntimecontextupdate">Riffer::Rig::Runtime::ContextUpdate</a></li>
+              <li><a href="#rifferrigruntimeerrormessage">Riffer::Rig::Runtime::ErrorMessage</a></li>
+              <li><a href="#rifferrigruntimejob">Riffer::Rig::Runtime::Job</a></li>
+              <li><a href="#rifferrigruntimejobcompletion">Riffer::Rig::Runtime::JobCompletion</a></li>
+              <li><a href="#rifferrigruntimejobnotification">Riffer::Rig::Runtime::JobNotification</a></li>
+              <li><a href="#rifferrigruntimejobs">Riffer::Rig::Runtime::Jobs</a></li>
+              <li><a href="#rifferrigstoresheader">Riffer::Rig::Stores::Header</a></li>
+              <li><a href="#rifferrigstoresjsonl">Riffer::Rig::Stores::JSONL</a></li>
+              <li><a href="#rifferrigstoresmessageentry">Riffer::Rig::Stores::MessageEntry</a></li>
+              <li><a href="#rifferrigstoresmodelentry">Riffer::Rig::Stores::ModelEntry</a></li>
+              <li><a href="#rifferrigstoresreasoningentry">Riffer::Rig::Stores::ReasoningEntry</a></li>
+              <li><a href="#rifferrigstoresskillentry">Riffer::Rig::Stores::SkillEntry</a></li>
+              <li><a href="#rifferrigstores_store">Riffer::Rig::Stores::_Store</a></li>
+              <li><a href="#rifferrigstoresentry">Riffer::Rig::Stores::entry</a></li>
+              <li><a href="#rifferrigversion">Riffer::Rig::VERSION</a></li>
+            </ul>
+          </nav>
+          
+<p>riffer-rig’s public API is exactly what this page lists: each constant below, and the methods shown under it. Anything not listed is internal, even when Ruby lets you call it or a signature here names it, and may change or disappear in any release.</p>
+
+<p>While riffer-rig is 0.x, a change to anything listed ships in:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Change</th>
+      <th>Release</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Breaking change</td>
+      <td>A minor release, where possible after a release that deprecates it, with its upgrade steps in the <a href="https://github.com/bottrall/riffer-rig/blob/main/CHANGELOG.md">changelog</a></td>
+    </tr>
+    <tr>
+      <td>New feature</td>
+      <td>A minor release</td>
+    </tr>
+    <tr>
+      <td>Bug fix</td>
+      <td>A patch release</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The signatures are <a href="https://github.com/ruby/rbs">RBS</a>.</p>
+
+<h2 id="rifferrig"><code>Riffer::Rig</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">module Riffer::Rig
+  def self.extension: (String name, ?requires: String?) { (::Riffer::Rig::Registrar) -&gt; void } -&gt; ::Riffer::Rig::Extension
+
+  def self.credentials: (String | Symbol identifier) -&gt; Hash[Symbol, String]?
+
+  def self.bundled: (?Symbol? name) -&gt; (::Riffer::Rig::Extension | Array[::Riffer::Rig::Extension])
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigacp"><code>Riffer::Rig::ACP</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::ACP
+  def self.for: (input: IO, output: IO, env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, home: String, cwd: String, ?build: (^(String, ::Riffer::Rig::Hosts::_Host, Hash[String, ::Riffer::Rig::Mcp::Declaration]) -&gt; ::Riffer::Rig::Runtime)?, ?adopt: (^(String) -&gt; ::Riffer::Rig::Runtime?)?) -&gt; ::Riffer::Rig::ACP
+
+  def self.build_runtime: (String cwd, ::Riffer::Rig::Hosts::_Host host, Hash[String, ::Riffer::Rig::Mcp::Declaration] servers, env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, home: String) -&gt; ::Riffer::Rig::Runtime
+
+  def run: () ?{ (::ACP::AgentConnection) -&gt; void } -&gt; Integer
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigcommand"><code>Riffer::Rig::Command</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Command
+  attr_reader name: String
+
+  attr_reader description: String
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigcommandcontext"><code>Riffer::Rig::Command::Context</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Command::Context
+  attr_reader args: String
+
+  attr_reader runtime: ::Riffer::Rig::Runtime
+
+  attr_reader host: ::Riffer::Rig::Hosts::_Host
+
+  attr_reader settings: Hash[Symbol, untyped]
+
+  def say: (String text) -&gt; nil
+
+  def emit: (::Riffer::Rig::Events::_Event event) -&gt; nil
+
+  def prompt: (String text) -&gt; nil
+
+  def ask: (?String? question, ?options: Array[String]?, ?secret: bool) -&gt; String?
+
+  def confirm: (?String? question) -&gt; bool
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigcommandinvocation"><code>Riffer::Rig::Command::INVOCATION</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">Riffer::Rig::Command::INVOCATION: Regexp
+</code></pre>
+</div>
+
+<h2 id="rifferrigcredentials"><code>Riffer::Rig::Credentials</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">module Riffer::Rig::Credentials
+  extend ::Riffer::Rig::Credentials
+
+  def install: (String | Symbol identifier, host: ::Riffer::Rig::Hosts::_Host, ?setup: ::Riffer::Rig::ProviderSetup, ?env: ::Riffer::Rig::Env, ?config: Riffer::Config?, ?auth_path: String, ?settings_path: String, ?known: Hash[Symbol, String]) -&gt; (::Riffer::Rig::Credentials::Resolution | String)
+
+  def apply: (String | Symbol identifier, Hash[Symbol, String] values, ?config: Riffer::Config) -&gt; void
+
+  def store: (String | Symbol identifier, Hash[Symbol, String] values, ?setup: ::Riffer::Rig::ProviderSetup, ?auth_path: String, ?settings_path: String) -&gt; String?
+
+  def remove: (String | Symbol identifier, ?auth_path: String, ?settings_path: String) -&gt; String?
+
+  def status: (String | Symbol identifier, ?setup: ::Riffer::Rig::ProviderSetup, ?env: ::Riffer::Rig::Env, ?auth_path: String) -&gt; (:env | :stored | :chain | :missing | String)
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigcredentialsresolution"><code>Riffer::Rig::Credentials::Resolution</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Credentials::Resolution
+  attr_reader values: Hash[Symbol, String]
+
+  attr_reader missing: Array[Symbol]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigenv"><code>Riffer::Rig::Env</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Env
+  def self.load: (?Hash[String, String] source) -&gt; (::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid)
+
+  def initialize: (?Hash[String, String] source) -&gt; void
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigenvinvalid"><code>Riffer::Rig::Env::Invalid</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Env::Invalid &lt; Data
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigeventsafterresponse"><code>Riffer::Rig::Events::AfterResponse</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Events::AfterResponse
+  attr_reader message: ::Riffer::Messages::Assistant
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigeventsaftertoolcall"><code>Riffer::Rig::Events::AfterToolCall</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Events::AfterToolCall
+  attr_reader call_id: String
+
+  attr_reader tool: String
+
+  attr_reader args: Hash[Symbol, untyped]
+
+  attr_reader result: ::Riffer::Tools::Response
+
+  attr_reader at: Float
+
+  attr_reader duration: Float
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigeventsbeforeprompt"><code>Riffer::Rig::Events::BeforePrompt</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Events::BeforePrompt
+  attr_reader text: String
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigeventsbeforerequest"><code>Riffer::Rig::Events::BeforeRequest</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Events::BeforeRequest
+  attr_reader messages: Array[::Riffer::Messages::Base]
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigeventsbeforetoolcall"><code>Riffer::Rig::Events::BeforeToolCall</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Events::BeforeToolCall
+  attr_reader call_id: String
+
+  attr_reader tool: String
+
+  attr_reader args: Hash[Symbol, untyped]
+
+  attr_reader at: Float
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigeventscommandoutput"><code>Riffer::Rig::Events::CommandOutput</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Events::CommandOutput
+  attr_reader command: String
+
+  attr_reader text: String
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigeventsjobexit"><code>Riffer::Rig::Events::JobExit</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Events::JobExit
+  attr_reader job_id: String
+
+  attr_reader command: String
+
+  attr_reader exit_status: Integer?
+
+  attr_reader signal: String?
+
+  attr_reader duration: Float
+
+  attr_reader output_path: String
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigeventsnotify"><code>Riffer::Rig::Events::Notify</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Events::Notify
+  attr_reader message: String?
+
+  attr_reader level: Symbol
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigeventssessionend"><code>Riffer::Rig::Events::SessionEnd</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Events::SessionEnd
+  attr_reader reason: Symbol
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigeventssessionstart"><code>Riffer::Rig::Events::SessionStart</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Events::SessionStart
+  attr_reader id: String
+
+  attr_reader reason: Symbol
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigeventsskillactivated"><code>Riffer::Rig::Events::SkillActivated</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Events::SkillActivated
+  attr_reader name: String
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigeventsturnend"><code>Riffer::Rig::Events::TurnEnd</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Events::TurnEnd
+  attr_reader stop_reason: Symbol
+
+  attr_reader usage: ::Riffer::Providers::TokenUsage?
+
+  def cost: () -&gt; Float?
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigevents_event"><code>Riffer::Rig::Events::_Event</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">interface Riffer::Rig::Events::_Event
+  def class: () -&gt; ::Class
+
+  def type: () -&gt; Symbol
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigextension"><code>Riffer::Rig::Extension</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Extension
+  attr_reader name: String
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigextensionfailure"><code>Riffer::Rig::Extension::Failure</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Extension::Failure &lt; Data
+  attr_reader extension(): ::Riffer::Rig::Extension
+
+  attr_reader error(): StandardError
+
+  def self.new: (::Riffer::Rig::Extension extension, StandardError error) -&gt; instance
+              | (extension: ::Riffer::Rig::Extension, error: StandardError) -&gt; instance
+
+  def self.members: () -&gt; [ :extension, :error ]
+
+  def members: () -&gt; [ :extension, :error ]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrighostsmirror"><code>Riffer::Rig::Hosts::Mirror</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Hosts::Mirror
+  attr_reader host: ::Riffer::Rig::Hosts::_Host
+
+  def capabilities: () -&gt; Set[Symbol]
+
+  def ask: (?String? question, ?options: Array[String]?, ?secret: bool) -&gt; String?
+
+  def confirm: (?String? question) -&gt; bool?
+
+  def notify: (?String? message, ?level: Symbol) -&gt; void
+
+  def progress: (?String? label) ?{ () -&gt; void } -&gt; void
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrighostsnoninteractive"><code>Riffer::Rig::Hosts::NonInteractive</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">module Riffer::Rig::Hosts::NonInteractive
+  def ask: (?String? question, ?options: Array[String]?, ?secret: bool) -&gt; String?
+
+  def confirm: (?String? question) -&gt; bool
+
+  def progress: (?String? label) ?{ () -&gt; void } -&gt; void
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrighostsnull"><code>Riffer::Rig::Hosts::Null</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Hosts::Null
+  include ::Riffer::Rig::Hosts::NonInteractive
+
+  def capabilities: () -&gt; Set[Symbol]
+
+  def notify: (?String? message, ?level: Symbol) -&gt; void
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrighosts_host"><code>Riffer::Rig::Hosts::_Host</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">interface Riffer::Rig::Hosts::_Host
+  def capabilities: () -&gt; Set[Symbol]
+
+  def ask: (?String?, ?options: Array[String]?, ?secret: bool) -&gt; String?
+
+  def confirm: (?String?) -&gt; bool?
+
+  def notify: (?String?, ?level: Symbol) -&gt; void
+
+  def progress: (?String?) ?{ () -&gt; void } -&gt; void
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigloader"><code>Riffer::Rig::Loader</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Loader
+  def self.runtime: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?options: ::Riffer::Rig::Loader::Options, ?reload: :auto | :manual | nil, ?extra_extensions: Array[::Riffer::Rig::Extension], ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -&gt; ::Riffer::Rig::Runtime
+
+  def initialize: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?sdk: singleton(::Riffer::Rig::SDK)) -&gt; void
+
+  def runtime: (?::Riffer::Rig::Loader::Options options, ?reload: :auto | :manual | nil, ?extra_extensions: Array[::Riffer::Rig::Extension], ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -&gt; ::Riffer::Rig::Runtime
+
+  def continue: (?::Riffer::Rig::Loader::Options options) -&gt; ::Riffer::Rig::Runtime?
+
+  def resume: (String id, ?::Riffer::Rig::Loader::Options options, ?extra_extensions: Array[::Riffer::Rig::Extension]) -&gt; ::Riffer::Rig::Runtime?
+
+  def list: (?all: bool) -&gt; Array[::Riffer::Rig::Stores::Header]
+
+  def delete: (String id) -&gt; void
+
+  def reload: (::Riffer::Rig::Runtime runtime, ?force: bool) -&gt; (::Riffer::Rig::Runtime | String)
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigloaderconfigurationerror"><code>Riffer::Rig::Loader::ConfigurationError</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Loader::ConfigurationError &lt; StandardError
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigloaderoptions"><code>Riffer::Rig::Loader::Options</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Loader::Options
+  attr_reader model: String?
+
+  attr_reader reasoning: String?
+
+  attr_reader extensions: bool
+
+  attr_reader skills: bool
+
+  attr_reader agents_md: bool
+
+  attr_reader tools: Array[String]?
+
+  attr_reader max_steps: Integer?
+
+  def initialize: (?model: String?, ?reasoning: String?, ?extensions: bool, ?skills: bool, ?agents_md: bool, ?tools: Array[String]?, ?max_steps: Integer?) -&gt; void
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigregistrar"><code>Riffer::Rig::Registrar</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Registrar
+  def tool: (singleton(Riffer::Tool) klass) -&gt; void
+
+  def prompt: (Symbol name) { (::Riffer::Rig::Runtime) -&gt; String? } -&gt; void
+
+  def command: (String name, description: String) { (::Riffer::Rig::Command::Context) -&gt; void } -&gt; void
+
+  def skills: () { (::Riffer::Rig::Runtime) -&gt; Riffer::Skills::Backend } -&gt; void
+
+  def setting: (Symbol key, default: untyped) -&gt; void
+
+  def mcp: (String name, ?url: String?, ?headers: Hash[String, String], ?auth: Hash[Symbol, String | Array[String]], ?command: String?, ?args: Array[String], ?env: Hash[String, String]) -&gt; void
+
+  def provider: (String | Symbol prefix, ?setup: ::Riffer::Rig::ProviderSetup | Hash[Symbol, untyped]?) { () -&gt; singleton(::Riffer::Providers::Base) } -&gt; void
+
+  def on: (Symbol event) { (::Riffer::Rig::Events::_Event | ::Riffer::StreamEvents::Base) -&gt; untyped } -&gt; void
+
+  def settings: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigruntime"><code>Riffer::Rig::Runtime</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Runtime
+  attr_reader cwd: String
+
+  attr_reader host: ::Riffer::Rig::Hosts::Mirror
+
+  attr_reader id: String
+
+  def initialize: (String model, ?extensions: Array[::Riffer::Rig::Extension], ?tools: Array[String]?, ?settings: Hash[Symbol, untyped], ?host: ::Riffer::Rig::Hosts::_Host, ?cwd: String?, ?name: String, ?instructions: String?, ?credentials: Hash[Symbol, Hash[Symbol, String]], ?env: ::Riffer::Rig::Env, ?auth_path: String, ?settings_path: String, ?reasoning: String?, ?riffer_config: Riffer::Config, ?mcp_registry: ::Riffer::Rig::Mcp::_Registry, ?max_steps: Integer?, ?model_options: Hash[Symbol, untyped], ?native_tools: Hash[Symbol, untyped], ?max_tokens: Integer?, ?clock: ^() -&gt; Float, ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -&gt; void
+
+  def prompt: (String text) ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -&gt; void } -&gt; (nil | Enumerator[::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event, Riffer::Agent::Response])
+
+  def follow_up: () ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -&gt; void } -&gt; (nil | Enumerator[::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event, Riffer::Agent::Response])
+
+  def ask: (String text) -&gt; Riffer::Agent::Response
+
+  def commands: () -&gt; Array[::Riffer::Rig::Command]
+
+  def run_command: (String name, ?String args) ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -&gt; void } -&gt; nil
+
+  def errors: () -&gt; Array[::Riffer::Rig::Extension::Failure]
+
+  def settings: () -&gt; Hash[Symbol, untyped]
+
+  def declared_settings: () -&gt; Hash[Symbol, Hash[Symbol, untyped]]
+
+  def model=: (String model) -&gt; void
+
+  def reasoning=: (String level) -&gt; void
+
+  def rebuild: (extensions: Array[::Riffer::Rig::Extension], settings: Hash[Symbol, untyped]) -&gt; nil
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+
+  def on_message: () { (Riffer::Messages::Base) -&gt; void } -&gt; nil
+
+  def on_job_exit: () { (::Riffer::Rig::Runtime::JobCompletion) -&gt; void } -&gt; nil
+
+  def running_job_count: () -&gt; Integer
+
+  def busy?: () -&gt; bool
+
+  def pending_jobs?: () -&gt; bool
+
+  def await_job_exit: (?timeout: Numeric?) -&gt; bool
+
+  def pending_job_exit_count: () -&gt; Integer
+
+  def cancel: () -&gt; nil
+
+  def tally: () -&gt; Riffer::Providers::TokenUsage?
+
+  def close: () -&gt; void
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigruntimebusyerror"><code>Riffer::Rig::Runtime::BusyError</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Runtime::BusyError &lt; StandardError
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigruntimecancelflag"><code>Riffer::Rig::Runtime::CancelFlag</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Runtime::CancelFlag
+  def set?: () -&gt; bool
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigruntimecontextupdate"><code>Riffer::Rig::Runtime::ContextUpdate</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Runtime::ContextUpdate &lt; Riffer::Messages::User
+  attr_reader sections: Hash[Symbol, String?]
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigruntimeerrormessage"><code>Riffer::Rig::Runtime::ErrorMessage</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">module Riffer::Rig::Runtime::ErrorMessage
+  extend ::Riffer::Rig::Runtime::ErrorMessage
+
+  def of: (StandardError error) -&gt; String
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigruntimejob"><code>Riffer::Rig::Runtime::Job</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Runtime::Job
+  attr_reader id: String
+
+  attr_reader output_path: String
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigruntimejobcompletion"><code>Riffer::Rig::Runtime::JobCompletion</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Runtime::JobCompletion &lt; Data
+  attr_reader job_id(): String
+
+  attr_reader command(): String
+
+  attr_reader exit_status(): Integer?
+
+  attr_reader signal(): String?
+
+  attr_reader duration(): Float
+
+  attr_reader output_path(): String
+
+  attr_reader tail(): String
+
+  def self.new: (String job_id, String command, Integer? exit_status, String? signal, Float duration, String output_path, String tail) -&gt; instance
+              | (job_id: String, command: String, exit_status: Integer?, signal: String?, duration: Float, output_path: String, tail: String) -&gt; instance
+
+  def self.members: () -&gt; [ :job_id, :command, :exit_status, :signal, :duration, :output_path, :tail ]
+
+  def members: () -&gt; [ :job_id, :command, :exit_status, :signal, :duration, :output_path, :tail ]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigruntimejobnotification"><code>Riffer::Rig::Runtime::JobNotification</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Runtime::JobNotification &lt; Riffer::Messages::User
+  attr_reader follow_up_exits: Integer?
+
+  def to_h: () -&gt; Hash[Symbol, untyped]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigruntimejobs"><code>Riffer::Rig::Runtime::Jobs</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Runtime::Jobs
+  def register: (Integer pid, String command, IO output) -&gt; ::Riffer::Rig::Runtime::Job
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigstoresheader"><code>Riffer::Rig::Stores::Header</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Stores::Header
+  attr_reader schema_version: Integer
+
+  attr_reader id: String
+
+  attr_reader cwd: String
+
+  attr_reader created_at: String
+
+  attr_reader model: String
+
+  attr_reader riffer_rig_version: String
+
+  attr_reader riffer_version: String
+
+  attr_reader title: String
+
+  attr_reader updated: Time?
+
+  def initialize: (schema_version: Integer, id: String, cwd: String, created_at: String, model: String, riffer_rig_version: String, riffer_version: String, title: String, ?updated: Time?) -&gt; void
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigstoresjsonl"><code>Riffer::Rig::Stores::JSONL</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Stores::JSONL
+  def initialize: (?home: String) -&gt; void
+
+  def append: (String id, ::Riffer::Rig::Stores::entry entry) -&gt; void
+
+  def read: (String id) -&gt; Array[::Riffer::Rig::Stores::entry]
+
+  def list: (?cwd: String?) -&gt; Array[::Riffer::Rig::Stores::Header]
+
+  def delete: (String id) -&gt; void
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigstoresmessageentry"><code>Riffer::Rig::Stores::MessageEntry</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Stores::MessageEntry
+  attr_reader message: Hash[Symbol, untyped]
+
+  attr_reader recorded_at: String?
+
+  def initialize: (message: Hash[Symbol, untyped], ?recorded_at: String?) -&gt; void
+
+  def recorded_time: () -&gt; Time?
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigstoresmodelentry"><code>Riffer::Rig::Stores::ModelEntry</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Stores::ModelEntry
+  attr_reader model: String
+
+  attr_reader recorded_at: String?
+
+  def initialize: (model: String, ?recorded_at: String?) -&gt; void
+
+  def recorded_time: () -&gt; Time?
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigstoresreasoningentry"><code>Riffer::Rig::Stores::ReasoningEntry</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Stores::ReasoningEntry
+  attr_reader reasoning: String
+
+  attr_reader recorded_at: String?
+
+  def initialize: (reasoning: String, ?recorded_at: String?) -&gt; void
+
+  def recorded_time: () -&gt; Time?
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigstoresskillentry"><code>Riffer::Rig::Stores::SkillEntry</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">class Riffer::Rig::Stores::SkillEntry
+  attr_reader skill: String
+
+  attr_reader recorded_at: String?
+
+  def initialize: (skill: String, ?recorded_at: String?) -&gt; void
+
+  def recorded_time: () -&gt; Time?
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigstores_store"><code>Riffer::Rig::Stores::_Store</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">interface Riffer::Rig::Stores::_Store
+  def append: (String id, ::Riffer::Rig::Stores::entry entry) -&gt; void
+
+  def read: (String id) -&gt; Array[::Riffer::Rig::Stores::entry]
+
+  def list: (?cwd: String?) -&gt; Array[::Riffer::Rig::Stores::Header]
+
+  def delete: (String id) -&gt; void
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigstoresentry"><code>Riffer::Rig::Stores::entry</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">type Riffer::Rig::Stores::entry = ::Riffer::Rig::Stores::Header | ::Riffer::Rig::Stores::MessageEntry | ::Riffer::Rig::Stores::ModelEntry | ::Riffer::Rig::Stores::ReasoningEntry | ::Riffer::Rig::Stores::SkillEntry
+</code></pre>
+</div>
+
+<h2 id="rifferrigversion"><code>Riffer::Rig::VERSION</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">Riffer::Rig::VERSION: ::String
+</code></pre>
+</div>
+
+        </article>
+
+        <nav class="pager">
+          <a class="doc" href="/guides/stores/"
+            ><span class="go">←</span
+            ><span
+              ><span class="desc">Previous</span
+              ><span class="name">Session stores</span></span
+            ></a
+          >
+          <a class="doc next" href="/guides/providers/overview/"
+            ><span
+              ><span class="desc">Next</span
+              ><span class="name">Providers</span></span
+            ><span class="go">→</span></a
+          >
+        </nav>
+      </main>
+    </div>
+
+    <footer>
+      <div class="wrap">
+        <span>MIT License · Built on <a href="https://github.com/janeapp/riffer">riffer</a></span>
+        <span><a href="https://github.com/bottrall/riffer-rig">github.com/bottrall/riffer-rig</a></span>
+      </div>
+    </footer>
+  </body>
+</html>

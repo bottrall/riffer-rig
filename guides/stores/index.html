@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -201,8 +205,10 @@
   </tbody>
 </table>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Loader</span><span class="p">.</span><span class="nf">runtime</span><span class="p">(</span><span class="ss">cwd: </span><span class="no">Dir</span><span class="p">.</span><span class="nf">pwd</span><span class="p">,</span> <span class="ss">host: </span><span class="n">host</span><span class="p">,</span> <span class="ss">store: </span><span class="no">MyStore</span><span class="p">.</span><span class="nf">new</span><span class="p">)</span>
-</code></pre></div></div>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">runtime</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Loader</span><span class="p">.</span><span class="nf">runtime</span><span class="p">(</span><span class="ss">cwd: </span><span class="no">Dir</span><span class="p">.</span><span class="nf">pwd</span><span class="p">,</span> <span class="ss">host: </span><span class="n">host</span><span class="p">,</span> <span class="ss">store: </span><span class="no">MyStore</span><span class="p">.</span><span class="nf">new</span><span class="p">)</span>
+</code></pre></div>  </div>
+</div>
 
 <p><code>store: nil</code> saves nothing. The default is <code>Riffer::Rig::Stores::JSONL.new(home: Dir.home)</code>.</p>
 
@@ -221,13 +227,13 @@
   <tbody>
     <tr>
       <td><code>Header</code></td>
-      <td>once, with the first message</td>
+      <td>once, with the first prompt</td>
       <td><code>schema_version</code>, <code>id</code>, <code>cwd</code>, <code>created_at</code>, <code>model</code>, <code>riffer_rig_version</code>, <code>riffer_version</code>, <code>title</code> (the first prompt, on one line)</td>
     </tr>
     <tr>
       <td><code>MessageEntry</code></td>
       <td>for each message, as it lands</td>
-      <td>the riffer message hash, under <code>message</code>; the system message is not saved</td>
+      <td>the riffer message hash, under <code>message</code></td>
     </tr>
     <tr>
       <td><code>ModelEntry</code></td>
@@ -249,7 +255,7 @@
 
 <p>Every entry but the header carries <code>recorded_at</code>, a UTC ISO 8601 time with milliseconds that never goes backwards within a session; <code>recorded_time</code> returns it as a <code>Time</code>. It drives <a href="/guides/sessions/#tracing-the-last-turn"><code>/trace</code></a> and may be <code>nil</code>.</p>
 
-<p>On resume, the entries fold back into a <a href="/guides/embedding/#snapshots">snapshot</a>: the last model and reasoning entries win, skill entries accumulate, and the messages are the history.</p>
+<p>On resume, the entries fold back into a <a href="/guides/embedding/#snapshots">snapshot</a>: the last model and reasoning entries win, skill entries accumulate, and the messages are the history, system messages first. The model’s reasoning is replayed only from messages recorded after the first system message; a store that drops system messages resumes like a <a href="/guides/embedding/#snapshots">snapshot without them</a>.</p>
 
 <h2 id="finding-sessions">Finding sessions</h2>
 
@@ -294,10 +300,10 @@
               ><span class="name">Hosts</span></span
             ></a
           >
-          <a class="doc next" href="/guides/providers/overview/"
+          <a class="doc next" href="/guides/public-api/"
             ><span
               ><span class="desc">Next</span
-              ><span class="name">Providers</span></span
+              ><span class="name">Public API</span></span
             ><span class="go">→</span></a
           >
         </nav>

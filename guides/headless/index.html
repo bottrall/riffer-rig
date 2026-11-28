@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -175,17 +179,21 @@
 
 <h2 id="the-prompt">The prompt</h2>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>riffer <span class="nt">-p</span> <span class="s2">"what does this repo do"</span>
+<div class="code-block" data-language="bash">
+  <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>riffer <span class="nt">-p</span> <span class="s2">"what does this repo do"</span>
 git diff | riffer <span class="nt">-p</span> <span class="s2">"review this diff"</span>   <span class="c"># stdin is added to the prompt as context</span>
 <span class="nb">echo</span> <span class="s2">"explain this diff"</span> | riffer <span class="nt">-p</span>      <span class="c"># stdin alone is the prompt</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>Slash commands are not run: the text goes to the model as typed.</p>
 
 <p>With a prompt argument, riffer waits up to 3 seconds for stdin to send data or close. If it does neither, it warns on stderr and runs the argument alone; once data arrives, it reads stdin to the end. A program that spawns riffer with a stdin pipe it never closes (Node’s <code>child_process.spawn</code>, Python’s <code>subprocess.PIPE</code>) pays those 3 seconds on every run, and a shell loop that reads its own stdin loses the rest of its input to the first run. Redirect stdin from <code>/dev/null</code> in both cases:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">while </span><span class="nb">read</span> <span class="nt">-r</span> p<span class="p">;</span> <span class="k">do </span>riffer <span class="nt">-p</span> <span class="nt">--no-save</span> <span class="s2">"</span><span class="nv">$p</span><span class="s2">"</span> &lt;/dev/null<span class="p">;</span> <span class="k">done</span> &lt; prompts.txt
-</code></pre></div></div>
+<div class="code-block" data-language="bash">
+  <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">while </span><span class="nb">read</span> <span class="nt">-r</span> p<span class="p">;</span> <span class="k">do </span>riffer <span class="nt">-p</span> <span class="nt">--no-save</span> <span class="s2">"</span><span class="nv">$p</span><span class="s2">"</span> &lt;/dev/null<span class="p">;</span> <span class="k">done</span> &lt; prompts.txt
+</code></pre></div>  </div>
+</div>
 
 <h2 id="output">Output</h2>
 
@@ -265,13 +273,15 @@ git diff | riffer <span class="nt">-p</span> <span class="s2">"review this diff"
 
 <p><code>--json</code> replaces the reply text on stdout with one JSON object per line, one for every event of the run. Each record is flat: the event’s fields plus a <code>type</code>.</p>
 
-<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="nl">"type"</span><span class="p">:</span><span class="s2">"session_start"</span><span class="p">,</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"0198…"</span><span class="p">,</span><span class="nl">"reason"</span><span class="p">:</span><span class="s2">"new"</span><span class="p">}</span><span class="w">
-</span><span class="p">{</span><span class="nl">"role"</span><span class="p">:</span><span class="s2">"assistant"</span><span class="p">,</span><span class="nl">"content"</span><span class="p">:</span><span class="s2">"Reading the failing test first."</span><span class="p">,</span><span class="nl">"type"</span><span class="p">:</span><span class="s2">"text_done"</span><span class="p">}</span><span class="w">
-</span><span class="p">{</span><span class="nl">"role"</span><span class="p">:</span><span class="s2">"assistant"</span><span class="p">,</span><span class="nl">"item_id"</span><span class="p">:</span><span class="s2">"call_1"</span><span class="p">,</span><span class="nl">"call_id"</span><span class="p">:</span><span class="s2">"call_1"</span><span class="p">,</span><span class="nl">"name"</span><span class="p">:</span><span class="s2">"read"</span><span class="p">,</span><span class="nl">"arguments"</span><span class="p">:</span><span class="s2">"{</span><span class="se">\"</span><span class="s2">path</span><span class="se">\"</span><span class="s2">:</span><span class="se">\"</span><span class="s2">x</span><span class="se">\"</span><span class="s2">}"</span><span class="p">,</span><span class="nl">"type"</span><span class="p">:</span><span class="s2">"tool_call_done"</span><span class="p">}</span><span class="w">
-</span><span class="p">{</span><span class="nl">"type"</span><span class="p">:</span><span class="s2">"before_tool_call"</span><span class="p">,</span><span class="nl">"call_id"</span><span class="p">:</span><span class="s2">"call_1"</span><span class="p">,</span><span class="nl">"tool"</span><span class="p">:</span><span class="s2">"read"</span><span class="p">,</span><span class="nl">"args"</span><span class="p">:{</span><span class="nl">"path"</span><span class="p">:</span><span class="s2">"x"</span><span class="p">},</span><span class="nl">"at"</span><span class="p">:</span><span class="mf">81234.513</span><span class="p">}</span><span class="w">
-</span><span class="p">{</span><span class="nl">"type"</span><span class="p">:</span><span class="s2">"after_tool_call"</span><span class="p">,</span><span class="nl">"call_id"</span><span class="p">:</span><span class="s2">"call_1"</span><span class="p">,</span><span class="nl">"tool"</span><span class="p">:</span><span class="s2">"read"</span><span class="p">,</span><span class="nl">"args"</span><span class="p">:{</span><span class="nl">"path"</span><span class="p">:</span><span class="s2">"x"</span><span class="p">},</span><span class="nl">"result"</span><span class="p">:{</span><span class="nl">"content"</span><span class="p">:</span><span class="s2">"1: …"</span><span class="p">,</span><span class="nl">"error"</span><span class="p">:</span><span class="kc">null</span><span class="p">,</span><span class="nl">"error_type"</span><span class="p">:</span><span class="kc">null</span><span class="p">},</span><span class="nl">"at"</span><span class="p">:</span><span class="mf">81234.531</span><span class="p">,</span><span class="nl">"duration"</span><span class="p">:</span><span class="mf">0.018</span><span class="p">}</span><span class="w">
-</span><span class="p">{</span><span class="nl">"stop_reason"</span><span class="p">:</span><span class="s2">"completed"</span><span class="p">,</span><span class="nl">"usage"</span><span class="p">:{</span><span class="nl">"input_tokens"</span><span class="p">:</span><span class="mi">1423</span><span class="p">,</span><span class="nl">"output_tokens"</span><span class="p">:</span><span class="mi">89</span><span class="p">},</span><span class="nl">"type"</span><span class="p">:</span><span class="s2">"turn_end"</span><span class="p">}</span><span class="w">
-</span></code></pre></div></div>
+<div class="code-block" data-language="jsonl">
+  <pre><code class="language-jsonl">{"type":"session_start","id":"0198…","reason":"new"}
+{"role":"assistant","content":"Reading the failing test first.","type":"text_done"}
+{"role":"assistant","item_id":"call_1","call_id":"call_1","name":"read","arguments":"{\"path\":\"x\"}","type":"tool_call_done"}
+{"type":"before_tool_call","call_id":"call_1","tool":"read","args":{"path":"x"},"at":81234.513}
+{"type":"after_tool_call","call_id":"call_1","tool":"read","args":{"path":"x"},"result":{"content":"1: …","error":null,"error_type":null},"at":81234.531,"duration":0.018}
+{"stop_reason":"completed","usage":{"input_tokens":1423,"output_tokens":89},"type":"turn_end"}
+</code></pre>
+</div>
 
 <p>The records are the <a href="/guides/events/">events</a> the run streams — riffer’s stream events and riffer-rig’s own — so a consumer that only reads the last <code>turn_end</code> still knows how the turn ended and what it cost. Headless adds one record of its own: a fatal error ends the stream with <code>{"type": "error", "message": "…"}</code>.</p>
 

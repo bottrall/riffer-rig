@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -174,8 +178,10 @@
 
 <p>riffer-rig needs Ruby 3.3 or later.</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gem <span class="nb">install </span>riffer-rig
-</code></pre></div></div>
+<div class="code-block" data-language="bash">
+  <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gem <span class="nb">install </span>riffer-rig
+</code></pre></div>  </div>
+</div>
 
 <p>This installs the <code>riffer</code> command.</p>
 
@@ -183,23 +189,29 @@
 
 <p>Run <code>riffer</code> from the project you want to work on:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd </span>my-project
+<div class="code-block" data-language="bash">
+  <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd </span>my-project
 riffer
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>With no model configured, it asks for one:</p>
 
-<pre><code class="language-text">Which model should riffer use? Enter provider/name, with a provider from: amazon_bedrock, anthropic, azure_openai, gemini, openai, openrouter
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">Which model should riffer use? Enter provider/name, with a provider from: amazon_bedrock, anthropic, azure_openai, gemini, openai, openrouter
 › anthropic/claude-sonnet-4-6
 </code></pre>
+</div>
 
 <p>The answer is saved to <code>~/.riffer/settings.json</code>, so later runs skip the question. <a href="/guides/configuration/#where-each-value-comes-from">Configuration</a> lists the other places a model can come from.</p>
 
 <p>If the provider’s SDK gem is missing, it offers to install it (<a href="/guides/providers/overview/#sdk-gems">SDK gems</a>). Then it looks for the provider’s API key in the environment and in <code>~/.riffer/auth.json</code>, and asks for it if it finds none and the provider’s SDK has no <a href="/guides/configuration/#where-each-value-comes-from">credential chain</a> configured:</p>
 
-<pre><code class="language-text">anthropic api_key
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">anthropic api_key
 › (hidden)
 </code></pre>
+</div>
 
 <p>The key is saved to <code>~/.riffer/auth.json</code> with permissions <code>600</code>. Leave the answer empty to stop and set the environment variable instead; <a href="/guides/providers/overview/">Providers</a> lists each provider’s variables and where to create a key.</p>
 

@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/" class="active" aria-current="page"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -157,7 +161,7 @@
 
       <main>
         <article>
-          <p class="kicker"><span class="chapter">Providers · 21</span></p>
+          <p class="kicker"><span class="chapter">Providers · 22</span></p>
           <h1>Custom providers</h1>
           <nav class="toc" aria-label="On this page">
             <span class="toc-label">On this page</span>
@@ -172,7 +176,8 @@
 
 <h2 id="registering-a-provider">Registering a provider</h2>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># .riffer/rig.rb</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># .riffer/rig.rb</span>
 <span class="k">class</span> <span class="nc">AcmeProvider</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Base</span>
   <span class="kp">private</span>
 
@@ -191,7 +196,8 @@
     <span class="ss">fields: </span><span class="p">[{</span> <span class="ss">name: :api_key</span><span class="p">,</span> <span class="ss">env: </span><span class="p">[</span><span class="s1">'ACME_API_KEY'</span><span class="p">],</span> <span class="ss">secret: </span><span class="kp">true</span><span class="p">,</span> <span class="ss">required: </span><span class="kp">true</span> <span class="p">}]</span>
   <span class="p">})</span> <span class="p">{</span> <span class="no">AcmeProvider</span> <span class="p">}</span>
 <span class="k">end</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>Then <code>acme/some-model</code> works anywhere a model string does. The provider class itself is riffer’s: riffer’s <a href="https://riffer.ai/guides/providers/custom/">custom provider guide</a> covers every hook, streaming, tool calls and reasoning.</p>
 

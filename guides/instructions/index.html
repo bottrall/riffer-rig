@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -162,28 +166,50 @@
           <nav class="toc" aria-label="On this page">
             <span class="toc-label">On this page</span>
             <ul>
+              <li><a href="#changes-during-a-session">Changes during a session</a></li>
               <li><a href="#agentsmd">AGENTS.md</a></li>
               <li><a href="#changing-the-base-prompt">Changing the base prompt</a></li>
             </ul>
           </nav>
           
-<p>Every turn, riffer-rig builds the model’s system message from three parts, joined by blank lines:</p>
+<p>At a session’s first turn, riffer-rig builds the model’s system message from three parts, joined by blank lines:</p>
 
 <ol>
   <li><strong>The base prompt</strong> — a short, task-neutral text: it names the agent, says it is general purpose and works through whatever tools it has, and states three operating norms. It names no tools and no conventions, so a session without them says nothing untrue.</li>
   <li><strong>Prompt sections</strong> — the text each extension adds with <a href="/guides/extensions/#the-rigprompt-seam"><code>rig.prompt</code></a>, in load order. AGENTS.md (below) is one of these.</li>
-  <li>
-    <p><strong>The environment</strong> — always last:</p>
-
-    <pre><code class="language-text">Current date: &lt;today&gt;
-Current working directory: &lt;cwd&gt;
-</code></pre>
-  </li>
+  <li><strong>The environment</strong> — always last.</li>
 </ol>
+
+<p>The base prompt is plain text. Each section and the environment comes in a <code>&lt;section&gt;</code> element named as its extension registered it; the environment is <code>environment</code>:</p>
+
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">&lt;section name="environment"&gt;
+Current date: &lt;today&gt;
+Current working directory: &lt;cwd&gt;
+&lt;/section&gt;
+</code></pre>
+</div>
 
 <p>When skills exist, a second system message follows with the <a href="/guides/skills/#what-the-model-sees">skills catalog</a>.</p>
 
-<p>Sections and the date are re-read at the start of every turn, so a change takes effect on the next turn without a reload.</p>
+<h2 id="changes-during-a-session">Changes during a session</h2>
+
+<p>The system message stays as the first turn built it for the whole session, through a <a href="/guides/reloading/">reload</a> or a <a href="/guides/sessions/#resuming">resume</a>. Sections and the environment are still re-read at the start of every turn, and when one differs from what the model last saw, a context update joins the conversation just ahead of that turn’s prompt. It gives the full new text of each section that changed, in the same element as the system message, and marks each one that no longer applies; earlier messages are never rewritten, so the model keeps its earlier reasoning and the provider’s prompt cache stays valid.</p>
+
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">&lt;context-update&gt;
+Your context changed since you last saw it. Each section below replaces its earlier version in full; a section marked removed no longer applies.
+
+&lt;section name="environment"&gt;
+Current date: &lt;today&gt;
+Current working directory: &lt;cwd&gt;
+&lt;/section&gt;
+
+&lt;/context-update&gt;
+</code></pre>
+</div>
+
+<p>A turn where nothing changed adds no update.</p>
 
 <h2 id="agentsmd">AGENTS.md</h2>
 
@@ -196,12 +222,14 @@ Current working directory: &lt;cwd&gt;
 
 <p>The section tells the model these are instructions you wrote, which take precedence over the base prompt’s norms, and that a file closer to the working directory wins over one further out. Each file appears as its own block, tagged with its path:</p>
 
-<pre><code class="language-text">&lt;project_instructions path="/home/you/project/AGENTS.md"&gt;
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">&lt;project_instructions path="/home/you/project/AGENTS.md"&gt;
 …the file's contents…
 &lt;/project_instructions&gt;
 </code></pre>
+</div>
 
-<p>With no file present the section is empty, and the system message doesn’t mention AGENTS.md. Relative paths inside a file are left as written; the model resolves them with its tools.</p>
+<p>With no file present the section is empty, and the system message doesn’t mention AGENTS.md. Relative paths inside a file are left as written; the model resolves them with its tools. A file added, edited or deleted mid-session reaches the model on the next turn as a <a href="#changes-during-a-session">context update</a>.</p>
 
 <p>To leave AGENTS.md out, run with <code>--no-agents-md</code> or disable <code>agents_md</code> in <a href="/guides/configuration/#extensions">settings</a>. To change what it adds, register your own <code>:agents_md</code> section from an extension, which <a href="/guides/extensions/#bundled-extensions-and-replacement">replaces</a> the bundled one.</p>
 

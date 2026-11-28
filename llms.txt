@@ -1,0 +1,37 @@
+# riffer rig
+
+> A general-purpose agent for Ruby developers who want to own their harness, in the terminal and inside any Ruby process.
+
+## Start here
+
+- [Overview](https://riffer.bottrall.dev/guides/overview.md): What riffer-rig is, how it fits together, and a glossary
+- [Getting started](https://riffer.bottrall.dev/guides/getting-started.md): Install, pick a model, first session
+- [Troubleshooting](https://riffer.bottrall.dev/guides/troubleshooting.md): Common errors, what causes them, and the fix
+
+## Using the terminal
+
+- [Terminal](https://riffer.bottrall.dev/guides/terminal.md): The input line and its keys, queueing, the status line, peek, commands
+- [Command line](https://riffer.bottrall.dev/guides/cli.md): Every flag and environment variable
+- [Configuration](https://riffer.bottrall.dev/guides/configuration.md): Settings, where each value comes from, and every core key
+- [Instructions](https://riffer.bottrall.dev/guides/instructions.md): How the system message is built; AGENTS.md
+- [Tools](https://riffer.bottrall.dev/guides/tools.md): The bundled tools, background jobs, and what runs without asking
+- [Skills](https://riffer.bottrall.dev/guides/skills.md): Agent Skills directories and activation
+- [MCP](https://riffer.bottrall.dev/guides/mcp.md): Declaring MCP servers
+- [Reloading](https://riffer.bottrall.dev/guides/reloading.md): What reloads, when, and what needs a restart
+- [Sessions](https://riffer.bottrall.dev/guides/sessions.md): Resuming, the picker, /trace, opting out
+- [Headless mode](https://riffer.bottrall.dev/guides/headless.md): riffer -p, NDJSON, exit codes
+- [ACP](https://riffer.bottrall.dev/guides/acp.md): riffer acp, the ACP agent over stdio
+
+## Extending and embedding
+
+- [Extensions](https://riffer.bottrall.dev/guides/extensions.md): A complete example, rig.rb, the eight seams, hooks, gems
+- [Embedding riffer-rig](https://riffer.bottrall.dev/guides/embedding.md): Runtime and Loader from Ruby; cancelling, snapshots, background jobs
+- [Events](https://riffer.bottrall.dev/guides/events.md): The event stream, and the order of tool call events
+- [Hosts](https://riffer.bottrall.dev/guides/hosts.md): A minimal host, the host interface, and the shipped hosts
+- [Session stores](https://riffer.bottrall.dev/guides/stores.md): Saving sessions to your own store
+- [Public API](https://riffer.bottrall.dev/guides/public-api.md): Every public constant and method, with its signature
+
+## Providers
+
+- [Providers](https://riffer.bottrall.dev/guides/providers/overview.md): Credentials, SDK gems, auth.json, /auth
+- [Custom providers](https://riffer.bottrall.dev/guides/providers/custom.md): Registering a provider from an extension

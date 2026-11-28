@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -291,8 +295,10 @@
 
 <h2 id="the-status-line">The status line</h2>
 
-<pre><code class="language-text">⠹ step 3  high    00:12 ↑5.2k  ↓340 tok   ~$0.0215 2 jobs
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">⠹ step 3  high    00:12 ↑5.2k  ↓340 tok   ~$0.0215 2 jobs
 </code></pre>
+</div>
 
 <table>
   <thead>
@@ -386,16 +392,20 @@
 
 <p>When a turn ends its answer is printed, rendered from Markdown, followed by a stat line:</p>
 
-<pre><code class="language-text">3 steps · 00:12 · ↑5.2k · ↓340 · cache_read:4k · ~$0.0215 · session 18.4k tok · ~$0.0731
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">3 steps · 00:12 · ↑5.2k · ↓340 · cache_read:4k · ~$0.0215 · session 18.4k tok · ~$0.0731
 </code></pre>
+</div>
 
 <p>The turn’s model calls, time, input and output tokens, any cache counts and cost, then the session’s total tokens and cost. Costs appear once the model is <a href="/guides/configuration/#catalog_files">priced</a>. Text the model sent along with tool calls is not printed; use <a href="/guides/sessions/#tracing-the-last-turn"><code>/trace</code></a> to see it.</p>
 
 <p>A turn that stopped before the model finished — at the step limit, a full context window, the output token limit, a content filter or malformed output — names the reason above its stat line:</p>
 
-<pre><code class="language-text">stopped: output token limit
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">stopped: output token limit
 1 step · 00:20 · ↑57.7k · ↓4k · session 163k tok
 </code></pre>
+</div>
 
 <h2 id="interrupting-and-exiting">Interrupting and exiting</h2>
 

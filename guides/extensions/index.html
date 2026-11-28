@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -178,7 +182,8 @@
 
 <p>Put this in <code>.riffer/rig.rb</code> in a project, or <code>~/.riffer/rig.rb</code> for every project:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">require</span> <span class="s1">'open3'</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">require</span> <span class="s1">'open3'</span>
 
 <span class="k">class</span> <span class="nc">GitLog</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Tool</span>
   <span class="n">description</span> <span class="s1">'Show the most recent commits in the working directory, newest first.'</span>
@@ -198,14 +203,15 @@
   <span class="n">rig</span><span class="p">.</span><span class="nf">command</span><span class="p">(</span><span class="s1">'log'</span><span class="p">,</span> <span class="ss">description: </span><span class="s1">'Recent commits'</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">ctx</span><span class="o">|</span> <span class="n">ctx</span><span class="p">.</span><span class="nf">say</span> <span class="sb">`git log --oneline -n 5`</span> <span class="p">}</span>
   <span class="n">rig</span><span class="p">.</span><span class="nf">prompt</span><span class="p">(</span><span class="ss">:branch</span><span class="p">)</span> <span class="p">{</span> <span class="s2">"Current branch: </span><span class="si">#{</span><span class="sb">`git branch --show-current`</span><span class="si">}</span><span class="s2">"</span> <span class="p">}</span>
 <span class="k">end</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>Start <code>riffer</code> and the extension is live:</p>
 
 <ul>
   <li>the model has a <code>git_log</code> tool, described by the <code>description</code> and <code>params</code> above, which it can call whenever it judges a request needs one;</li>
   <li><code>/log</code> prints the last five commits, without involving the model;</li>
-  <li>every turn’s system message ends with the current branch.</li>
+  <li>the system message names the current branch, and the model is told whenever it changes.</li>
 </ul>
 
 <p>Edit the file and the next turn picks up the change (<a href="/guides/reloading/">Reloading</a>). A tool is an ordinary riffer tool: riffer’s <a href="https://riffer.ai/guides/tools/">tools guide</a> covers parameters, nested params and responses.</p>
@@ -311,23 +317,29 @@
 
 <h3 id="the-rigtool-seam">The <code>rig.tool</code> seam</h3>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rig</span><span class="p">.</span><span class="nf">tool</span> <span class="no">GitLog</span>
-</code></pre></div></div>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rig</span><span class="p">.</span><span class="nf">tool</span> <span class="no">GitLog</span>
+</code></pre></div>  </div>
+</div>
 
 <p>Adds a <code>Riffer::Tool</code> class. Its identifier is its name everywhere, including <a href="/guides/tools/#identifiers"><code>--tools</code></a>. A later tool with the same identifier <a href="#bundled-extensions-and-replacement">replaces</a> it.</p>
 
 <h3 id="the-rigprompt-seam">The <code>rig.prompt</code> seam</h3>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rig</span><span class="p">.</span><span class="nf">prompt</span><span class="p">(</span><span class="ss">:git_status</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">ctx</span><span class="o">|</span> <span class="s2">"Branch: </span><span class="si">#{</span><span class="sb">`git -C </span><span class="si">#{</span><span class="n">ctx</span><span class="p">.</span><span class="nf">cwd</span><span class="si">}</span><span class="sb"> branch --show-current`</span><span class="si">}</span><span class="s2">"</span> <span class="p">}</span>
-</code></pre></div></div>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rig</span><span class="p">.</span><span class="nf">prompt</span><span class="p">(</span><span class="ss">:git_status</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">ctx</span><span class="o">|</span> <span class="s2">"Branch: </span><span class="si">#{</span><span class="sb">`git -C </span><span class="si">#{</span><span class="n">ctx</span><span class="p">.</span><span class="nf">cwd</span><span class="si">}</span><span class="sb"> branch --show-current`</span><span class="si">}</span><span class="s2">"</span> <span class="p">}</span>
+</code></pre></div>  </div>
+</div>
 
-<p>Adds a named section to the system message, after the base prompt and before the environment (<a href="/guides/instructions/">Instructions</a>). The block runs at the start of every turn and returns the section’s text as-is, so add your own heading if the model needs one. <code>nil</code> or an empty string leaves the section out of that turn. <code>ctx</code> is the Runtime: <code>ctx.cwd</code>, <code>ctx.settings</code>, <code>ctx.host</code>.</p>
+<p>Adds a named section to the system message, after the base prompt and before the environment (<a href="/guides/instructions/">Instructions</a>). The block runs at the start of every turn and returns the section’s text as-is, so add your own heading if the model needs one; <code>nil</code> or an empty string leaves the section out. A value that changes after the session’s first turn reaches the model as a <a href="/guides/instructions/#changes-during-a-session">context update</a>. <code>ctx</code> is the Runtime: <code>ctx.cwd</code>, <code>ctx.settings</code>, <code>ctx.host</code>.</p>
 
 <h3 id="the-rigcommand-seam">The <code>rig.command</code> seam</h3>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rig</span><span class="p">.</span><span class="nf">command</span><span class="p">(</span><span class="s1">'log'</span><span class="p">,</span> <span class="ss">description: </span><span class="s1">'Recent commits'</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">ctx</span><span class="o">|</span> <span class="n">ctx</span><span class="p">.</span><span class="nf">say</span> <span class="sb">`git log -n </span><span class="si">#{</span><span class="n">ctx</span><span class="p">.</span><span class="nf">args</span><span class="si">}</span><span class="sb"> --oneline`</span> <span class="p">}</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rig</span><span class="p">.</span><span class="nf">command</span><span class="p">(</span><span class="s1">'log'</span><span class="p">,</span> <span class="ss">description: </span><span class="s1">'Recent commits'</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">ctx</span><span class="o">|</span> <span class="n">ctx</span><span class="p">.</span><span class="nf">say</span> <span class="sb">`git log -n </span><span class="si">#{</span><span class="n">ctx</span><span class="p">.</span><span class="nf">args</span><span class="si">}</span><span class="sb"> --oneline`</span> <span class="p">}</span>
 <span class="n">rig</span><span class="p">.</span><span class="nf">command</span><span class="p">(</span><span class="s1">'review'</span><span class="p">,</span> <span class="ss">description: </span><span class="s1">'Review the diff'</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">ctx</span><span class="o">|</span> <span class="n">ctx</span><span class="p">.</span><span class="nf">prompt</span> <span class="s2">"Review this diff:</span><span class="se">\n</span><span class="si">#{</span><span class="sb">`git diff`</span><span class="si">}</span><span class="s2">"</span> <span class="p">}</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>Adds a slash command, named without the slash. Commands work the same in every host. The block receives a <code>ctx</code>:</p>
 
@@ -378,10 +390,12 @@
 
 <h3 id="the-rigon-seam">The <code>rig.on</code> seam</h3>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rig</span><span class="p">.</span><span class="nf">on</span><span class="p">(</span><span class="ss">:before_tool_call</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">e</span><span class="o">|</span> <span class="k">next</span> <span class="ss">:block</span><span class="p">,</span> <span class="s1">'no force pushes'</span> <span class="k">if</span> <span class="n">e</span><span class="p">.</span><span class="nf">tool</span> <span class="o">==</span> <span class="s1">'bash'</span> <span class="o">&amp;&amp;</span> <span class="n">e</span><span class="p">.</span><span class="nf">args</span><span class="p">[</span><span class="ss">:command</span><span class="p">]</span> <span class="o">=~</span> <span class="sr">/push --force/</span> <span class="p">}</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rig</span><span class="p">.</span><span class="nf">on</span><span class="p">(</span><span class="ss">:before_tool_call</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">e</span><span class="o">|</span> <span class="k">next</span> <span class="ss">:block</span><span class="p">,</span> <span class="s1">'no force pushes'</span> <span class="k">if</span> <span class="n">e</span><span class="p">.</span><span class="nf">tool</span> <span class="o">==</span> <span class="s1">'bash'</span> <span class="o">&amp;&amp;</span> <span class="n">e</span><span class="p">.</span><span class="nf">args</span><span class="p">[</span><span class="ss">:command</span><span class="p">]</span> <span class="o">=~</span> <span class="sr">/push --force/</span> <span class="p">}</span>
 <span class="n">rig</span><span class="p">.</span><span class="nf">on</span><span class="p">(</span><span class="ss">:before_prompt</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">e</span><span class="o">|</span> <span class="s2">"</span><span class="si">#{</span><span class="n">e</span><span class="p">.</span><span class="nf">text</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">Answer in one paragraph."</span> <span class="p">}</span>
 <span class="n">rig</span><span class="p">.</span><span class="nf">on</span><span class="p">(</span><span class="ss">:turn_end</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">e</span><span class="o">|</span> <span class="nb">warn</span> <span class="s2">"turn cost $</span><span class="si">#{</span><span class="n">e</span><span class="p">.</span><span class="nf">cost</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">e</span><span class="p">.</span><span class="nf">cost</span> <span class="p">}</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>Adds a hook for an event. Hooks for the same event run in load order. An unknown event name fails the extension.</p>
 
@@ -485,25 +499,31 @@
 
 <h3 id="the-rigskills-seam">The <code>rig.skills</code> seam</h3>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rig</span><span class="p">.</span><span class="nf">skills</span> <span class="p">{</span> <span class="o">|</span><span class="n">ctx</span><span class="o">|</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Skills</span><span class="o">::</span><span class="no">FilesystemBackend</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="no">File</span><span class="p">.</span><span class="nf">join</span><span class="p">(</span><span class="n">ctx</span><span class="p">.</span><span class="nf">cwd</span><span class="p">,</span> <span class="s1">'docs/skills'</span><span class="p">))</span> <span class="p">}</span>
-</code></pre></div></div>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rig</span><span class="p">.</span><span class="nf">skills</span> <span class="p">{</span> <span class="o">|</span><span class="n">ctx</span><span class="o">|</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Skills</span><span class="o">::</span><span class="no">FilesystemBackend</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="no">File</span><span class="p">.</span><span class="nf">join</span><span class="p">(</span><span class="n">ctx</span><span class="p">.</span><span class="nf">cwd</span><span class="p">,</span> <span class="s1">'docs/skills'</span><span class="p">))</span> <span class="p">}</span>
+</code></pre></div>  </div>
+</div>
 
 <p>Adds a source of <a href="/guides/skills/">Agent Skills</a>. The block returns a <code>Riffer::Skills::Backend</code> and runs when the session starts and on every reload. When two sources have a skill of the same name, the earlier source wins.</p>
 
 <h3 id="the-rigmcp-seam">The <code>rig.mcp</code> seam</h3>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rig</span><span class="p">.</span><span class="nf">mcp</span> <span class="s1">'tracker'</span><span class="p">,</span> <span class="ss">url: </span><span class="s1">'https://tracker.example.com/mcp'</span><span class="p">,</span> <span class="ss">headers: </span><span class="p">{</span> <span class="s1">'Authorization'</span> <span class="o">=&gt;</span> <span class="s2">"Bearer </span><span class="si">#{</span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s1">'TRACKER_TOKEN'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="p">}</span>
-</code></pre></div></div>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rig</span><span class="p">.</span><span class="nf">mcp</span> <span class="s1">'tracker'</span><span class="p">,</span> <span class="ss">url: </span><span class="s1">'https://tracker.example.com/mcp'</span><span class="p">,</span> <span class="ss">headers: </span><span class="p">{</span> <span class="s1">'Authorization'</span> <span class="o">=&gt;</span> <span class="s2">"Bearer </span><span class="si">#{</span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s1">'TRACKER_TOKEN'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="p">}</span>
+</code></pre></div>  </div>
+</div>
 
 <p>Declares an HTTPS <a href="/guides/mcp/">MCP</a> server: <code>rig.mcp(name, url:, headers: {}, auth: {})</code>. <code>auth:</code> and <code>${field}</code> headers work as in <a href="/guides/mcp/#secret-headers">settings</a>. A later declaration of the same name replaces the earlier one.</p>
 
 <h3 id="the-rigsetting-seam">The <code>rig.setting</code> seam</h3>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="p">.</span><span class="nf">extension</span><span class="p">(</span><span class="s1">'git'</span><span class="p">)</span> <span class="k">do</span> <span class="o">|</span><span class="n">rig</span><span class="o">|</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="p">.</span><span class="nf">extension</span><span class="p">(</span><span class="s1">'git'</span><span class="p">)</span> <span class="k">do</span> <span class="o">|</span><span class="n">rig</span><span class="o">|</span>
   <span class="n">rig</span><span class="p">.</span><span class="nf">setting</span> <span class="ss">:depth</span><span class="p">,</span> <span class="ss">default: </span><span class="mi">3</span>
   <span class="n">rig</span><span class="p">.</span><span class="nf">command</span><span class="p">(</span><span class="s1">'log'</span><span class="p">,</span> <span class="ss">description: </span><span class="s1">'Recent commits'</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span><span class="n">ctx</span><span class="o">|</span> <span class="n">ctx</span><span class="p">.</span><span class="nf">say</span> <span class="sb">`git log -n </span><span class="si">#{</span><span class="n">ctx</span><span class="p">.</span><span class="nf">settings</span><span class="p">[</span><span class="ss">:depth</span><span class="p">]</span><span class="si">}</span><span class="sb"> --oneline`</span> <span class="p">}</span>
 <span class="k">end</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>Declares a key under the extension’s namespace in <a href="/guides/configuration/#extension-namespaces">settings</a> — here <code>"git": { "depth": 10 }</code> — with a default for when it is unset. Commands read it as <code>ctx.settings[:depth]</code> and prompt sections as <code>ctx.settings[:git][:depth]</code>; inside the block, <code>rig.settings</code> holds the values so far, so an extension can register according to them. An extension can’t be named after a core settings key.</p>
 
@@ -523,12 +543,14 @@
 
 <h2 id="api-versioning">API versioning</h2>
 
-<p><code>Riffer::Rig.extension</code> and the <code>rig.*</code> seams are riffer-rig’s public API. While riffer-rig is 0.x, a breaking change ships in a minor release, with a deprecation release first where possible and a BREAKING CHANGES note in the <a href="https://github.com/bottrall/riffer-rig/blob/main/CHANGELOG.md">changelog</a>. Pin the versions an extension supports with <code>requires:</code>:</p>
+<p><code>Riffer::Rig.extension</code> and the <code>rig.*</code> seams are part of the <a href="/guides/public-api/">public API</a>, which says how a breaking change to them is released. Pin the versions an extension supports with <code>requires:</code>:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="p">.</span><span class="nf">extension</span><span class="p">(</span><span class="s1">'git'</span><span class="p">,</span> <span class="ss">requires: </span><span class="s1">'~&gt; 0.15'</span><span class="p">)</span> <span class="k">do</span> <span class="o">|</span><span class="n">rig</span><span class="o">|</span>
+<div class="code-block" data-language="ruby">
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="p">.</span><span class="nf">extension</span><span class="p">(</span><span class="s1">'git'</span><span class="p">,</span> <span class="ss">requires: </span><span class="s1">'~&gt; 0.15'</span><span class="p">)</span> <span class="k">do</span> <span class="o">|</span><span class="n">rig</span><span class="o">|</span>
   <span class="c1"># ...</span>
 <span class="k">end</span>
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>On a riffer-rig outside the requirement, the extension is reported as failing to load rather than run.</p>
 

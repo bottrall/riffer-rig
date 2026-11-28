@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/" class="active" aria-current="page"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -157,7 +161,7 @@
 
       <main>
         <article>
-          <p class="kicker"><span class="chapter">Providers · 20</span></p>
+          <p class="kicker"><span class="chapter">Providers · 21</span></p>
           <h1>Providers</h1>
           <nav class="toc" aria-label="On this page">
             <span class="toc-label">On this page</span>
@@ -320,11 +324,13 @@
 
 <p><code>~/.riffer/auth.json</code> holds secret fields only, one typed entry per provider. It is written with permissions <code>600</code>, in a directory with <code>700</code>.</p>
 
-<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+<div class="code-block" data-language="json">
+  <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
   </span><span class="nl">"anthropic"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"api_key"</span><span class="p">,</span><span class="w"> </span><span class="nl">"api_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sk-ant-…"</span><span class="w"> </span><span class="p">},</span><span class="w">
   </span><span class="nl">"amazon_bedrock"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"api_key"</span><span class="p">,</span><span class="w"> </span><span class="nl">"api_token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span><span class="w"> </span><span class="p">}</span><span class="w">
 </span><span class="p">}</span><span class="w">
-</span></code></pre></div></div>
+</span></code></pre></div>  </div>
+</div>
 
 <p><code>"type": "api_key"</code> is the only type; an entry of any other shape is ignored. A file that does not parse stops <code>riffer</code> the way a broken <a href="/guides/configuration/">settings file</a> does, and its text never appears in the message, so a broken file never puts a key on screen.</p>
 
@@ -332,11 +338,13 @@
 
 <p>A stored secret can name where to find the real one:</p>
 
-<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+<div class="code-block" data-language="json">
+  <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
   </span><span class="nl">"anthropic"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"api_key"</span><span class="p">,</span><span class="w"> </span><span class="nl">"api_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$WORK_ANTHROPIC_KEY"</span><span class="w"> </span><span class="p">},</span><span class="w">
   </span><span class="nl">"openai"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"api_key"</span><span class="p">,</span><span class="w"> </span><span class="nl">"api_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"!security find-generic-password -s openai -w"</span><span class="w"> </span><span class="p">}</span><span class="w">
 </span><span class="p">}</span><span class="w">
-</span></code></pre></div></div>
+</span></code></pre></div>  </div>
+</div>
 
 <ul>
   <li><code>$NAME</code> reads the environment variable <code>NAME</code>.</li>
@@ -349,14 +357,16 @@
 
 <p>Plain fields live in the home <code>settings.json</code>, keyed by provider and then by field:</p>
 
-<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+<div class="code-block" data-language="json">
+  <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
   </span><span class="nl">"providers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="nl">"azure_openai"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"endpoint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://my-resource.openai.azure.com"</span><span class="w"> </span><span class="p">},</span><span class="w">
     </span><span class="nl">"amazon_bedrock"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"region"</span><span class="p">:</span><span class="w"> </span><span class="s2">"us-west-2"</span><span class="w"> </span><span class="p">},</span><span class="w">
     </span><span class="nl">"openai"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"base_url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://proxy.example.com/v1"</span><span class="w"> </span><span class="p">}</span><span class="w">
   </span><span class="p">}</span><span class="w">
 </span><span class="p">}</span><span class="w">
-</span></code></pre></div></div>
+</span></code></pre></div>  </div>
+</div>
 
 <h2 id="auth">/auth</h2>
 
@@ -416,11 +426,11 @@
         </article>
 
         <nav class="pager">
-          <a class="doc" href="/guides/stores/"
+          <a class="doc" href="/guides/public-api/"
             ><span class="go">←</span
             ><span
               ><span class="desc">Previous</span
-              ><span class="name">Session stores</span></span
+              ><span class="name">Public API</span></span
             ></a
           >
           <a class="doc next" href="/guides/providers/custom/"

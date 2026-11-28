@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer rig<span class="gem"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><polygon fill-opacity=".75" points="4,2 6,6 1,6"/><polygon fill-opacity=".75" points="12,2 15,6 10,6"/><polygon points="4,2 12,2 10,6 6,6"/><polygon fill-opacity=".5" points="1,6 6,6 8,14"/><polygon fill-opacity=".5" points="15,6 10,6 8,14"/><polygon fill-opacity=".3" points="6,6 10,6 8,14"/></g></svg></span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.19.2</span>
+            <span class="version">v0.20.0</span>
           </div>
         </nav>
       </div>
@@ -137,17 +136,22 @@
                   ><span class="num">19</span>Session stores</a
                 >
               </li>
+              <li>
+                <a href="/guides/public-api/"
+                  ><span class="num">20</span>Public API</a
+                >
+              </li>
             </ul>
             <span class="group-label">Providers</span>
             <ul>
               <li>
                 <a href="/guides/providers/overview/"
-                  ><span class="num">20</span>Providers</a
+                  ><span class="num">21</span>Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">21</span>Custom providers</a
+                  ><span class="num">22</span>Custom providers</a
                 >
               </li>
             </ul>
@@ -183,17 +187,21 @@
 
 <p><code>.agents/skills/</code> is where other agents such as Codex look too, so a repository’s skills work across tools.</p>
 
-<pre><code class="language-text">.agents/skills/
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">.agents/skills/
   review/
     SKILL.md
 </code></pre>
+</div>
 
-<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<div class="code-block" data-language="markdown">
+  <div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
 <span class="na">name</span><span class="pi">:</span> <span class="s">review</span>
 <span class="na">description</span><span class="pi">:</span> <span class="s">Review a diff for bugs and style. Use when asked to review changes.</span>
 <span class="nn">---</span>
 Read the diff, then…
-</code></pre></div></div>
+</code></pre></div>  </div>
+</div>
 
 <p>The directory name must match <code>name</code>: lowercase letters, digits and single hyphens. When two directories hold a skill of the same name, the one closest to the working directory wins, and a project skill wins over one in <code>~/.agents/skills/</code>. <code>disable-model-invocation: true</code> in the frontmatter keeps a skill out of the model’s catalog, while <code>/skill:&lt;name&gt;</code> still runs it.</p>
 
@@ -203,12 +211,14 @@ Read the diff, then…
 
 <p>Every skill gets a command, <code>/skill:&lt;name&gt; [text]</code>, in every host — the terminal, headless and ACP. It sends the skill’s body to the model as your message, followed by any text you give:</p>
 
-<pre><code class="language-text">&lt;skill_content name="review"&gt;
+<div class="code-block" data-language="text">
+  <pre><code class="language-text">&lt;skill_content name="review"&gt;
 Read the diff, then…
 &lt;/skill_content&gt;
 
 focus on lib/
 </code></pre>
+</div>
 
 <p>Running a skill yourself doesn’t mark it as activated for the model; running it again sends the body again.</p>
 
