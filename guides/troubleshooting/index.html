@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.20.1</span>
+            <span class="version">v0.21.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -228,6 +228,11 @@
       <td><code>MCP server NAME failed to register: …</code></td>
       <td>the server isn’t <code>https://</code>, didn’t answer, or is missing a credential</td>
       <td>use an <code>https://</code> URL, check the server is up, or set the credential (<a href="/guides/mcp/#secret-headers">Secret headers</a>)</td>
+    </tr>
+    <tr>
+      <td><code>MCP server NAME runs over stdio, which riffer-rig cannot connect to</code></td>
+      <td>the server is declared with a command, such as one an <a href="/guides/acp/">ACP</a> client sends</td>
+      <td>declare the server by its <code>https://</code> URL, if it has one (<a href="/guides/mcp/#limits">Limits</a>)</td>
     </tr>
     <tr>
       <td><code>Unknown command: NAME</code></td>

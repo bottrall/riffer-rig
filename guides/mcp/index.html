@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.20.1</span>
+            <span class="version">v0.21.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -246,7 +246,6 @@
 <ul>
   <li><strong>HTTPS only.</strong> Servers that run as a local command over stdio, and plain <code>http://</code> URLs, are not supported. An <a href="/guides/acp/">ACP</a> client’s stdio servers are reported as unsupported.</li>
   <li><strong>No session handshake.</strong> Each request is sent on its own, without MCP’s <code>initialize</code>, so a server that requires a session before <code>tools/list</code> can’t be used.</li>
-  <li><strong>One registry per process.</strong> When <a href="/guides/embedding/">embedding</a> several Runtimes in one process, give their servers different names: a second Runtime declaring the same name takes it over from the first.</li>
 </ul>
 
 <p>Extensions can declare servers in Ruby with <a href="/guides/extensions/#the-rigmcp-seam"><code>rig.mcp</code></a>.</p>

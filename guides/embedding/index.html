@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.20.1</span>
+            <span class="version">v0.21.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -437,9 +437,9 @@
       <td><code>Riffer.config</code></td>
     </tr>
     <tr>
-      <td><code>mcp_registry:</code></td>
-      <td>where MCP servers are registered</td>
-      <td><code>Riffer::Mcp</code></td>
+      <td><code>mcp_client:</code></td>
+      <td>lists each <a href="/guides/mcp/">MCP</a> server’s tools: any object whose <code>tools(name:, url:, headers:)</code> returns a <code>Riffer::Tool</code> class per server tool</td>
+      <td><code>Riffer::Rig::Mcp::Client</code></td>
     </tr>
     <tr>
       <td><code>clock:</code></td>

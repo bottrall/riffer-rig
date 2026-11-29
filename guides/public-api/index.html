@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.20.1</span>
+            <span class="version">v0.21.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -203,6 +203,8 @@
               <li><a href="#rifferrigloader">Riffer::Rig::Loader</a></li>
               <li><a href="#rifferrigloaderconfigurationerror">Riffer::Rig::Loader::ConfigurationError</a></li>
               <li><a href="#rifferrigloaderoptions">Riffer::Rig::Loader::Options</a></li>
+              <li><a href="#rifferrigmcpclient">Riffer::Rig::Mcp::Client</a></li>
+              <li><a href="#rifferrigmcp_client">Riffer::Rig::Mcp::_Client</a></li>
               <li><a href="#rifferrigregistrar">Riffer::Rig::Registrar</a></li>
               <li><a href="#rifferrigruntime">Riffer::Rig::Runtime</a></li>
               <li><a href="#rifferrigruntimebusyerror">Riffer::Rig::Runtime::BusyError</a></li>
@@ -720,6 +722,26 @@ end
 </code></pre>
 </div>
 
+<h2 id="rifferrigmcpclient"><code>Riffer::Rig::Mcp::Client</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">module Riffer::Rig::Mcp::Client
+  extend ::Riffer::Rig::Mcp::Client
+
+  def tools: (name: String, url: String, headers: Hash[String, String]) -&gt; Array[singleton(Riffer::Tool)]
+end
+</code></pre>
+</div>
+
+<h2 id="rifferrigmcp_client"><code>Riffer::Rig::Mcp::_Client</code></h2>
+
+<div class="code-block" data-language="rbs">
+  <pre><code class="language-rbs">interface Riffer::Rig::Mcp::_Client
+  def tools: (name: String, url: String, headers: Hash[String, String]) -&gt; Array[singleton(Riffer::Tool)]
+end
+</code></pre>
+</div>
+
 <h2 id="rifferrigregistrar"><code>Riffer::Rig::Registrar</code></h2>
 
 <div class="code-block" data-language="rbs">
@@ -755,7 +777,7 @@ end
 
   attr_reader id: String
 
-  def initialize: (String model, ?extensions: Array[::Riffer::Rig::Extension], ?tools: Array[String]?, ?settings: Hash[Symbol, untyped], ?host: ::Riffer::Rig::Hosts::_Host, ?cwd: String?, ?name: String, ?instructions: String?, ?credentials: Hash[Symbol, Hash[Symbol, String]], ?env: ::Riffer::Rig::Env, ?auth_path: String, ?settings_path: String, ?reasoning: String?, ?riffer_config: Riffer::Config, ?mcp_registry: ::Riffer::Rig::Mcp::_Registry, ?max_steps: Integer?, ?model_options: Hash[Symbol, untyped], ?native_tools: Hash[Symbol, untyped], ?max_tokens: Integer?, ?clock: ^() -&gt; Float, ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -&gt; void
+  def initialize: (String model, ?extensions: Array[::Riffer::Rig::Extension], ?tools: Array[String]?, ?settings: Hash[Symbol, untyped], ?host: ::Riffer::Rig::Hosts::_Host, ?cwd: String?, ?name: String, ?instructions: String?, ?credentials: Hash[Symbol, Hash[Symbol, String]], ?env: ::Riffer::Rig::Env, ?auth_path: String, ?settings_path: String, ?reasoning: String?, ?riffer_config: Riffer::Config, ?mcp_client: ::Riffer::Rig::Mcp::_Client, ?max_steps: Integer?, ?model_options: Hash[Symbol, untyped], ?native_tools: Hash[Symbol, untyped], ?max_tokens: Integer?, ?clock: ^() -&gt; Float, ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -&gt; void
 
   def prompt: (String text) ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -&gt; void } -&gt; (nil | Enumerator[::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event, Riffer::Agent::Response])
 
