@@ -1,6 +1,5 @@
 module Riffer::Rig::Mcp
-  interface _Registry
-    def register: (Hash[Symbol, untyped]) -> Riffer::Mcp::Registration
-    def unregister: (String) -> void
+  interface _Client
+    def tools: (name: String, url: String, headers: Hash[String, String]) -> Array[singleton(Riffer::Tool)]
   end
 end

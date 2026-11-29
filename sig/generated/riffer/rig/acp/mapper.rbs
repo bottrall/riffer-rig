@@ -100,6 +100,11 @@ module Riffer::Rig::ACP::Mapper
   # @rbs return: String
   def ending: (Riffer::Rig::Runtime::JobCompletion completion) -> String
 
+  # riffer stores an assistant turn's text in its parts, not under content.
+  # @rbs message: Hash[Symbol, untyped]
+  # @rbs return: ::ACP::Types::SessionUpdate::AgentMessageChunk?
+  def replayed_reply: (Hash[Symbol, untyped] message) -> ::ACP::Types::SessionUpdate::AgentMessageChunk?
+
   # The stored result is all a replayed call has: the arguments live in the
   # assistant message's tool_calls, so the title is the name alone.
   # @rbs message: Hash[Symbol, untyped]

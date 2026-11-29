@@ -2,6 +2,7 @@
 
 require 'test_helper'
 require_relative '../../fixtures/mcp_https_server'
+require_relative '../../support/listing_mcp_client'
 
 describe Riffer::Rig::Runtime do
   before do
@@ -38,25 +39,6 @@ describe Riffer::Rig::Runtime do
     Riffer::Rig::Runtime.new('mock/test', extensions: [skills_extension], **)
   end
 
-  def recording_mcp_registry
-    Class.new do
-      attr_reader :registered
-
-      def initialize
-        @registered = []
-      end
-
-      def register(name:, **)
-        @registered << name
-        Class.new { define_method(:retired?) { false } }.new
-      end
-
-      def unregister(name)
-        @registered.delete(name)
-      end
-    end.new
-  end
-
   def serving_mcp(*names)
     Riffer::Rig::Extension.new('serving') { |rig| names.each { |name| rig.mcp(name, url: "https://#{name}.test/mcp") } }
   end
@@ -72,6 +54,10 @@ describe Riffer::Rig::Runtime do
 
   def usage(input, output)
     Riffer::Providers::TokenUsage.new(input_tokens: input, output_tokens: output)
+  end
+
+  def content_of(message)
+    Riffer::Messages::Base.from_hash(message).content
   end
 
   it 'mints a uuid_v7 id at construction' do
@@ -272,7 +258,7 @@ describe Riffer::Rig::Runtime do
       assert_equal 'Bearer kagi-key', tools.find { |klass| klass.name == 'web__token' }.new.call(context: nil).content
     end
 
-    it 'adds each server tool under riffer MCP naming' do
+    it 'gives the agent each server tool' do
       assert_equal %w[web__echo web__token], tool_names(runtime([serving]))
     end
 
@@ -1309,7 +1295,7 @@ describe Riffer::Rig::Runtime do
 
       assert_equal(
         %w[hello First. again],
-        runtime.agent.provider.calls.last[:messages].drop(1).map { |message| message[:content] }
+        runtime.agent.provider.calls.last[:messages].drop(1).map { |message| content_of(message) }
       )
     end
 
@@ -1674,12 +1660,30 @@ describe Riffer::Rig::Runtime do
       assert_empty rebuilt(runtime).errors
     end
 
-    it 'unregisters a server the rebuilt list no longer declares' do
-      registry = recording_mcp_registry
-      runtime = Riffer::Rig::Runtime.new('mock/test', extensions: [serving_mcp('web')], mcp_registry: registry)
+    it 'drops the tools of a server the rebuilt list no longer declares' do
+      runtime = Riffer::Rig::Runtime.new(
+        'mock/test',
+        extensions: [serving_mcp('web')],
+        mcp_client: ListingMcpClient.new
+      )
       runtime.rebuild(extensions: [], settings: {})
 
-      assert_empty registry.registered
+      assert_empty runtime.agent.tools
+    end
+
+    it 'gives the agent the tools of a server the rebuilt list declares' do
+      runtime = Riffer::Rig::Runtime.new('mock/test', mcp_client: ListingMcpClient.new)
+      runtime.rebuild(extensions: [serving_mcp('web')], settings: {})
+
+      assert_equal %w[web__ping], runtime.agent.tools.map(&:name)
+    end
+
+    it 'keeps the listed tools of a server the rebuilt list declares unchanged' do
+      client = ListingMcpClient.new
+      runtime = Riffer::Rig::Runtime.new('mock/test', extensions: [serving_mcp('web')], mcp_client: client)
+      runtime.rebuild(extensions: [serving_mcp('web')], settings: {})
+
+      assert_equal 1, client.listed.length
     end
 
     it 'fires session_end with the reload reason on the old hooks' do
@@ -1903,7 +1907,7 @@ describe Riffer::Rig::Runtime do
       runtime = restored(saved_runtime.to_h)
       runtime.agent.provider.stub_response('Welcome back.')
       runtime.ask('still there?')
-      sent = runtime.agent.provider.calls.last[:messages].map { |message| message[:content] }
+      sent = runtime.agent.provider.calls.last[:messages].map { |message| content_of(message) }
 
       assert_equal ['hello', 'Hi there.', 'still there?'], sent.drop(1)
     end
@@ -2755,14 +2759,6 @@ describe Riffer::Rig::Runtime do
       runtime.close
 
       assert_empty Thread.list - threads
-    end
-
-    it 'unregisters every server on close' do
-      registry = recording_mcp_registry
-      runtime = Riffer::Rig::Runtime.new('mock/test', extensions: [serving_mcp('web', 'alt')], mcp_registry: registry)
-      runtime.close
-
-      assert_empty registry.registered
     end
 
     it 'fires session_end with the close reason' do

@@ -447,6 +447,24 @@ class Riffer::Rig::Loader::Options
 end
 ```
 
+## `Riffer::Rig::Mcp::Client`
+
+```rbs
+module Riffer::Rig::Mcp::Client
+  extend ::Riffer::Rig::Mcp::Client
+
+  def tools: (name: String, url: String, headers: Hash[String, String]) -> Array[singleton(Riffer::Tool)]
+end
+```
+
+## `Riffer::Rig::Mcp::_Client`
+
+```rbs
+interface Riffer::Rig::Mcp::_Client
+  def tools: (name: String, url: String, headers: Hash[String, String]) -> Array[singleton(Riffer::Tool)]
+end
+```
+
 ## `Riffer::Rig::Registrar`
 
 ```rbs
@@ -481,7 +499,7 @@ class Riffer::Rig::Runtime
 
   attr_reader id: String
 
-  def initialize: (String model, ?extensions: Array[::Riffer::Rig::Extension], ?tools: Array[String]?, ?settings: Hash[Symbol, untyped], ?host: ::Riffer::Rig::Hosts::_Host, ?cwd: String?, ?name: String, ?instructions: String?, ?credentials: Hash[Symbol, Hash[Symbol, String]], ?env: ::Riffer::Rig::Env, ?auth_path: String, ?settings_path: String, ?reasoning: String?, ?riffer_config: Riffer::Config, ?mcp_registry: ::Riffer::Rig::Mcp::_Registry, ?max_steps: Integer?, ?model_options: Hash[Symbol, untyped], ?native_tools: Hash[Symbol, untyped], ?max_tokens: Integer?, ?clock: ^() -> Float, ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -> void
+  def initialize: (String model, ?extensions: Array[::Riffer::Rig::Extension], ?tools: Array[String]?, ?settings: Hash[Symbol, untyped], ?host: ::Riffer::Rig::Hosts::_Host, ?cwd: String?, ?name: String, ?instructions: String?, ?credentials: Hash[Symbol, Hash[Symbol, String]], ?env: ::Riffer::Rig::Env, ?auth_path: String, ?settings_path: String, ?reasoning: String?, ?riffer_config: Riffer::Config, ?mcp_client: ::Riffer::Rig::Mcp::_Client, ?max_steps: Integer?, ?model_options: Hash[Symbol, untyped], ?native_tools: Hash[Symbol, untyped], ?max_tokens: Integer?, ?clock: ^() -> Float, ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -> void
 
   def prompt: (String text) ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -> void } -> (nil | Enumerator[::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event, Riffer::Agent::Response])
 

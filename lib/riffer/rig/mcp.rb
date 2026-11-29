@@ -3,6 +3,6 @@
 module Riffer::Rig::Mcp
   Server = Data.define(
     :declaration, #: Riffer::Rig::Mcp::Declaration
-    :registration #: Riffer::Mcp::Registration
+    :tools #: Array[singleton(Riffer::Tool)]
   )
 end

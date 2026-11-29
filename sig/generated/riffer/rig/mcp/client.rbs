@@ -1,0 +1,9 @@
+# Generated from lib/riffer/rig/mcp/client.rb with RBS::Inline
+
+module Riffer::Rig::Mcp::Client
+  # @rbs name: String
+  # @rbs url: String
+  # @rbs headers: Hash[String, String]
+  # @rbs return: Array[singleton(Riffer::Tool)]
+  def tools: (name: String, url: String, headers: Hash[String, String]) -> Array[singleton(Riffer::Tool)]
+end

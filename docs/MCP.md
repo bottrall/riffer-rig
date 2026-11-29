@@ -62,6 +62,5 @@ On a [reload](RELOADING.md), a server whose name, URL and headers are unchanged 
 
 - **HTTPS only.** Servers that run as a local command over stdio, and plain `http://` URLs, are not supported. An [ACP](ACP.md) client's stdio servers are reported as unsupported.
 - **No session handshake.** Each request is sent on its own, without MCP's `initialize`, so a server that requires a session before `tools/list` can't be used.
-- **One registry per process.** When [embedding](EMBEDDING.md) several Runtimes in one process, give their servers different names: a second Runtime declaring the same name takes it over from the first.
 
 Extensions can declare servers in Ruby with [`rig.mcp`](EXTENSIONS.md#the-rigmcp-seam).

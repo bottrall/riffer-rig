@@ -269,7 +269,7 @@ describe Riffer::Rig::ACP do
       declaration = Riffer::Rig::Mcp::Declaration.new(command: File.join(@cwd, 'mcp_stub.rb'))
       Riffer::Rig::ACP.build_runtime(@cwd, host, { 'acp-build-stub' => declaration }, env: @env, home: @home).close
 
-      # riffer cannot register a stdio server yet, so the Runtime's refusal is
+      # riffer-rig cannot connect to a stdio server, so the Runtime's refusal is
       # the only trace that the declaration reached it.
       assert(host.notifications.any? { |_level, message| message.include?('acp-build-stub') })
     end
@@ -665,7 +665,7 @@ describe Riffer::Rig::ACP do
       stub = { 'name' => 'acp-load-stub', 'command' => File.join(@cwd, 'mcp_stub.rb'), 'args' => [], 'env' => [] }
       _response, updates = load(session.session_id, mcp_servers: [stub])
 
-      # riffer cannot register a stdio server yet, so the Runtime's refusal is
+      # riffer-rig cannot connect to a stdio server, so the Runtime's refusal is
       # the only trace that the declaration reached it.
       assert(texts_of(updates).any? { |text| text.include?('acp-load-stub runs over stdio') })
     end

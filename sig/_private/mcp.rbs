@@ -1,0 +1,20 @@
+# The mcp gem ships no signatures and gem_rbs_collection has none for it, so
+# this stubs the client surface the rig uses.
+
+module MCP
+  class Client
+    class Tool
+      attr_reader name: String
+      attr_reader description: String?
+      attr_reader input_schema: Hash[String, untyped]
+    end
+
+    class HTTP
+      def initialize: (url: String, ?headers: Hash[String, String]) -> void
+    end
+
+    def initialize: (transport: HTTP) -> void
+    def tools: () -> Array[Tool]
+    def call_tool: (?name: String?, ?arguments: Hash[Symbol, untyped]?) -> Hash[String, untyped]
+  end
+end

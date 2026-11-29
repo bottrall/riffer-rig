@@ -28,11 +28,20 @@ class Riffer::Rig::Runtime::Snapshot
       # Upstream candidate: riffer's Serializer carries an agent's config, never
       # its history, so this and to_h round-trip the session message by message;
       # a Session.from_h could also heal orphaned tool calls on load.
-      messages: saved.map { |stored| message(signed ? stored : stored.except(:reasoning)) },
+      messages: saved.map { |stored| message(signed ? stored : drop_reasoning(stored)) },
       model: hash.fetch(:model),
       reasoning: hash[:reasoning].is_a?(String) ? hash[:reasoning] : nil,
       skills: hash.fetch(:skills)
     )
+  end
+
+  # @rbs hash: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
+  def self.drop_reasoning(hash)
+    stripped = hash.except(:reasoning)
+    return stripped unless stripped[:parts].is_a?(Array)
+
+    stripped.merge(parts: stripped[:parts].reject { |part| part[:part].to_s == 'reasoning' })
   end
 
   # @rbs hash: Hash[Symbol, untyped]
