@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.20.1](https://github.com/bottrall/riffer-rig/compare/v0.20.0...v0.20.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* require an Anthropic API key instead of the SDK credential chain ([#669](https://github.com/bottrall/riffer-rig/issues/669)) ([b631080](https://github.com/bottrall/riffer-rig/commit/b6310803af9967e22ebdf76814e768c34afe6a63)), closes [#663](https://github.com/bottrall/riffer-rig/issues/663)
+
+
+### Documentation
+
+* add a search box to the docs site ([#667](https://github.com/bottrall/riffer-rig/issues/667)) ([0fdffce](https://github.com/bottrall/riffer-rig/commit/0fdffce6b5a7ad039f138796728e1aad662e98f9))
+
 ## [0.20.0](https://github.com/bottrall/riffer-rig/compare/v0.19.2...v0.20.0) (2026-11-28)
 
 
