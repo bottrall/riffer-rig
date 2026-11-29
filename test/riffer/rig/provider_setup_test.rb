@@ -64,40 +64,6 @@ describe Riffer::Rig::ProviderSetup do
     end
   end
 
-  describe 'ANTHROPIC_CREDENTIAL_CHAIN' do
-    before do
-      @saved_env = ENV.to_h.select { |name, _value| name.start_with?('ANTHROPIC_') }
-      @config_dir = Dir.mktmpdir
-      ENV['ANTHROPIC_CONFIG_DIR'] = @config_dir
-    end
-
-    after do
-      ENV.delete_if { |name, _value| name.start_with?('ANTHROPIC_') }
-      ENV.update(@saved_env)
-      FileUtils.remove_entry(@config_dir)
-    end
-
-    it 'is unconfigured when nothing names a credential' do
-      refute Riffer::Rig::ProviderSetup::ANTHROPIC_CREDENTIAL_CHAIN.call
-    end
-
-    it 'is configured by workload identity federation' do
-      ENV.update(
-        'ANTHROPIC_FEDERATION_RULE_ID' => 'fdrl_test',
-        'ANTHROPIC_ORGANIZATION_ID' => 'org_test',
-        'ANTHROPIC_IDENTITY_TOKEN' => 'identity-token'
-      )
-
-      assert Riffer::Rig::ProviderSetup::ANTHROPIC_CREDENTIAL_CHAIN.call
-    end
-
-    it 'is configured by a selected profile that does not load' do
-      ENV['ANTHROPIC_PROFILE'] = 'absent'
-
-      assert Riffer::Rig::ProviderSetup::ANTHROPIC_CREDENTIAL_CHAIN.call
-    end
-  end
-
   describe 'TABLE' do
     it 'names only settable fields of the provider config' do
       unknown = Riffer::Rig::ProviderSetup::TABLE.flat_map do |identifier, setup|

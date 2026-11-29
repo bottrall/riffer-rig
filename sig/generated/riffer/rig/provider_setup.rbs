@@ -35,8 +35,6 @@ class Riffer::Rig::ProviderSetup
 
   AWS_SHARED_CONFIG_REGION: ^() -> String?
 
-  ANTHROPIC_CREDENTIAL_CHAIN: ^() -> bool
-
   # Upstream candidate: riffer's providers could declare their own SDK gem and
   # credential fields, and this table would go.
   TABLE: Hash[Symbol, Riffer::Rig::ProviderSetup]
