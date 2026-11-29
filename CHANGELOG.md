@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.21.0](https://github.com/bottrall/riffer-rig/compare/v0.20.1...v0.21.0) (2026-11-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* `Runtime.new` takes `mcp_client:` in place of `mcp_registry:`. Pass any object answering `tools(name:, url:, headers:)` with an Array of `Riffer::Tool` classes, or drop the keyword to use the default, `Riffer::Rig::Mcp::Client`.
+
+### Features
+
+* list MCP server tools in rig now that riffer 0.59 dropped its client ([9db6b6e](https://github.com/bottrall/riffer-rig/commit/9db6b6e1fe3d2a83c339f655ab20eeda79216593))
+
 ## [0.20.1](https://github.com/bottrall/riffer-rig/compare/v0.20.0...v0.20.1) (2026-11-29)
 
 
