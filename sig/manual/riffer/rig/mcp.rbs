@@ -1,6 +1,6 @@
 module Riffer::Rig::Mcp
   interface _Registry
-    def register: (Hash[Symbol, untyped]) -> Riffer::Mcp::Registration
+    def register: (name: String, endpoint: String, headers: Hash[String, String]) -> Riffer::Rig::Mcp::Registration
     def unregister: (String) -> void
   end
 end

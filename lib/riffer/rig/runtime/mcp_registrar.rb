@@ -7,20 +7,12 @@ class Riffer::Rig::Runtime::McpRegistrar
   # @rbs @auth_path: String
   # @rbs @servers: Hash[String, Riffer::Rig::Mcp::Server]
 
-  # @dynamic tag
-  attr_reader :tag #: Symbol
-
-  # @rbs runtime_id: String
   # @rbs registry: Riffer::Rig::Mcp::_Registry
   # @rbs host: Riffer::Rig::Hosts::_Host
   # @rbs env: Riffer::Rig::Env
   # @rbs auth_path: String
   # @rbs return: void
-  def initialize(runtime_id, registry:, host:, env:, auth_path:)
-    # Upstream candidate: riffer's MCP registry is process-wide and keyed by
-    # server name alone, so each Runtime tags its registrations, and two
-    # Runtimes declaring the same name replace each other's.
-    @tag = :"riffer_rig_#{runtime_id}"
+  def initialize(registry:, host:, env:, auth_path:)
     @registry = registry
     @host = host
     @env = env
@@ -73,17 +65,15 @@ class Riffer::Rig::Runtime::McpRegistrar
   # @rbs declaration: Riffer::Rig::Mcp::Declaration
   # @rbs return: Riffer::Rig::Mcp::Server?
   def register_server(name, declaration)
-    unless declaration.url
-      # Upstream candidate: riffer's MCP registry speaks HTTPS only, so a
-      # stdio declaration reaches the Runtime but cannot be registered until
-      # riffer grows a stdio client.
+    url = declaration.url
+    unless url
+      # The registry connects over HTTPS only, so a stdio declaration reaches
+      # the Runtime but cannot be registered.
       @host.notify("MCP server #{name} runs over stdio, which riffer cannot register yet", level: :error)
       return nil
     end
 
-    registration = @registry.register(
-      name: name, endpoint: declaration.url, tags: [@tag], discovery_headers: declaration.headers
-    )
+    registration = @registry.register(name: name, endpoint: url, headers: declaration.headers)
     Riffer::Rig::Mcp::Server.new(declaration: declaration, registration: registration)
   rescue StandardError => e
     @host.notify("MCP server #{name} failed to register: #{e.message}", level: :error)
