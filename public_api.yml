@@ -163,6 +163,10 @@ Riffer::Rig::Loader::ConfigurationError:
 
 Riffer::Rig::Loader::Options:
 
+Riffer::Rig::Mcp::Client:
+
+Riffer::Rig::Mcp::_Client:
+
 Riffer::Rig::Registrar:
   - tool
   - prompt

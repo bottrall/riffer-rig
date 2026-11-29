@@ -98,7 +98,7 @@ class Riffer::Rig::Runtime
   # @rbs settings_path: String
   # @rbs reasoning: String?
   # @rbs riffer_config: Riffer::Config
-  # @rbs mcp_registry: Riffer::Rig::Mcp::_Registry
+  # @rbs mcp_client: Riffer::Rig::Mcp::_Client
   # @rbs max_steps: Integer?
   # @rbs model_options: Hash[Symbol, untyped]
   # @rbs native_tools: Hash[Symbol, untyped]
@@ -121,7 +121,7 @@ class Riffer::Rig::Runtime
     settings_path: Riffer::Rig::Settings::File::PATH,
     reasoning: nil,
     riffer_config: Riffer.config,
-    mcp_registry: Riffer::Rig::Mcp::Registry,
+    mcp_client: Riffer::Rig::Mcp::Client,
     max_steps: DEFAULT_MAX_STEPS,
     model_options: {},
     native_tools: {},
@@ -166,7 +166,7 @@ class Riffer::Rig::Runtime
     @system_prompt = Riffer::Rig::Runtime::SystemPrompt.new(
       instructions || format(BASE_PROMPT_TEMPLATE, name: name), @cwd
     )
-    @mcp = Riffer::Rig::Runtime::McpRegistrar.new(registry: mcp_registry, host: @host, env: env, auth_path: auth_path)
+    @mcp = Riffer::Rig::Runtime::McpRegistrar.new(client: mcp_client, host: @host, env: env, auth_path: auth_path)
     assembly = Riffer::Rig::Runtime::Assembly.new(extensions, settings, tools)
     assembly.failures.each do |failure|
       @host.notify("Extension #{failure.extension.name} failed to load: #{failure.error.message}", level: :error)
@@ -178,7 +178,6 @@ class Riffer::Rig::Runtime
     install(assembly, hooks, agent)
     restored = @model_override
     rederive_options(restored) if restored && options.provider_for(restored) != options.provider_for(model)
-    @mcp.retain(mcp_servers)
     @agent.session.on_message do |message|
       Thread.handle_interrupt(Riffer::Rig::Runtime::Abort::SHIELD) { observe_message(message) }
     end
@@ -311,7 +310,6 @@ class Riffer::Rig::Runtime
       agent = successor(model, agent_config(assembly, hooks, @agent.config.max_steps, mcp_servers))
       lifecycle(:session_end, Riffer::Rig::Events::SessionEnd.new(:reload))
       install(assembly, hooks, agent)
-      @mcp.retain(mcp_servers)
       lifecycle(:session_start, Riffer::Rig::Events::SessionStart.new(@id, :reload))
     ensure
       @concurrency.release
@@ -403,7 +401,6 @@ class Riffer::Rig::Runtime
     @concurrency.close
     @job_inbox.close
     @jobs.shutdown
-    @mcp.retain({})
     @hooks.observe(:session_end, Riffer::Rig::Events::SessionEnd.new(:close)) unless @session_start_pending
   end
 
@@ -464,7 +461,7 @@ class Riffer::Rig::Runtime
       model: ->(context) { context[:model] },
       model_options: @model_options,
       reasoning: reasoning_over(assembly.settings),
-      tools_config: assembly.tools + mcp_servers.values.flat_map { |server| server.registration.tools },
+      tools_config: assembly.tools + mcp_servers.values.flat_map(&:tools),
       max_steps: max_steps,
       tool_runtime: Riffer::Rig::Runtime::ToolRuntime.new(hooks, emit: ->(event) { emit(event) }, clock: @clock),
       skills_config: assembly.skills_config(self)

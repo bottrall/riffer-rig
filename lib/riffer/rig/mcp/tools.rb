@@ -24,26 +24,16 @@ module Riffer::Rig::Mcp::Tools
   # @rbs definition: MCP::Client::Tool
   # @rbs return: singleton(Riffer::Tool)
   def tool_class(server, client, definition)
-    tool_name = "#{sanitize(server)}__#{sanitize(definition.name)}"
-    summary = definition.description.to_s.empty? ? definition.name : definition.description
-    schema = definition.input_schema
-    server_tool = definition.name
-
-    # steep does not model Class.new's class_eval semantics, so the block body
-    # typechecks against the enclosing module.
-    # steep:ignore:start
-    Class.new(Riffer::Tool) do
-      identifier tool_name
-      description summary
-      define_singleton_method(:parameters_schema) { |strict: false| schema } # rubocop:disable Lint/UnusedBlockArgument -- riffer calls parameters_schema(strict:), so the keyword keeps its name
-
-      define_method(:call) do |context:, **arguments| # rubocop:disable Lint/UnusedBlockArgument -- riffer passes context: to every call
-        result = client.call_tool(name: server_tool, arguments: arguments).fetch('result')
-        content = (result['content'] || []).filter_map { |item| item['text'] }.join
-
-        result['isError'] ? error(content) : text(content)
-      end
+    tool = Class.new(Riffer::Tool) #: singleton(Riffer::Tool)
+    tool.identifier("#{sanitize(server)}__#{sanitize(definition.name)}")
+    tool.description(definition.description.to_s.empty? ? definition.name : definition.description)
+    tool.define_singleton_method(:parameters_schema) { |strict: false| definition.input_schema } # rubocop:disable Lint/UnusedBlockArgument -- riffer calls parameters_schema(strict:), so the keyword keeps its name
+    tool.define_method(:call) do |context:, **arguments| # rubocop:disable Lint/UnusedBlockArgument -- riffer passes context: to every call
+      # @type var arguments: Hash[Symbol, untyped]
+      result = client.call_tool(name: definition.name, arguments: arguments).fetch('result')
+      content = result['content'].to_a.filter_map { |item| item['text'] }.join
+      result['isError'] ? Riffer::Tools::Response.error(content) : Riffer::Tools::Response.text(content)
     end
-    # steep:ignore:end
+    tool
   end
 end

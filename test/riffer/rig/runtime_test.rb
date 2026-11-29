@@ -2,6 +2,7 @@
 
 require 'test_helper'
 require_relative '../../fixtures/mcp_https_server'
+require_relative '../../support/listing_mcp_client'
 
 describe Riffer::Rig::Runtime do
   before do
@@ -36,28 +37,6 @@ describe Riffer::Rig::Runtime do
 
   def skilled_runtime(**)
     Riffer::Rig::Runtime.new('mock/test', extensions: [skills_extension], **)
-  end
-
-  def recording_mcp_registry
-    Class.new do
-      attr_reader :registered
-
-      def initialize
-        @registered = []
-      end
-
-      def register(name:, **)
-        @registered << name
-        Class.new do
-          define_method(:retired?) { false }
-          define_method(:tools) { [] }
-        end.new
-      end
-
-      def unregister(name)
-        @registered.delete(name)
-      end
-    end.new
   end
 
   def serving_mcp(*names)
@@ -279,7 +258,7 @@ describe Riffer::Rig::Runtime do
       assert_equal 'Bearer kagi-key', tools.find { |klass| klass.name == 'web__token' }.new.call(context: nil).content
     end
 
-    it 'adds each server tool under riffer MCP naming' do
+    it 'gives the agent each server tool' do
       assert_equal %w[web__echo web__token], tool_names(runtime([serving]))
     end
 
@@ -1681,12 +1660,30 @@ describe Riffer::Rig::Runtime do
       assert_empty rebuilt(runtime).errors
     end
 
-    it 'unregisters a server the rebuilt list no longer declares' do
-      registry = recording_mcp_registry
-      runtime = Riffer::Rig::Runtime.new('mock/test', extensions: [serving_mcp('web')], mcp_registry: registry)
+    it 'drops the tools of a server the rebuilt list no longer declares' do
+      runtime = Riffer::Rig::Runtime.new(
+        'mock/test',
+        extensions: [serving_mcp('web')],
+        mcp_client: ListingMcpClient.new
+      )
       runtime.rebuild(extensions: [], settings: {})
 
-      assert_empty registry.registered
+      assert_empty runtime.agent.tools
+    end
+
+    it 'gives the agent the tools of a server the rebuilt list declares' do
+      runtime = Riffer::Rig::Runtime.new('mock/test', mcp_client: ListingMcpClient.new)
+      runtime.rebuild(extensions: [serving_mcp('web')], settings: {})
+
+      assert_equal %w[web__ping], runtime.agent.tools.map(&:name)
+    end
+
+    it 'keeps the listed tools of a server the rebuilt list declares unchanged' do
+      client = ListingMcpClient.new
+      runtime = Riffer::Rig::Runtime.new('mock/test', extensions: [serving_mcp('web')], mcp_client: client)
+      runtime.rebuild(extensions: [serving_mcp('web')], settings: {})
+
+      assert_equal 1, client.listed.length
     end
 
     it 'fires session_end with the reload reason on the old hooks' do
@@ -2762,14 +2759,6 @@ describe Riffer::Rig::Runtime do
       runtime.close
 
       assert_empty Thread.list - threads
-    end
-
-    it 'unregisters every server on close' do
-      registry = recording_mcp_registry
-      runtime = Riffer::Rig::Runtime.new('mock/test', extensions: [serving_mcp('web', 'alt')], mcp_registry: registry)
-      runtime.close
-
-      assert_empty registry.registered
     end
 
     it 'fires session_end with the close reason' do

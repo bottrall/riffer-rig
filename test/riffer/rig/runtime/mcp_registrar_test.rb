@@ -1,33 +1,32 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-require_relative '../../../fixtures/mcp_https_server'
+require_relative '../../../support/confirming_host'
+require_relative '../../../support/listing_mcp_client'
 
 describe Riffer::Rig::Runtime::McpRegistrar do
   before do
-    @server = McpHttpsServer.new
-    @ssl_cert_file = ENV.fetch('SSL_CERT_FILE', nil)
-    ENV['SSL_CERT_FILE'] = @server.ca_file
-    @registrars = []
+    @client = ListingMcpClient.new
     @auth_dir = Dir.mktmpdir('rig-mcp-auth')
     @auth_path = File.join(@auth_dir, '.riffer', 'auth.json')
     @host = Riffer::Rig::Hosts::Mirror.new(Riffer::Rig::Hosts::Null.new)
   end
 
   after do
-    @registrars.each { |registrar| registrar.retain({}) }
-    ENV['SSL_CERT_FILE'] = @ssl_cert_file
-    @server.stop
     FileUtils.remove_entry(@auth_dir)
   end
 
-  def registrar(host: @host, env: {})
+  def registrar(client: @client, host: @host, env: {})
     Riffer::Rig::Runtime::McpRegistrar.new(
-      registry: Riffer::Rig::Mcp::Registry, host: host, env: Riffer::Rig::Env.new(env), auth_path: @auth_path
-    ).tap { |built| @registrars << built }
+      client: client, host: host, env: Riffer::Rig::Env.new(env), auth_path: @auth_path
+    )
   end
 
-  def serving(url: @server.url, headers: {}, auth: {})
+  def web_url
+    'https://web.test/mcp'
+  end
+
+  def serving(url: web_url, headers: {}, auth: {})
     Riffer::Rig::Mcp::Declaration.new(url: url, headers: headers, auth: auth)
   end
 
@@ -35,42 +34,11 @@ describe Riffer::Rig::Runtime::McpRegistrar do
     serving(headers: { 'X-Token' => 'Bearer ${api_key}' }, auth: { api_key: ['KAGI_API_KEY'] })
   end
 
-  def retained(registrar, declarations)
-    registrar.register(declarations).tap { |servers| registrar.retain(servers) }
-  end
-
-  def token(servers)
-    servers.fetch('web').registration.tools.find { |klass| klass.name == 'web__token' }.new.call(context: nil).content
-  end
-
-  def registration(name = 'web')
-    Riffer::Rig::Mcp::Registry.registrations[name]
-  end
-
   def error(message)
     Riffer::Rig::Events::Notify.new(message, :error)
   end
 
   describe '#register' do
-    it 'sends the declared headers' do
-      assert_equal 'secret', token(retained(registrar, { 'web' => serving(headers: { 'X-Token' => 'secret' }) }))
-    end
-
-    it 'sends the auth-resolved headers' do
-      built = registrar(env: { 'KAGI_API_KEY' => 'kagi-key' })
-
-      assert_equal 'Bearer kagi-key', token(retained(built, { 'web' => authed }))
-    end
-
-    it 'prompts once for a missing credential and sends the answer' do
-      host = Class.new(Riffer::Rig::Hosts::Null) do
-        define_method(:capabilities) { Set[:ask].freeze }
-        define_method(:ask) { |*| 'pasted' }
-      end.new
-
-      assert_equal 'Bearer pasted', token(retained(registrar(host: host), { 'web' => authed }))
-    end
-
     it 'reports a server whose credential cannot be resolved through notify' do
       registrar.register({ 'web' => authed })
       notice = 'MCP server web failed to register: MCP server web has no api_key (KAGI_API_KEY); ' \
@@ -91,114 +59,124 @@ describe Riffer::Rig::Runtime::McpRegistrar do
       assert_equal [error(notice)], @host.drain
     end
 
-    it 'keeps the registration of a retained server declared the same' do
+    it 'lists a server with its auth-resolved headers' do
+      registrar(env: { 'KAGI_API_KEY' => 'kagi-key' }).register({ 'web' => authed })
+
+      assert_equal [['web', web_url, { 'X-Token' => 'Bearer kagi-key' }]], @client.listed
+    end
+
+    it 'prompts once for a missing credential and lists with the answer' do
+      registrar(host: ConfirmingHost.new(['pasted'])).register({ 'web' => authed })
+
+      assert_equal [['web', web_url, { 'X-Token' => 'Bearer pasted' }]], @client.listed
+    end
+
+    it 'keeps the server of a registered server declared the same' do
       built = registrar
-      before = retained(built, { 'web' => serving }).fetch('web')
+      before = built.register({ 'web' => serving }).fetch('web')
 
       assert_same before, built.register({ 'web' => serving }).fetch('web')
     end
 
-    it 'keeps the registration of a retained server whose auth block resolves the same' do
+    it 'keeps the server of a registered server whose auth block resolves the same' do
       built = registrar(env: { 'KAGI_API_KEY' => 'kagi-key' })
-      before = retained(built, { 'web' => authed }).fetch('web')
+      before = built.register({ 'web' => authed }).fetch('web')
 
       assert_same before, built.register({ 'web' => authed }).fetch('web')
     end
 
-    it 're-registers a server whose url changed' do
+    it 'lists again a server whose url changed' do
       built = registrar
-      retained(built, { 'web' => serving })
-      before = registration
-      retained(built, { 'web' => serving(url: @server.url('alt')) })
+      before = built.register({ 'web' => serving }).fetch('web')
 
-      refute_same before, registration
+      refute_same before, built.register({ 'web' => serving(url: 'https://alt.test/mcp') }).fetch('web')
     end
 
-    it 're-registers a server whose headers changed' do
+    it 'lists again a server whose headers changed' do
       built = registrar
-      retained(built, { 'web' => serving })
-      before = registration
-      retained(built, { 'web' => serving(headers: { 'X-Token' => 'new' }) })
+      before = built.register({ 'web' => serving }).fetch('web')
 
-      refute_same before, registration
+      refute_same before, built.register({ 'web' => serving(headers: { 'X-Token' => 'new' }) }).fetch('web')
     end
 
-    it 'reports a stdio server as unregistrable through notify at error level' do
+    it 'reports a stdio server through notify at error level' do
       registrar.register({ 'local' => Riffer::Rig::Mcp::Declaration.new(command: 'echo') })
 
-      assert_equal [error('MCP server local runs over stdio, which riffer cannot register yet')], @host.drain
+      assert_equal [error('MCP server local runs over stdio, which riffer-rig cannot connect to')], @host.drain
     end
 
-    it 'reports a stdio server with auth as unregistrable rather than raising' do
+    it 'reports a stdio server with auth as unsupported rather than raising' do
       stdio = Riffer::Rig::Mcp::Declaration.new(command: 'echo', auth: { api_key: ['LOCAL_KEY'] })
       registrar(env: { 'LOCAL_KEY' => 'k' }).register({ 'local' => stdio })
 
-      assert_equal [error('MCP server local runs over stdio, which riffer cannot register yet')], @host.drain
+      assert_equal [error('MCP server local runs over stdio, which riffer-rig cannot connect to')], @host.drain
     end
 
     it 'leaves out a stdio server' do
       assert_empty registrar.register({ 'local' => Riffer::Rig::Mcp::Declaration.new(command: 'echo') })
     end
 
+    it 'reports a server with a non-HTTPS url through notify' do
+      registrar.register({ 'plain' => serving(url: 'http://127.0.0.1/mcp') })
+
+      assert_equal [error('MCP server plain failed to register: its url is not a valid https:// URL')], @host.drain
+    end
+
+    it 'reports a server with an unparseable url through notify' do
+      registrar.register({ 'bad' => serving(url: 'https://exa mple.test/mcp') })
+
+      assert_equal [error('MCP server bad failed to register: its url is not a valid https:// URL')], @host.drain
+    end
+
+    it 'reports a server with a hostless url through notify' do
+      registrar.register({ 'bare' => serving(url: 'https:/mcp') })
+
+      assert_equal [error('MCP server bare failed to register: its url is not a valid https:// URL')], @host.drain
+    end
+
+    it 'leaves a server with a non-HTTPS url unlisted' do
+      registrar.register({ 'plain' => serving(url: 'http://127.0.0.1/mcp') })
+
+      assert_empty @client.listed
+    end
+
+    it 'lists a server with its name, url and declared headers' do
+      registrar.register({ 'web' => serving(headers: { 'X-Token' => 'secret' }) })
+
+      assert_equal [['web', web_url, { 'X-Token' => 'secret' }]], @client.listed
+    end
+
+    it 'gives each server the tools its client lists' do
+      servers = registrar.register({ 'web' => serving })
+
+      assert_equal %w[web__ping], servers.fetch('web').tools.map(&:name)
+    end
+
+    it 'reports a server whose tools cannot be listed through notify' do
+      registrar(client: ListingMcpClient.new(RuntimeError.new('unreachable'))).register({ 'gone' => serving })
+
+      assert_equal [error('MCP server gone failed to register: unreachable')], @host.drain
+    end
+
     it 'returns a server per declaration under its name' do
-      servers = retained(registrar, { 'web' => serving, 'alt' => serving(url: @server.url('alt')) })
+      servers = registrar.register({ 'web' => serving, 'alt' => serving(url: 'https://alt.test/mcp') })
 
       assert_equal %w[web alt], servers.keys
     end
 
-    it 'reports a server with a non-HTTPS url through notify' do
-      registrar.register({ 'plain' => serving(url: 'http://127.0.0.1/mcp') })
-
-      assert_equal [error('MCP server plain failed to register: MCP manifest endpoint must be a valid HTTPS URL')],
-                   @host.drain
-    end
-
-    it 'reports a server that cannot be reached through notify' do
-      registrar.register({ 'gone' => serving(url: 'https://127.0.0.1:1/mcp') })
-
-      assert_equal [error('MCP server gone failed to register: Internal error handling tools/list request')],
-                   @host.drain
-    end
-
     it 'registers the servers around one that fails' do
-      servers = retained(registrar, { 'plain' => serving(url: 'http://127.0.0.1/mcp'), 'web' => serving })
+      servers = registrar.register({ 'plain' => serving(url: 'http://127.0.0.1/mcp'), 'web' => serving })
 
       assert_equal %w[web], servers.keys
     end
-  end
 
-  describe '#retain' do
-    it 'keeps a retained server registered' do
+    it 'lists again a server a later register left out' do
       built = registrar
-      servers = retained(built, { 'web' => serving })
-      built.retain(servers)
+      built.register({ 'web' => serving, 'alt' => serving(url: 'https://alt.test/mcp') })
+      built.register({ 'alt' => serving(url: 'https://alt.test/mcp') })
+      built.register({ 'web' => serving })
 
-      assert_same servers.fetch('web').registration, registration
-    end
-
-    it 'unregisters a server it no longer retains' do
-      built = registrar
-      retained(built, { 'web' => serving, 'alt' => serving(url: @server.url('alt')) })
-      built.retain(built.register({ 'alt' => serving(url: @server.url('alt')) }))
-
-      assert_nil registration
-    end
-
-    it 'unregisters every server when it retains none' do
-      built = registrar
-      retained(built, { 'web' => serving, 'alt' => serving(url: @server.url('alt')) })
-      built.retain({})
-
-      assert_empty Riffer::Rig::Mcp::Registry.registrations.keys & %w[web alt]
-    end
-
-    it 'leaves a server another Runtime has since registered under the same name' do
-      first = registrar
-      retained(first, { 'web' => serving })
-      second = retained(registrar, { 'web' => serving })
-      first.retain({})
-
-      assert_same second.fetch('web').registration, registration
+      assert_equal %w[web alt web], @client.listed.map(&:first)
     end
   end
 end

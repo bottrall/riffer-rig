@@ -13,8 +13,8 @@ module MCP
       def initialize: (url: String, ?headers: Hash[String, String]) -> void
     end
 
-    def initialize: (transport: untyped) -> void
+    def initialize: (transport: HTTP) -> void
     def tools: () -> Array[Tool]
-    def call_tool: (?name: String?, ?tool: Tool?, ?arguments: Hash[Symbol, untyped]?) -> Hash[String, untyped]
+    def call_tool: (?name: String?, ?arguments: Hash[Symbol, untyped]?) -> Hash[String, untyped]
   end
 end

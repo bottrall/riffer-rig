@@ -6,7 +6,7 @@ require 'tempfile'
 require 'webrick'
 require 'webrick/https'
 
-# riffer takes HTTPS MCP endpoints only, so the server presents a self-signed
+# riffer-rig takes HTTPS MCP endpoints only, so the server presents a self-signed
 # certificate for 127.0.0.1 that the client is made to trust through
 # SSL_CERT_FILE, which faraday's default certificate store reads.
 class McpHttpsServer

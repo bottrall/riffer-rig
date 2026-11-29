@@ -1,7 +1,7 @@
 # Generated from lib/riffer/rig/runtime/mcp_registrar.rb with RBS::Inline
 
 class Riffer::Rig::Runtime::McpRegistrar
-  @registry: Riffer::Rig::Mcp::_Registry
+  @client: Riffer::Rig::Mcp::_Client
 
   @host: Riffer::Rig::Hosts::_Host
 
@@ -11,20 +11,16 @@ class Riffer::Rig::Runtime::McpRegistrar
 
   @servers: Hash[String, Riffer::Rig::Mcp::Server]
 
-  # @rbs registry: Riffer::Rig::Mcp::_Registry
+  # @rbs client: Riffer::Rig::Mcp::_Client
   # @rbs host: Riffer::Rig::Hosts::_Host
   # @rbs env: Riffer::Rig::Env
   # @rbs auth_path: String
   # @rbs return: void
-  def initialize: (registry: Riffer::Rig::Mcp::_Registry, host: Riffer::Rig::Hosts::_Host, env: Riffer::Rig::Env, auth_path: String) -> void
+  def initialize: (client: Riffer::Rig::Mcp::_Client, host: Riffer::Rig::Hosts::_Host, env: Riffer::Rig::Env, auth_path: String) -> void
 
   # @rbs declarations: Hash[String, Riffer::Rig::Mcp::Declaration]
   # @rbs return: Hash[String, Riffer::Rig::Mcp::Server]
   def register: (Hash[String, Riffer::Rig::Mcp::Declaration] declarations) -> Hash[String, Riffer::Rig::Mcp::Server]
-
-  # @rbs servers: Hash[String, Riffer::Rig::Mcp::Server]
-  # @rbs return: void
-  def retain: (Hash[String, Riffer::Rig::Mcp::Server] servers) -> void
 
   private
 
@@ -39,4 +35,8 @@ class Riffer::Rig::Runtime::McpRegistrar
   # @rbs declaration: Riffer::Rig::Mcp::Declaration
   # @rbs return: Riffer::Rig::Mcp::Server?
   def register_server: (String name, Riffer::Rig::Mcp::Declaration declaration) -> Riffer::Rig::Mcp::Server?
+
+  # @rbs url: String
+  # @rbs return: bool
+  def https?: (String url) -> bool
 end

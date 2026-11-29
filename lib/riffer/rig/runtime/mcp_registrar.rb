@@ -1,19 +1,21 @@
 # frozen_string_literal: true
 
+require 'uri'
+
 class Riffer::Rig::Runtime::McpRegistrar
-  # @rbs @registry: Riffer::Rig::Mcp::_Registry
+  # @rbs @client: Riffer::Rig::Mcp::_Client
   # @rbs @host: Riffer::Rig::Hosts::_Host
   # @rbs @env: Riffer::Rig::Env
   # @rbs @auth_path: String
   # @rbs @servers: Hash[String, Riffer::Rig::Mcp::Server]
 
-  # @rbs registry: Riffer::Rig::Mcp::_Registry
+  # @rbs client: Riffer::Rig::Mcp::_Client
   # @rbs host: Riffer::Rig::Hosts::_Host
   # @rbs env: Riffer::Rig::Env
   # @rbs auth_path: String
   # @rbs return: void
-  def initialize(registry:, host:, env:, auth_path:)
-    @registry = registry
+  def initialize(client:, host:, env:, auth_path:)
+    @client = client
     @host = host
     @env = env
     @auth_path = auth_path
@@ -23,7 +25,7 @@ class Riffer::Rig::Runtime::McpRegistrar
   # @rbs declarations: Hash[String, Riffer::Rig::Mcp::Declaration]
   # @rbs return: Hash[String, Riffer::Rig::Mcp::Server]
   def register(declarations)
-    declarations.filter_map do |name, declaration|
+    @servers = declarations.filter_map do |name, declaration|
       resolved = resolve(name, declaration)
       next nil unless resolved
 
@@ -31,16 +33,6 @@ class Riffer::Rig::Runtime::McpRegistrar
       server = live && live.declaration == resolved ? live : register_server(name, resolved)
       [name, server] if server
     end.to_h
-  end
-
-  # @rbs servers: Hash[String, Riffer::Rig::Mcp::Server]
-  # @rbs return: void
-  def retain(servers)
-    dropped = @servers.except(*servers.keys)
-    @servers = servers
-    # A retired registration was replaced under the same name, by another
-    # Runtime or a later declaration, and is no longer this Runtime's to remove.
-    dropped.each { |name, server| @registry.unregister(name) unless server.registration.retired? }
   end
 
   private
@@ -67,16 +59,29 @@ class Riffer::Rig::Runtime::McpRegistrar
   def register_server(name, declaration)
     url = declaration.url
     unless url
-      # The registry connects over HTTPS only, so a stdio declaration reaches
-      # the Runtime but cannot be registered.
-      @host.notify("MCP server #{name} runs over stdio, which riffer cannot register yet", level: :error)
+      @host.notify("MCP server #{name} runs over stdio, which riffer-rig cannot connect to", level: :error)
+      return nil
+    end
+    unless https?(url)
+      @host.notify("MCP server #{name} failed to register: its url is not a valid https:// URL", level: :error)
       return nil
     end
 
-    registration = @registry.register(name: name, endpoint: url, headers: declaration.headers)
-    Riffer::Rig::Mcp::Server.new(declaration: declaration, registration: registration)
+    Riffer::Rig::Mcp::Server.new(
+      declaration: declaration,
+      tools: @client.tools(name:, url:, headers: declaration.headers)
+    )
   rescue StandardError => e
     @host.notify("MCP server #{name} failed to register: #{e.message}", level: :error)
     nil
+  end
+
+  # @rbs url: String
+  # @rbs return: bool
+  def https?(url)
+    uri = URI.parse(url)
+    uri.is_a?(URI::HTTPS) && !uri.host.nil?
+  rescue URI::InvalidURIError
+    false
   end
 end
