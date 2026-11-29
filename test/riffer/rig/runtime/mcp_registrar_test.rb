@@ -21,9 +21,9 @@ describe Riffer::Rig::Runtime::McpRegistrar do
     FileUtils.remove_entry(@auth_dir)
   end
 
-  def registrar(runtime_id = 'one', host: @host, env: {})
+  def registrar(host: @host, env: {})
     Riffer::Rig::Runtime::McpRegistrar.new(
-      runtime_id, registry: Riffer::Mcp, host: host, env: Riffer::Rig::Env.new(env), auth_path: @auth_path
+      registry: Riffer::Rig::Mcp::Registry, host: host, env: Riffer::Rig::Env.new(env), auth_path: @auth_path
     ).tap { |built| @registrars << built }
   end
 
@@ -44,15 +44,11 @@ describe Riffer::Rig::Runtime::McpRegistrar do
   end
 
   def registration(name = 'web')
-    Riffer::Mcp.registrations[name]
+    Riffer::Rig::Mcp::Registry.registrations[name]
   end
 
   def error(message)
     Riffer::Rig::Events::Notify.new(message, :error)
-  end
-
-  it 'derives its tag from the Runtime id' do
-    assert_equal :riffer_rig_one, registrar('one').tag
   end
 
   describe '#register' do
@@ -150,12 +146,6 @@ describe Riffer::Rig::Runtime::McpRegistrar do
       assert_equal %w[web alt], servers.keys
     end
 
-    it 'tags each registration with its Runtime' do
-      retained(registrar('one'), { 'web' => serving })
-
-      assert_equal [:riffer_rig_one], registration.manifest.tags
-    end
-
     it 'reports a server with a non-HTTPS url through notify' do
       registrar.register({ 'plain' => serving(url: 'http://127.0.0.1/mcp') })
 
@@ -199,16 +189,16 @@ describe Riffer::Rig::Runtime::McpRegistrar do
       retained(built, { 'web' => serving, 'alt' => serving(url: @server.url('alt')) })
       built.retain({})
 
-      assert_empty Riffer::Mcp.registrations.keys & %w[web alt]
+      assert_empty Riffer::Rig::Mcp::Registry.registrations.keys & %w[web alt]
     end
 
     it 'leaves a server another Runtime has since registered under the same name' do
-      first = registrar('one')
+      first = registrar
       retained(first, { 'web' => serving })
-      retained(registrar('two'), { 'web' => serving })
+      second = retained(registrar, { 'web' => serving })
       first.retain({})
 
-      assert_equal [:riffer_rig_two], registration.manifest.tags
+      assert_same second.fetch('web').registration, registration
     end
   end
 end

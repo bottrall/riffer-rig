@@ -1,0 +1,21 @@
+# Generated from lib/riffer/rig/mcp/tools.rb with RBS::Inline
+
+module Riffer::Rig::Mcp::Tools
+  # @rbs server: String
+  # @rbs client: MCP::Client
+  # @rbs definitions: Array[MCP::Client::Tool]
+  # @rbs return: Array[singleton(Riffer::Tool)]
+  def build: (String server, MCP::Client client, Array[MCP::Client::Tool] definitions) -> Array[singleton(Riffer::Tool)]
+
+  private
+
+  # @rbs component: String
+  # @rbs return: String
+  def sanitize: (String component) -> String
+
+  # @rbs server: String
+  # @rbs client: MCP::Client
+  # @rbs definition: MCP::Client::Tool
+  # @rbs return: singleton(Riffer::Tool)
+  def tool_class: (String server, MCP::Client client, MCP::Client::Tool definition) -> singleton(Riffer::Tool)
+end

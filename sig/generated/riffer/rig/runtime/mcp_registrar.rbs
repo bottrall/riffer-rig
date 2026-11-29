@@ -11,16 +11,12 @@ class Riffer::Rig::Runtime::McpRegistrar
 
   @servers: Hash[String, Riffer::Rig::Mcp::Server]
 
-  # @dynamic tag
-  attr_reader tag: Symbol
-
-  # @rbs runtime_id: String
   # @rbs registry: Riffer::Rig::Mcp::_Registry
   # @rbs host: Riffer::Rig::Hosts::_Host
   # @rbs env: Riffer::Rig::Env
   # @rbs auth_path: String
   # @rbs return: void
-  def initialize: (String runtime_id, registry: Riffer::Rig::Mcp::_Registry, host: Riffer::Rig::Hosts::_Host, env: Riffer::Rig::Env, auth_path: String) -> void
+  def initialize: (registry: Riffer::Rig::Mcp::_Registry, host: Riffer::Rig::Hosts::_Host, env: Riffer::Rig::Env, auth_path: String) -> void
 
   # @rbs declarations: Hash[String, Riffer::Rig::Mcp::Declaration]
   # @rbs return: Hash[String, Riffer::Rig::Mcp::Server]

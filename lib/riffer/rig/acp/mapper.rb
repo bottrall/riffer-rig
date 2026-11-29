@@ -74,7 +74,7 @@ module Riffer::Rig::ACP::Mapper
 
     case message[:role]
     when 'user' then ::ACP::Types::SessionUpdate::UserMessageChunk.new(content: text_block(message[:content].to_s))
-    when 'assistant' then message_chunk(message[:content].to_s) unless message[:content].to_s.strip.empty?
+    when 'assistant' then replayed_reply(message)
     when 'tool' then replayed_tool_call(message)
     end
   end
@@ -229,6 +229,14 @@ module Riffer::Rig::ACP::Mapper
   def ending(completion)
     exit_status = completion.exit_status
     exit_status ? "exited with status #{exit_status}" : "was killed by SIG#{completion.signal}"
+  end
+
+  # riffer stores an assistant turn's text in its parts, not under content.
+  # @rbs message: Hash[Symbol, untyped]
+  # @rbs return: ::ACP::Types::SessionUpdate::AgentMessageChunk?
+  def replayed_reply(message)
+    text = Riffer::Messages::Assistant.from_hash(message).content
+    message_chunk(text) unless text.strip.empty?
   end
 
   # The stored result is all a replayed call has: the arguments live in the

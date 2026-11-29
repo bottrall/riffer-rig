@@ -36,7 +36,9 @@ module Riffer::Rig::Stores::Entries
     opened_at = recorded.index { |entry| entry.message[:role].to_s == 'system' }
     messages = recorded.each_with_index.map do |entry, index|
       signed = opened_at && index > opened_at
-      Riffer::Rig::Runtime::Snapshot.message(signed ? entry.message : entry.message.except(:reasoning))
+      Riffer::Rig::Runtime::Snapshot.message(
+        signed ? entry.message : Riffer::Rig::Runtime::Snapshot.drop_reasoning(entry.message)
+      )
     end
     system, conversation = messages.partition { |message| message.is_a?(Riffer::Messages::System) }
     [*system, *conversation]

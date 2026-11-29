@@ -4,10 +4,10 @@ module Riffer::Rig::Mcp
   class Server < Data
     attr_reader declaration(): Riffer::Rig::Mcp::Declaration
 
-    attr_reader registration(): Riffer::Mcp::Registration
+    attr_reader registration(): Riffer::Rig::Mcp::Registration
 
-    def self.new: (Riffer::Rig::Mcp::Declaration declaration, Riffer::Mcp::Registration registration) -> instance
-                | (declaration: Riffer::Rig::Mcp::Declaration, registration: Riffer::Mcp::Registration) -> instance
+    def self.new: (Riffer::Rig::Mcp::Declaration declaration, Riffer::Rig::Mcp::Registration registration) -> instance
+                | (declaration: Riffer::Rig::Mcp::Declaration, registration: Riffer::Rig::Mcp::Registration) -> instance
 
     def self.members: () -> [ :declaration, :registration ]
 

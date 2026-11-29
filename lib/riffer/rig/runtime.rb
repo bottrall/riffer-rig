@@ -166,9 +166,7 @@ class Riffer::Rig::Runtime
     @system_prompt = Riffer::Rig::Runtime::SystemPrompt.new(
       instructions || format(BASE_PROMPT_TEMPLATE, name: name), @cwd
     )
-    @mcp = Riffer::Rig::Runtime::McpRegistrar.new(
-      registry: mcp_registry, host: @host, env: env, auth_path: auth_path
-    )
+    @mcp = Riffer::Rig::Runtime::McpRegistrar.new(registry: mcp_registry, host: @host, env: env, auth_path: auth_path)
     assembly = Riffer::Rig::Runtime::Assembly.new(extensions, settings, tools)
     assembly.failures.each do |failure|
       @host.notify("Extension #{failure.extension.name} failed to load: #{failure.error.message}", level: :error)

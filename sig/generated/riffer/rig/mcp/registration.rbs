@@ -1,0 +1,25 @@
+# Generated from lib/riffer/rig/mcp/registration.rb with RBS::Inline
+
+class Riffer::Rig::Mcp::Registration
+  # @dynamic tools
+  attr_reader tools: Array[singleton(Riffer::Tool)]
+
+  # Lists the server's tools before returning, so a server that can't be reached raises and is never registered.
+  # @rbs name: String
+  # @rbs endpoint: String
+  # @rbs headers: Hash[String, String]
+  # @rbs return: void
+  def initialize: (name: String, endpoint: String, headers: Hash[String, String]) -> void
+
+  # @rbs return: void
+  def retire!: () -> void
+
+  # @rbs return: bool
+  def retired?: () -> bool
+
+  private
+
+  # @rbs endpoint: String
+  # @rbs return: bool
+  def https?: (String endpoint) -> bool
+end

@@ -48,7 +48,10 @@ describe Riffer::Rig::Runtime do
 
       def register(name:, **)
         @registered << name
-        Class.new { define_method(:retired?) { false } }.new
+        Class.new do
+          define_method(:retired?) { false }
+          define_method(:tools) { [] }
+        end.new
       end
 
       def unregister(name)
@@ -72,6 +75,10 @@ describe Riffer::Rig::Runtime do
 
   def usage(input, output)
     Riffer::Providers::TokenUsage.new(input_tokens: input, output_tokens: output)
+  end
+
+  def content_of(message)
+    Riffer::Messages::Base.from_hash(message).content
   end
 
   it 'mints a uuid_v7 id at construction' do
@@ -1309,7 +1316,7 @@ describe Riffer::Rig::Runtime do
 
       assert_equal(
         %w[hello First. again],
-        runtime.agent.provider.calls.last[:messages].drop(1).map { |message| message[:content] }
+        runtime.agent.provider.calls.last[:messages].drop(1).map { |message| content_of(message) }
       )
     end
 
@@ -1903,7 +1910,7 @@ describe Riffer::Rig::Runtime do
       runtime = restored(saved_runtime.to_h)
       runtime.agent.provider.stub_response('Welcome back.')
       runtime.ask('still there?')
-      sent = runtime.agent.provider.calls.last[:messages].map { |message| message[:content] }
+      sent = runtime.agent.provider.calls.last[:messages].map { |message| content_of(message) }
 
       assert_equal ['hello', 'Hi there.', 'still there?'], sent.drop(1)
     end

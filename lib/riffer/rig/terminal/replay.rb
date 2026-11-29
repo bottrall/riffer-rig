@@ -81,7 +81,8 @@ module Riffer::Rig::Terminal::Replay
   # @rbs return: Riffer::Messages::Base?
   def message(entry)
     hash = entry.message
-    Riffer::Rig::Runtime::Snapshot.message(hash) if hash[:content].is_a?(String)
+    # riffer stores an assistant turn's text in its parts, not under content.
+    Riffer::Rig::Runtime::Snapshot.message(hash) if hash[:content].is_a?(String) || hash[:parts].is_a?(Array)
   # riffer checks a message hash only by rebuilding it, and a damaged one
   # fails wherever the damage sits, not with one error.
   rescue StandardError

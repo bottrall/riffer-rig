@@ -23,6 +23,10 @@ class Riffer::Rig::Runtime::Snapshot
   def self.from_h: (Hash[Symbol, untyped] hash) -> Riffer::Rig::Runtime::Snapshot
 
   # @rbs hash: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
+  def self.drop_reasoning: (Hash[Symbol, untyped] hash) -> Hash[Symbol, untyped]
+
+  # @rbs hash: Hash[Symbol, untyped]
   # @rbs return: Riffer::Messages::Base
   def self.message: (Hash[Symbol, untyped] hash) -> Riffer::Messages::Base
 

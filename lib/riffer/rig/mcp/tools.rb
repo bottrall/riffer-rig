@@ -35,9 +35,9 @@ module Riffer::Rig::Mcp::Tools
     Class.new(Riffer::Tool) do
       identifier tool_name
       description summary
-      define_singleton_method(:parameters_schema) { |strict: false| schema }
+      define_singleton_method(:parameters_schema) { |strict: false| schema } # rubocop:disable Lint/UnusedBlockArgument -- riffer calls parameters_schema(strict:), so the keyword keeps its name
 
-      define_method(:call) do |context:, **arguments|
+      define_method(:call) do |context:, **arguments| # rubocop:disable Lint/UnusedBlockArgument -- riffer passes context: to every call
         result = client.call_tool(name: server_tool, arguments: arguments).fetch('result')
         content = (result['content'] || []).filter_map { |item| item['text'] }.join
 

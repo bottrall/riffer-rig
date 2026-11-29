@@ -1,0 +1,20 @@
+# Generated from lib/riffer/rig/mcp/registry.rb with RBS::Inline
+
+module Riffer::Rig::Mcp::Registry
+  self.@mutex: Thread::Mutex
+
+  self.@store: Hash[String, Riffer::Rig::Mcp::Registration]
+
+  # @rbs name: String
+  # @rbs endpoint: String
+  # @rbs headers: Hash[String, String]
+  # @rbs return: Riffer::Rig::Mcp::Registration
+  def register: (name: String, endpoint: String, headers: Hash[String, String]) -> Riffer::Rig::Mcp::Registration
+
+  # @rbs name: String
+  # @rbs return: void
+  def unregister: (String name) -> void
+
+  # @rbs return: Hash[String, Riffer::Rig::Mcp::Registration]
+  def registrations: () -> Hash[String, Riffer::Rig::Mcp::Registration]
+end
