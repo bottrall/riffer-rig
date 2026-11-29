@@ -81,6 +81,7 @@ header {
   z-index: 10;
 }
 header nav {
+  position: relative;
   display: flex;
   align-items: center;
   height: 60px;
@@ -91,6 +92,7 @@ header nav {
   font-size: 21px;
   line-height: 1;
   letter-spacing: -0.01em;
+  white-space: nowrap;
   text-decoration: none;
   color: var(--ink);
 }
@@ -135,6 +137,98 @@ header .links a:hover {
 .version {
   font-size: 13px;
   font-style: italic;
+  color: var(--muted);
+}
+
+/* search */
+.search {
+  flex: 0 1 210px;
+  min-width: 0;
+}
+.search input {
+  width: 100%;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--faint);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 6px 10px;
+  transition: border-color 0.15s ease;
+}
+.search input::placeholder {
+  color: var(--muted);
+}
+.search input:hover {
+  border-color: var(--leader);
+}
+.search input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+.search-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.search-results {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: min(34rem, 100%);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  list-style: none;
+  padding: 6px 0;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+.search-none,
+.search-results a {
+  padding: 10px 18px;
+}
+.search-results a {
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+  border-left: 2px solid transparent;
+}
+.search-results a:is(:hover, :focus-visible) {
+  background: var(--faint);
+  border-left-color: var(--accent);
+  outline: none;
+}
+.search-results a:is(:hover, :focus-visible) b {
+  color: var(--accent);
+}
+.search-results :is(small, b, span) {
+  display: block;
+}
+.search-results small {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.search-results b {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.search-results span {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.search-none {
+  font-family: var(--sans);
+  font-size: 14px;
   color: var(--muted);
 }
 

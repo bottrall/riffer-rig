@@ -48,7 +48,7 @@ Contracts are RBS interfaces in `sig/manual/`, never abstract base classes. Rig 
 - release-please keeps a release PR open. Merging it tags the release, and `.github/workflows/release.yml` builds the gem in an unprivileged job, publishes that file to RubyGems from the `release` environment, and redeploys the docs site. Never edit the version or `CHANGELOG.md` by hand.
 - The RubyGems trusted publisher is tied to `release.yml` and the `release` environment, so renaming either stops publishing.
 - GitHub Actions opens the release PR, which doesn't trigger CI. Close and reopen it to run the checks before merging.
-- **PR titles** are [Conventional Commits](https://www.conventionalcommits.org/). `feat:` bumps the minor and `fix:` the patch. A PR whose code nothing in the live path reaches yet (fixes included) is `refactor:`, and the PR that wires it in carries the `feat:` / `fix:`. Correct a merged title with a `BEGIN_COMMIT_OVERRIDE` … `END_COMMIT_OVERRIDE` block in the PR body.
+- **PR titles** are [Conventional Commits](https://www.conventionalcommits.org/). `feat:` bumps the minor, and `fix:` and `docs:` the patch: a `docs:` change reaches the docs site only through a release. A PR whose code nothing in the live path reaches yet (fixes included) is `refactor:`, and the PR that wires it in carries the `feat:` / `fix:`. Correct a merged title with a `BEGIN_COMMIT_OVERRIDE` … `END_COMMIT_OVERRIDE` block in the PR body.
 
 ## Guides
 
@@ -100,7 +100,7 @@ Don't construct or reach for collaborators inside a function or class — accept
 
 ## Testing
 
-- Every module of behaviour gets a test file, even if it's only a smoke test. A unit with no behaviour — pure constants, data definitions, types — needs no test file.
+- Every module of behaviour gets a test file, even if it's only a smoke test. A unit with no behaviour — pure constants, data definitions, types — needs no test file, and neither do `docs-site/`'s scripts and stylesheets, which ship only on the docs site and have no test runner.
 - Only test what can change. Static code — generated files, constants, trivial accessors — gets at most a smoke test. Generated code is pinned at its generator: test the generator, not each generated output.
 - A test file tests only the concerns of the unit it's mapped to. If testing X requires driving Y's entry point, either the behaviour belongs in X's own file with collaborators injected, or Y's file is covering for a missing X test. A behaviour belongs to the unit whose contract it is, even when observing it means calling through an object that unit returns. A composer's tests assert the composer's outcomes only — never a collaborator's branches, which are pinned in the collaborator's own file.
 - Order tests the way the code is ordered: they follow the source's structure, and within a routine they follow execution order (validation behaviour first).
