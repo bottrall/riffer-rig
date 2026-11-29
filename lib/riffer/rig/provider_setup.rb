@@ -39,24 +39,11 @@ class Riffer::Rig::ProviderSetup
     nil
   end #: ^() -> String?
 
-  ANTHROPIC_CREDENTIAL_CHAIN = lambda do
-    require 'anthropic'
-    !::Anthropic::Credentials.default_credentials.nil?
-  rescue LoadError
-    false
-  rescue ::Anthropic::Errors::Error
-    # A broken profile the user selected is still the chain they chose: the SDK
-    # names the fault on the first request, where asking for a key would hide it.
-    true
-  end #: ^() -> bool
-
   # Upstream candidate: riffer's providers could declare their own SDK gem and
   # credential fields, and this table would go.
   TABLE = {
     anthropic: new(
       url: 'https://console.anthropic.com/settings/keys',
-      chain: ANTHROPIC_CREDENTIAL_CHAIN,
-      sdk: ['anthropic', '~> 1.69'],
       fields: [Field.new(name: :api_key, env: ['ANTHROPIC_API_KEY'], secret: true, required: true)]
     ),
     openai: new(
