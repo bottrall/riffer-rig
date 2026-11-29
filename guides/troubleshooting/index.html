@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/site.css" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script src="/copy.js" defer></script>
+    <script type="module" src="/search.js"></script>
   </head>
   <body>
     <header>
@@ -22,8 +23,13 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.20.0</span>
+            <span class="version">v0.20.1</span>
           </div>
+          <search class="search" data-index="/search.json" hidden>
+            <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
+            <p class="search-status" role="status"></p>
+            <ul class="search-results" hidden></ul>
+          </search>
         </nav>
       </div>
     </header>
@@ -191,10 +197,10 @@
     <tr>
       <td><code>anthropic has no api_key (ANTHROPIC_API_KEY); set it in the environment or run riffer interactively to paste it …</code></td>
       <td>no credential was found, and riffer-rig can’t ask (headless, ACP) or the answer was left empty</td>
-      <td>set the variable, paste the key when an interactive <code>riffer</code> asks for it (<a href="/guides/providers/overview/">Providers</a>), or for Anthropic configure the SDK’s <a href="/guides/providers/overview/#anthropic">credential chain</a></td>
+      <td>set the variable, or paste the key when an interactive <code>riffer</code> asks for it (<a href="/guides/providers/overview/">Providers</a>)</td>
     </tr>
     <tr>
-      <td><code>anthropic is not installed; install it with gem install anthropic …</code></td>
+      <td><code>openai is not installed; install it with gem install openai …</code></td>
       <td>the provider’s SDK gem is missing, and riffer-rig can’t or may not install it</td>
       <td>run the printed command, or add the gem to your Gemfile (<a href="/guides/providers/overview/#sdk-gems">SDK gems</a>)</td>
     </tr>

@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/site.css" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script src="/copy.js" defer></script>
+    <script type="module" src="/search.js"></script>
   </head>
   <body>
     <header>
@@ -22,8 +23,13 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.20.0</span>
+            <span class="version">v0.20.1</span>
           </div>
+          <search class="search" data-index="/search.json" hidden>
+            <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
+            <p class="search-status" role="status"></p>
+            <ul class="search-results" hidden></ul>
+          </search>
         </nav>
       </div>
     </header>
@@ -778,7 +784,7 @@ turn 2    ↑1500 · ↓12 · ~$0.0046
 
 <p>A file that doesn’t parse comes back as a <code>String</code> message in place of the result. <code>install</code> runs <code>!command</code> values every time, so call it once and keep the result.</p>
 
-<p>riffer-rig reads the process environment only through a <code>Riffer::Rig::Env</code>: <code>Env.new</code> snapshots it, and <code>Env.new('ANTHROPIC_API_KEY' =&gt; '…')</code> builds one from a hash for tests. A provider SDK’s own credential chain, such as <a href="/guides/providers/overview/#anthropic">Anthropic’s</a>, reads the process environment itself.</p>
+<p>riffer-rig reads the process environment only through a <code>Riffer::Rig::Env</code>: <code>Env.new</code> snapshots it, and <code>Env.new('ANTHROPIC_API_KEY' =&gt; '…')</code> builds one from a hash for tests. A provider SDK’s own credential chain, such as <a href="/guides/providers/overview/#amazon-bedrock">Amazon Bedrock’s</a>, reads the process environment itself.</p>
 
         </article>
 

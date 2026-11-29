@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/site.css" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script src="/copy.js" defer></script>
+    <script type="module" src="/search.js"></script>
   </head>
   <body>
     <header>
@@ -22,8 +23,13 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.20.0</span>
+            <span class="version">v0.20.1</span>
           </div>
+          <search class="search" data-index="/search.json" hidden>
+            <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
+            <p class="search-status" role="status"></p>
+            <ul class="search-results" hidden></ul>
+          </search>
         </nav>
       </div>
     </header>
@@ -484,7 +490,7 @@
       <p>Headless and ACP never ask: a missing model is a configuration error. <a href="#fnref:2" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
     </li>
     <li id="fn:3">
-      <p>Each field resolves on its own. A field with several variables tries them in the order <a href="/guides/providers/overview/">Providers</a> lists them, and a blank value counts as unset. A secret is asked for without echo. A required secret that resolves nowhere is neither asked for nor reported missing while the provider’s SDK credential chain is configured, such as <a href="/guides/providers/overview/#anthropic">Anthropic’s</a>: the SDK authenticates instead. A secret that does resolve wins over the chain. <a href="#fnref:3" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
+      <p>Each field resolves on its own. A field with several variables tries them in the order <a href="/guides/providers/overview/">Providers</a> lists them, and a blank value counts as unset. A secret is asked for without echo. A required secret that resolves nowhere is neither asked for nor reported missing while the provider’s <a href="/guides/providers/custom/#the-setup">SDK credential chain</a> is configured: the SDK authenticates instead. A secret that does resolve wins over the chain. <a href="#fnref:3" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
     </li>
   </ol>
 </div>

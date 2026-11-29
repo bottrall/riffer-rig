@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/site.css" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script src="/copy.js" defer></script>
+    <script type="module" src="/search.js"></script>
   </head>
   <body>
     <header>
@@ -22,8 +23,13 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.20.0</span>
+            <span class="version">v0.20.1</span>
           </div>
+          <search class="search" data-index="/search.json" hidden>
+            <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
+            <p class="search-status" role="status"></p>
+            <ul class="search-results" hidden></ul>
+          </search>
         </nav>
       </div>
     </header>
@@ -190,7 +196,7 @@
     <tr>
       <td><a href="#anthropic"><code>anthropic</code></a></td>
       <td><code>api_key</code></td>
-      <td>required, secret, or <a href="#anthropic">SDK chain</a></td>
+      <td>required, secret</td>
       <td><code>ANTHROPIC_API_KEY</code></td>
       <td><code>~/.riffer/auth.json</code></td>
     </tr>
@@ -271,14 +277,9 @@
   </thead>
   <tbody>
     <tr>
-      <td><code>gemini</code></td>
+      <td><code>anthropic</code>, <code>gemini</code></td>
       <td>none needed</td>
       <td>—</td>
-    </tr>
-    <tr>
-      <td><code>anthropic</code></td>
-      <td><code>anthropic</code></td>
-      <td><code>~&gt; 1.69</code></td>
     </tr>
     <tr>
       <td><code>openai</code>, <code>openrouter</code>, <code>azure_openai</code></td>
@@ -305,15 +306,15 @@
   <tbody>
     <tr>
       <td>terminal, outside Bundler</td>
-      <td>it asks <code>Install the anthropic gem now?</code>, and on yes installs and loads it without a restart</td>
+      <td>it asks <code>Install the openai gem now?</code>, and on yes installs and loads it without a restart</td>
     </tr>
     <tr>
       <td>under Bundler (<code>bundle exec</code>, a Rails app)</td>
-      <td>it refuses, printing the line to add: <code>gem 'anthropic', '~&gt; 1.69'</code></td>
+      <td>it refuses, printing the line to add: <code>gem 'openai', '~&gt; 0.80'</code></td>
     </tr>
     <tr>
       <td>headless, or you answer no</td>
-      <td>it stops with the <code>gem install anthropic -v '~&gt; 1.69'</code> line to run (headless exits 2)</td>
+      <td>it stops with the <code>gem install openai -v '~&gt; 0.80'</code> line to run (headless exits 2)</td>
     </tr>
   </tbody>
 </table>
@@ -399,9 +400,7 @@
 
 <p>Prefix <code>anthropic/</code>, for example <code>anthropic/claude-sonnet-4-6</code>. Create a key at <a href="https://console.anthropic.com/settings/keys">https://console.anthropic.com/settings/keys</a>. Anthropic models always get prompt caching and an <a href="/guides/configuration/#max_tokens">output limit</a>.</p>
 
-<p>Instead of an API key, the Anthropic SDK can authenticate through its own credential chain — workload identity federation, <code>ANTHROPIC_AUTH_TOKEN</code>, or an <code>ant auth login</code> profile — set up as the <a href="https://github.com/anthropics/anthropic-sdk-ruby">Anthropic Ruby SDK</a> documents; riffer-rig stores nothing for it.</p>
-
-<p>How the chain and an API key combine is part of the <a href="/guides/configuration/#where-each-value-comes-from">resolution order</a>. A selected profile that fails to load counts as configured, so the SDK’s own error surfaces on the first request.</p>
+<p>The key is sent as a bearer token, so a short-lived access token, such as one from workload identity federation or the value of <code>ANTHROPIC_AUTH_TOKEN</code>, also works when exported as <code>ANTHROPIC_API_KEY</code>. Nothing refreshes it: once it expires, requests fail until you export a new one.</p>
 
 <h3 id="openai">OpenAI</h3>
 

@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/site.css" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script src="/copy.js" defer></script>
+    <script type="module" src="/search.js"></script>
   </head>
   <body>
     <header>
@@ -22,8 +23,13 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.20.0</span>
+            <span class="version">v0.20.1</span>
           </div>
+          <search class="search" data-index="/search.json" hidden>
+            <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
+            <p class="search-status" role="status"></p>
+            <ul class="search-results" hidden></ul>
+          </search>
         </nav>
       </div>
     </header>

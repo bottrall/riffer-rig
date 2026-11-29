@@ -4,7 +4,7 @@ riffer-rig talks to the provider named by the model's prefix: `anthropic/claude-
 
 | Provider                            | Field       | Kind                                         | Environment variables              | Stored in                                               |
 | ----------------------------------- | ----------- | -------------------------------------------- | ---------------------------------- | ------------------------------------------------------- |
-| [`anthropic`](#anthropic)           | `api_key`   | required, secret, or [SDK chain](#anthropic) | `ANTHROPIC_API_KEY`                | `~/.riffer/auth.json`                                   |
+| [`anthropic`](#anthropic)           | `api_key`   | required, secret                             | `ANTHROPIC_API_KEY`                | `~/.riffer/auth.json`                                   |
 | [`openai`](#openai)                 | `api_key`   | required, secret                             | `OPENAI_API_KEY`                   | `~/.riffer/auth.json`                                   |
 |                                     | `base_url`  | optional                                     | `OPENAI_BASE_URL`                  | `providers.openai` in `~/.riffer/settings.json`         |
 | [`gemini`](#gemini)                 | `api_key`   | required, secret                             | `GEMINI_API_KEY`                   | `~/.riffer/auth.json`                                   |
@@ -24,8 +24,7 @@ Installing riffer-rig installs no provider SDK. Each provider's gem is loaded th
 
 | Provider                                 | Gem                      | Version   |
 | ---------------------------------------- | ------------------------ | --------- |
-| `gemini`                                 | none needed              | —         |
-| `anthropic`                              | `anthropic`              | `~> 1.69` |
+| `anthropic`, `gemini`                    | none needed              | —         |
 | `openai`, `openrouter`, `azure_openai`   | `openai`                 | `~> 0.80` |
 | `amazon_bedrock`                         | `aws-sdk-bedrockruntime` | `~> 1.0`  |
 
@@ -33,9 +32,9 @@ When the gem is missing:
 
 | Where riffer runs              | What happens                                                                                   |
 | ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| terminal, outside Bundler      | it asks `Install the anthropic gem now?`, and on yes installs and loads it without a restart    |
-| under Bundler (`bundle exec`, a Rails app) | it refuses, printing the line to add: `gem 'anthropic', '~> 1.69'`                 |
-| headless, or you answer no     | it stops with the `gem install anthropic -v '~> 1.69'` line to run (headless exits 2)          |
+| terminal, outside Bundler      | it asks `Install the openai gem now?`, and on yes installs and loads it without a restart       |
+| under Bundler (`bundle exec`, a Rails app) | it refuses, printing the line to add: `gem 'openai', '~> 0.80'`                    |
+| headless, or you answer no     | it stops with the `gem install openai -v '~> 0.80'` line to run (headless exits 2)             |
 
 To skip the question, install the gem yourself or add it to your Gemfile ahead of time. `/model` runs the same check when you switch to a provider whose gem is missing.
 
@@ -96,9 +95,7 @@ Plain fields live in the home `settings.json`, keyed by provider and then by fie
 
 Prefix `anthropic/`, for example `anthropic/claude-sonnet-4-6`. Create a key at <https://console.anthropic.com/settings/keys>. Anthropic models always get prompt caching and an [output limit](/guides/configuration.md#max_tokens).
 
-Instead of an API key, the Anthropic SDK can authenticate through its own credential chain — workload identity federation, `ANTHROPIC_AUTH_TOKEN`, or an `ant auth login` profile — set up as the [Anthropic Ruby SDK](https://github.com/anthropics/anthropic-sdk-ruby) documents; riffer-rig stores nothing for it.
-
-How the chain and an API key combine is part of the [resolution order](/guides/configuration.md#where-each-value-comes-from). A selected profile that fails to load counts as configured, so the SDK's own error surfaces on the first request.
+The key is sent as a bearer token, so a short-lived access token, such as one from workload identity federation or the value of `ANTHROPIC_AUTH_TOKEN`, also works when exported as `ANTHROPIC_API_KEY`. Nothing refreshes it: once it expires, requests fail until you export a new one.
 
 ### OpenAI
 
