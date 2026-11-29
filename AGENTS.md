@@ -48,7 +48,7 @@ Contracts are RBS interfaces in `sig/manual/`, never abstract base classes. Rig 
 - release-please keeps a release PR open. Merging it tags the release, and `.github/workflows/release.yml` builds the gem in an unprivileged job, publishes that file to RubyGems from the `release` environment, and redeploys the docs site. Never edit the version or `CHANGELOG.md` by hand.
 - The RubyGems trusted publisher is tied to `release.yml` and the `release` environment, so renaming either stops publishing.
 - GitHub Actions opens the release PR, which doesn't trigger CI. Close and reopen it to run the checks before merging.
-- **PR titles** are [Conventional Commits](https://www.conventionalcommits.org/). `feat:` bumps the minor and `fix:` the patch. A PR whose code nothing in the live path reaches yet (fixes included) is `refactor:`, and the PR that wires it in carries the `feat:` / `fix:`. Correct a merged title with a `BEGIN_COMMIT_OVERRIDE` … `END_COMMIT_OVERRIDE` block in the PR body.
+- **PR titles** are [Conventional Commits](https://www.conventionalcommits.org/). `feat:` bumps the minor, and `fix:` and `docs:` the patch: a `docs:` change reaches the docs site only through a release. A PR whose code nothing in the live path reaches yet (fixes included) is `refactor:`, and the PR that wires it in carries the `feat:` / `fix:`. Correct a merged title with a `BEGIN_COMMIT_OVERRIDE` … `END_COMMIT_OVERRIDE` block in the PR body.
 
 ## Guides
 
