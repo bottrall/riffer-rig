@@ -25,7 +25,7 @@ Installing riffer-rig installs no provider SDK. Each provider's gem is loaded th
 | Provider                                 | Gem                      | Version   |
 | ---------------------------------------- | ------------------------ | --------- |
 | `anthropic`, `gemini`                    | none needed              | —         |
-| `openai`, `openrouter`, `azure_openai`   | `openai`                 | `~> 0.80` |
+| `openai`, `openrouter`, `azure_openai`   | `openai`                 | `~> 1.0`  |
 | `amazon_bedrock`                         | `aws-sdk-bedrockruntime` | `~> 1.0`  |
 
 When the gem is missing:
@@ -33,8 +33,8 @@ When the gem is missing:
 | Where riffer runs              | What happens                                                                                   |
 | ------------------------------ | ---------------------------------------------------------------------------------------------- |
 | terminal, outside Bundler      | it asks `Install the openai gem now?`, and on yes installs and loads it without a restart       |
-| under Bundler (`bundle exec`, a Rails app) | it refuses, printing the line to add: `gem 'openai', '~> 0.80'`                    |
-| headless, or you answer no     | it stops with the `gem install openai -v '~> 0.80'` line to run (headless exits 2)             |
+| under Bundler (`bundle exec`, a Rails app) | it refuses, printing the line to add: `gem 'openai', '~> 1.0'`                    |
+| headless, or you answer no     | it stops with the `gem install openai -v '~> 1.0'` line to run (headless exits 2)             |
 
 To skip the question, install the gem yourself or add it to your Gemfile ahead of time. `/model` runs the same check when you switch to a provider whose gem is missing.
 
