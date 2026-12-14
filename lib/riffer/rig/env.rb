@@ -24,7 +24,7 @@ class Riffer::Rig::Env
   # @rbs source: Hash[String, String]
   # @rbs return: void
   def initialize(source = ENV.to_h)
-    @source = source.freeze
+    @source = source.dup.freeze
     @no_color = @source.key?('NO_COLOR')
     @model = self['RIFFER_MODEL']
     @reasoning = self['RIFFER_REASONING']

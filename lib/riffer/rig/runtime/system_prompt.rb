@@ -57,8 +57,9 @@ class Riffer::Rig::Runtime::SystemPrompt
 
   private
 
+  # @rbs date: Date
   # @rbs return: String
-  def environment
-    "Current date: #{Date.today}\nCurrent working directory: #{@cwd}"
+  def environment(date: Date.today)
+    "Current date: #{date}\nCurrent working directory: #{@cwd}"
   end
 end

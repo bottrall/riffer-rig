@@ -14,6 +14,10 @@ AllCops:
   # The oldest Ruby the gemspec supports.
   TargetRubyVersion: 3.3
 
+Bottrall/NoComments:
+  # AGENTS.md keeps a why at the line it explains, which this cop forbids.
+  Enabled: false
+
 Bottrall/NoInheritance:
   # riffer's framework-mandated parents: its tools, agents, guardrails, skill
   # backends and messages are defined by subclassing them.

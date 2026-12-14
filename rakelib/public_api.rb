@@ -179,9 +179,9 @@ module PublicApi
 
   def substitute(member, substitution)
     if member.is_a?(RBS::AST::Members::MethodDefinition)
-      member.update(overloads: member.overloads.map { |overload| overload.sub(substitution) })
+      member.update(overloads: member.overloads.map { |overload| overload.sub(substitution) }) # rubocop:disable Bottrall/NoArgumentMutation -- RBS's #update returns a new node
     else
-      member.update(type: member.type.sub(substitution))
+      member.update(type: member.type.sub(substitution)) # rubocop:disable Bottrall/NoArgumentMutation -- RBS's #update returns a new node
     end
   end
 
@@ -202,7 +202,7 @@ module PublicApi
         comment: nil
       )
     else
-      member.update(comment: nil, location: nil, visibility: nil)
+      member.update(comment: nil, location: nil, visibility: nil) # rubocop:disable Bottrall/NoArgumentMutation -- RBS's #update returns a new node
     end
   end
 end

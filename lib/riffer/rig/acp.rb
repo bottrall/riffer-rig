@@ -86,7 +86,7 @@ class Riffer::Rig::ACP
     @lock = Mutex.new
   end
 
-  # @rbs &block: ? (::ACP::AgentConnection) -> void
+  # @rbs &: ? (::ACP::AgentConnection) -> void
   # @rbs return: Integer
   def run
     connection = ::ACP::AgentConnection.new(
@@ -294,7 +294,7 @@ class Riffer::Rig::ACP
     # model. One starting meanwhile collects the exit from the inbox whose
     # lock this subscriber holds, so it cannot stream ahead of this update.
     runtime.on_job_exit do |completion|
-      host.update(Riffer::Rig::ACP::Mapper.job_completion(completion)) unless runtime.busy?
+      host.update(Riffer::Rig::ACP::Mapper.job_completion(completion)) unless runtime.busy? # rubocop:disable Bottrall/NoArgumentMutation -- the host is the port this reports through
     end
     runtime
   end

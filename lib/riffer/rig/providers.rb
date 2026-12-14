@@ -11,7 +11,7 @@ module Riffer::Rig::Providers
 
   # @rbs identifier: String | Symbol
   # @rbs setup: Riffer::Rig::ProviderSetup | Hash[Symbol, untyped]?
-  # @rbs &block: () -> singleton(::Riffer::Providers::Base)
+  # @rbs &: () -> singleton(::Riffer::Providers::Base)
   # @rbs return: void
   def register(identifier, setup: nil, &)
     ::Riffer::Providers::Repository.register(identifier, &)

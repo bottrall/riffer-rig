@@ -76,6 +76,7 @@ class Riffer::Rig::Runtime::JobLog
     end
   rescue IOError
     # The output ended, or close shut the pipe under the read.
+    nil
   ensure
     @output.close
     file.close

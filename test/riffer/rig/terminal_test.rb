@@ -133,9 +133,9 @@ describe Riffer::Rig::Terminal do
 
   def hold_turns(runtime, started, release)
     runtime.agent.provider.define_singleton_method(:stream_text) do |*args, **options, &block|
-      started << true
+      started << true # rubocop:disable Bottrall/NoArgumentMutation -- the queue is how the test and the turn signal each other
       # Stands in for the provider read a cancel aborts.
-      release.pop(timeout: TerminalPty::TIMEOUT_SECONDS)
+      release.pop(timeout: TerminalPty::TIMEOUT_SECONDS) # rubocop:disable Bottrall/NoArgumentMutation -- the queue is how the test and the turn signal each other
       super(*args, **options, &block)
     end
   end
