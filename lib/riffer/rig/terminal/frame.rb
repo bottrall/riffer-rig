@@ -292,7 +292,7 @@ class Riffer::Rig::Terminal::Frame
     # The status sits under the input and the spacer above everything drawn.
     above = [@height - shown.size - 3, 0].max
     palette = palette_rows([above, PALETTE_ROWS].min)
-    spacer = @height >= shown.size + 3 ? [SPACER] : []
+    spacer = @height >= shown.size + 3 ? [SPACER] : [] #: Array[String]
     lead = spacer + peek_rows([above - palette.size, PEEK_ROWS].min) + palette
     write("#{before}#{lead.join}#{footer(shown, row, column)}")
     @rows_above = lead.size + row
