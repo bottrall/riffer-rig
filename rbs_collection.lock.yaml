@@ -90,7 +90,7 @@ gems:
   source:
     type: stdlib
 - name: net-http
-  version: 0.10.0
+  version: 0.11.0
   source:
     type: rubygems
 - name: net-protocol
@@ -114,7 +114,7 @@ gems:
   source:
     type: stdlib
 - name: prism
-  version: 2.1.0
+  version: 2.2.0
   source:
     type: rubygems
 - name: rake
@@ -134,7 +134,7 @@ gems:
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: riffer
-  version: 0.62.1
+  version: 0.65.0
   source:
     type: rubygems
 - name: thor
