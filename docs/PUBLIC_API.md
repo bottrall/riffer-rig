@@ -402,7 +402,7 @@ end
 class Riffer::Rig::Loader
   def self.runtime: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?options: ::Riffer::Rig::Loader::Options, ?reload: :auto | :manual | nil, ?extra_extensions: Array[::Riffer::Rig::Extension], ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -> ::Riffer::Rig::Runtime
 
-  def initialize: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?sdk: singleton(::Riffer::Rig::SDK)) -> void
+  def initialize: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?sdk: singleton(::Riffer::Rig::SDK), ?reloaders: ObjectSpace::WeakKeyMap[::Riffer::Rig::Runtime, ::Riffer::Rig::Loader::Reloader]) -> void
 
   def runtime: (?::Riffer::Rig::Loader::Options options, ?reload: :auto | :manual | nil, ?extra_extensions: Array[::Riffer::Rig::Extension], ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -> ::Riffer::Rig::Runtime
 

@@ -204,14 +204,15 @@ class Riffer::Rig::Terminal::KeyDecoder
     @state = :ground
     param, modifier = @sequence.split(/[;<]/)
     @sequence = +''
-    if final == '~'
+    case final
+    when '~'
       if param == PASTE_START
         @state = :paste
         return []
       end
 
       name = param ? TILDE_KEYS[param] : nil
-    elsif final == 'u'
+    when 'u'
       name = csi_u_key(param, modifier)
     else
       name = MODIFIED_CSI_KEYS.fetch("#{modifier}#{final}") { CSI_KEYS[final] }

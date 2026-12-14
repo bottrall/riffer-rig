@@ -104,12 +104,12 @@ class McpHttpsServer
   end
 
   def json(response, message, **outcome)
-    response['Content-Type'] = 'application/json'
+    response['Content-Type'] = 'application/json' # rubocop:disable Bottrall/NoArgumentMutation -- WEBrick's servlet writes its response in place
     response.body = { jsonrpc: '2.0', id: message['id'], **outcome }.to_json
   end
 
   def event_stream(response, message, **outcome)
-    response['Content-Type'] = 'text/event-stream'
+    response['Content-Type'] = 'text/event-stream' # rubocop:disable Bottrall/NoArgumentMutation -- WEBrick's servlet writes its response in place
     response.body = "event: message\ndata: #{{ jsonrpc: '2.0', id: message['id'], **outcome }.to_json}\n\n"
   end
 end

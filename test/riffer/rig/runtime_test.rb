@@ -1123,15 +1123,15 @@ describe Riffer::Rig::Runtime do
     end
 
     describe '#install_reload_check' do
-      def checked_runtime(seen)
+      def checked_runtime
+        seen = []
         runtime = Riffer::Rig::Runtime.new('mock/test', extensions: [@extension], tools: %w[read])
         runtime.install_reload_check(->(checked) { seen << checked })
-        runtime
+        [runtime, seen]
       end
 
       it 'runs the check with the Runtime when a turn starts' do
-        seen = []
-        runtime = checked_runtime(seen)
+        runtime, seen = checked_runtime
         runtime.agent.provider.stub_response('All done.')
         runtime.ask('go')
 
@@ -1139,8 +1139,7 @@ describe Riffer::Rig::Runtime do
       end
 
       it 'runs the check again before the request that follows the tool results' do
-        seen = []
-        runtime = checked_runtime(seen)
+        runtime, seen = checked_runtime
         runtime.agent.provider.stub_response('', tool_calls: [{ name: 'read', arguments: '{"path":"/tmp/x"}' }])
         runtime.agent.provider.stub_response('The file says hi.')
         runtime.ask('read /tmp/x')
@@ -1418,25 +1417,6 @@ describe Riffer::Rig::Runtime do
       runtime.reasoning = 'high'
 
       assert_same session, runtime.agent.session
-    end
-  end
-
-  describe '#on_reasoning_change' do
-    it 'sends the switch to the subscriber' do
-      seen = []
-      runtime = Riffer::Rig::Runtime.new('mock/test')
-      runtime.on_reasoning_change { |level| seen << level }
-      runtime.reasoning = 'high'
-
-      assert_equal %w[high], seen
-    end
-
-    it 'sends nothing while no level is switched' do
-      seen = []
-      runtime = Riffer::Rig::Runtime.new('mock/test')
-      runtime.on_reasoning_change { |level| seen << level }
-
-      assert_empty seen
     end
   end
 
@@ -2027,6 +2007,25 @@ describe Riffer::Rig::Runtime do
       runtime = Riffer::Rig::Runtime.new('mock/test')
       seen = []
       runtime.on_model_change { |model| seen << model }
+
+      assert_empty seen
+    end
+  end
+
+  describe '#on_reasoning_change' do
+    it 'sends the switch to the subscriber' do
+      seen = []
+      runtime = Riffer::Rig::Runtime.new('mock/test')
+      runtime.on_reasoning_change { |level| seen << level }
+      runtime.reasoning = 'high'
+
+      assert_equal %w[high], seen
+    end
+
+    it 'sends nothing while no level is switched' do
+      seen = []
+      runtime = Riffer::Rig::Runtime.new('mock/test')
+      runtime.on_reasoning_change { |level| seen << level }
 
       assert_empty seen
     end

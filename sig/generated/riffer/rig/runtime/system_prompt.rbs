@@ -40,6 +40,7 @@ class Riffer::Rig::Runtime::SystemPrompt
 
   private
 
+  # @rbs date: Date
   # @rbs return: String
-  def environment: () -> String
+  def environment: (?date: Date) -> String
 end

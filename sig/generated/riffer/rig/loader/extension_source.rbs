@@ -3,6 +3,8 @@
 class Riffer::Rig::Loader::ExtensionSource
   EXTENSION_FEATURE: ::String
 
+  @loaded_features: Array[String]
+
   @gem_extensions: Array[Riffer::Rig::Extension]
 
   @tracked_files: Array[String]
@@ -19,8 +21,9 @@ class Riffer::Rig::Loader::ExtensionSource
   # @rbs cwd: String
   # @rbs home: String
   # @rbs host: Riffer::Rig::Hosts::_Host
+  # @rbs loaded_features: Array[String]
   # @rbs return: void
-  def initialize: (cwd: String, home: String, host: Riffer::Rig::Hosts::_Host) -> void
+  def initialize: (cwd: String, home: String, host: Riffer::Rig::Hosts::_Host, ?loaded_features: Array[String]) -> void
 
   # @rbs autoload: bool
   # @rbs return: Array[Riffer::Rig::Extension]

@@ -292,8 +292,8 @@ class Riffer::Rig::Terminal::Frame
     # The status sits under the input and the spacer above everything drawn.
     above = [@height - shown.size - 3, 0].max
     palette = palette_rows([above, PALETTE_ROWS].min)
-    spacer = SPACER if @height >= shown.size + 3
-    lead = [*spacer, *peek_rows([above - palette.size, PEEK_ROWS].min), *palette]
+    spacer = @height >= shown.size + 3 ? [SPACER] : []
+    lead = spacer + peek_rows([above - palette.size, PEEK_ROWS].min) + palette
     write("#{before}#{lead.join}#{footer(shown, row, column)}")
     @rows_above = lead.size + row
   end
@@ -329,7 +329,7 @@ class Riffer::Rig::Terminal::Frame
     first = [completion.index - limit + 1, 0].max
     shown = completion.matches.drop(first).first(limit)
     width = Riffer::Rig::Terminal::Help.width(shown)
-    shown.each_with_index.map do |command, offset|
+    shown.map.with_index do |command, offset|
       palette_row(command, width, chosen: first + offset == completion.index)
     end
   end
@@ -370,7 +370,7 @@ class Riffer::Rig::Terminal::Frame
     # The chip rides flush right, so a chip appearing pads the row out to it
     # rather than moving the prompt or the text.
     shown[-1] = chip.empty? ? last : "#{last}#{' ' * (typing - Riffer::Rig::Terminal::Columns.width(last) - Riffer::Rig::Terminal::Columns.width(chip))}#{chip}"
-    prompted = shown.each_with_index.map do |line, offset|
+    prompted = shown.map.with_index do |line, offset|
       if (first + offset).zero?
         "#{@theme.pink(PROMPT)} #{line}"
       else

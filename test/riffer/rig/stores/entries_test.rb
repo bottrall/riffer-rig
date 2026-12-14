@@ -43,7 +43,7 @@ describe Riffer::Rig::Stores::Entries do
 
   def reasoned(entries)
     replies = Riffer::Rig::Stores::Entries.snapshot(entries, 'aaa').messages.grep(Riffer::Messages::Assistant)
-    replies.select(&:reasoning?).map(&:content)
+    replies.filter_map { |reply| reply.content if reply.reasoning? }
   end
 
   def entries

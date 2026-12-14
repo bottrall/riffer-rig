@@ -32,7 +32,7 @@ class Riffer::Rig::Loader::Options
     @extensions = extensions
     @skills = skills
     @agents_md = agents_md
-    @tools = tools&.freeze
+    @tools = tools&.dup&.freeze
     @max_steps = max_steps
     freeze
   end

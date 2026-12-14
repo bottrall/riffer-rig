@@ -46,6 +46,7 @@ class Riffer::Rig::Loader
   # @rbs riffer_config: Riffer::Config
   # @rbs store: Riffer::Rig::Stores::_Store | nil
   # @rbs sdk: singleton(Riffer::Rig::SDK)
+  # @rbs reloaders: ObjectSpace::WeakKeyMap[Riffer::Rig::Runtime, Riffer::Rig::Loader::Reloader]
   # @rbs return: void
   def initialize(
     cwd:,
@@ -54,7 +55,8 @@ class Riffer::Rig::Loader
     home: Dir.home,
     riffer_config: Riffer.config,
     store: Riffer::Rig::Stores::JSONL.new(home: home),
-    sdk: Riffer::Rig::SDK
+    sdk: Riffer::Rig::SDK,
+    reloaders: ObjectSpace::WeakKeyMap.new
   )
     raise ConfigurationError, env.message if env.is_a?(Riffer::Rig::Env::Invalid)
 
@@ -66,7 +68,7 @@ class Riffer::Rig::Loader
     @store = store
     @sdk = sdk
     @source = Riffer::Rig::Loader::ExtensionSource.new(cwd: cwd, home: home, host: host)
-    @reloaders = ObjectSpace::WeakKeyMap.new
+    @reloaders = reloaders
   end
 
   # @rbs options: Riffer::Rig::Loader::Options

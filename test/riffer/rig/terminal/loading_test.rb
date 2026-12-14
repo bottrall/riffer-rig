@@ -45,6 +45,17 @@ describe Riffer::Rig::Terminal::Loading do
     end
   end
 
+  describe '#stop' do
+    it 'ends the thread that draws the frames' do
+      running = Thread.list
+      loader.start
+
+      loader.stop
+
+      assert_empty Thread.list - running
+    end
+  end
+
   describe '#tick' do
     it 'steps the spinner through its frames' do
       3.times { loader.tick }
@@ -84,17 +95,6 @@ describe Riffer::Rig::Terminal::Loading do
       loader.start
       @frame.end_loading
       await { (Thread.list - running).empty? }
-
-      assert_empty Thread.list - running
-    end
-  end
-
-  describe '#stop' do
-    it 'ends the thread that draws the frames' do
-      running = Thread.list
-      loader.start
-
-      loader.stop
 
       assert_empty Thread.list - running
     end

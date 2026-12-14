@@ -9,8 +9,8 @@ class Riffer::Rig::Credentials::Resolution
   # @rbs missing: Array[Symbol]
   # @rbs return: void
   def initialize(values:, missing:)
-    @values = values.freeze
-    @missing = missing.freeze
+    @values = values.dup.freeze
+    @missing = missing.dup.freeze
     freeze
   end
 end
