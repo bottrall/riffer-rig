@@ -60,10 +60,7 @@ class Riffer::Rig::CLI::Sessions
   # @rbs all: bool
   # @rbs return: Array[::Riffer::Rig::Terminal::Session]
   def list(host, all: false)
-    loader(host)
-      .list(all: all)
-      .sort_by { |header| [header.updated ? -header.updated.to_f : 0.0, header.id] }
-      .map { |header| row(header) }
+    loader(host).list(all: all).map { |header| row(header) }
   end
 
   # @rbs host: Riffer::Rig::Hosts::_Host

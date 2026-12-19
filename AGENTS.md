@@ -23,7 +23,7 @@ Don't edit AGENTS.md unless the task asks for it. Its shared sections come from 
 
 ## Layout
 
-- **Entry point.** `lib/riffer/rig.rb` sets up Zeitwerk (file paths match constant names) and defines `Riffer::Rig`. Code uses the compact style (`module Riffer::Rig::Tools::Read`). The one exception is `lib/riffer/rig/version.rb`, which nests because the gemspec loads it before riffer.
+- **Entry point.** `lib/riffer/rig.rb` sets up Zeitwerk (file paths match constant names) and defines `Riffer::Rig`. Code uses the compact style (`module Riffer::Rig::Tools::Read`). `lib/riffer/rig/version.rb` assigns `Riffer::Rig::VERSION` without opening the module (Zeitwerk autoloads it), and the gemspec reads the version out of the file rather than requiring it.
 - **Executable.** `exe/riffer` starts `Riffer::Rig::CLI`, and the gemspec ships it as the `riffer` command.
 - **Tests.** Minitest with the spec DSL (`describe` / `it`, `assert_*`). `test/riffer/rig/` mirrors `lib/riffer/rig/`, shared fakes and helpers live in `test/support/`, fixtures in `test/fixtures/<topic>/`, and `test/rakelib/` covers the Rakefile's helpers in `rakelib/`.
 - **Signatures.** `sig/generated/`, `sig/manual/` and `sig/_private/`, as in [Ruby typing](#ruby-typing). Other gems' signatures come from `rbs collection` (`rbs_collection.yaml` plus the committed lockfile). `bin/setup` installs them, and `bin/typecheck` fails if the lockfile is stale. Bump the pinned collection revision deliberately, with `bundle exec rbs collection update`.

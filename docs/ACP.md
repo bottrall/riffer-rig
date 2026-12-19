@@ -24,7 +24,7 @@ Each session loads exactly as the terminal does — settings, credentials, trust
 | `session/prompt`              | runs a turn, or a [command](#commands) when the text starts with `/`                             |
 | `session/cancel`              | cancels the running turn; it ends with `cancelled`                                               |
 | `session/load`                | resumes a [saved session](SESSIONS.md), replaying its messages first; an unknown id is "resource not found" |
-| `session/list`                | lists saved sessions for the client's `cwd` (all of them without one), titled by their first prompt |
+| `session/list`                | lists saved sessions for the client's `cwd` (all of them without one), titled by their first prompt, most recently updated first |
 | `session/request_permission`  | sent only to [relay a question](#questions); tool calls never wait for permission                |
 | `elicitation/create`          | sent only to [relay a free-text question](#questions)                                           |
 | `session/resume`, `session/close`, `session/delete`, `authenticate` | not offered                                               |

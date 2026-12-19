@@ -54,7 +54,7 @@ def public_api_entries
 end
 
 def write_public_api(output, entries)
-  env = PublicApi.environment(%w[sig/generated sig/manual])
+  env = PublicApi.environment(%w[sig/generated sig/manual], PublicApi.loader(libraries: %w[riffer]))
   errors = PublicApi.errors(entries, env)
   abort errors.join("\n") unless errors.empty?
   File.write(output, PublicApi.render(entries, env))

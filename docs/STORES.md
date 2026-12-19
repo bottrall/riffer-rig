@@ -43,7 +43,7 @@ The Loader picks the session to drive; hosts never see the store.
 | --------------------------- | ----------------------------------------------------------------------------------------- |
 | `continue(options)`         | a Runtime for the most recently updated session in the Loader's `cwd`, or `nil`            |
 | `resume(id, options)`       | a Runtime for that session, or `nil`; `extra_extensions:` works as it does for `runtime`  |
-| `list(all: false)`          | the session headers for the Loader's `cwd`, or every directory's with `all: true`          |
+| `list(all: false)`          | the session headers for the Loader's `cwd`, or every directory's with `all: true`, most recently updated first |
 | `delete(id)`                | removes the session                                                                       |
 
 `options` is an optional [`Loader::Options`](EMBEDDING.md#loader-options), as for `runtime`.

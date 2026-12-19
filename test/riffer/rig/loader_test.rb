@@ -54,6 +54,16 @@ class RecordingStore
   end
 end
 
+class ListedStore
+  def initialize(headers)
+    @headers = headers
+  end
+
+  def list(cwd: nil)
+    @headers.select { |header| cwd.nil? || header.cwd == cwd }
+  end
+end
+
 class ReversedStore
   def initialize(store)
     @store = store
@@ -202,7 +212,7 @@ describe Riffer::Rig::Loader do
     entries.each { |entry| store.append(id, entry) }
   end
 
-  def header(id, model = 'mock/test', cwd: @cwd)
+  def header(id, model = 'mock/test', cwd: @cwd, updated: nil)
     Riffer::Rig::Stores::Header.new(
       schema_version: 1,
       id: id,
@@ -211,7 +221,8 @@ describe Riffer::Rig::Loader do
       model: model,
       riffer_rig_version: '0.9.0',
       riffer_version: '0.49.0',
-      title: 'hello'
+      title: 'hello',
+      updated: updated
     )
   end
 
@@ -877,6 +888,29 @@ describe Riffer::Rig::Loader do
       save_entries('elsewhere', [header('elsewhere', cwd: '/elsewhere')])
 
       assert_equal ['/elsewhere', @cwd], loader.list(all: true).map(&:cwd).sort
+    end
+
+    it 'lists the most recently updated session first' do
+      older = save_session('older')
+      newer = save_session('newer')
+      age(session_path(older.id), 1000)
+
+      unordered = ReversedStore.new(Riffer::Rig::Stores::JSONL.new(home: @home))
+
+      assert_equal [newer.id, older.id], loader(store: unordered).list.map(&:id)
+    end
+
+    it 'lists sessions updated at the same time by id' do
+      updated = Time.at(1_000)
+      store = ListedStore.new([header('bbb', updated: updated), header('aaa', updated: updated)])
+
+      assert_equal %w[aaa bbb], loader(store: store).list.map(&:id)
+    end
+
+    it 'lists a header a store left without an updated time last' do
+      store = ListedStore.new([header('aaa'), header('bbb', updated: Time.at(1_000))])
+
+      assert_equal %w[bbb aaa], loader(store: store).list.map(&:id)
     end
   end
 
