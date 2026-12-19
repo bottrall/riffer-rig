@@ -1,7 +1,13 @@
 # frozen_string_literal: true
 
 class Riffer::Rig::Runtime::Abort
-  class Signal < Exception; end
+  class Signal < StandardError
+    # @rbs *: untyped
+    # @rbs return: bot
+    def exception(*)
+      throw Signal
+    end
+  end
 
   SHIELD = { Signal => :never }.freeze #: Hash[singleton(Exception), Symbol]
 
@@ -20,9 +26,7 @@ class Riffer::Rig::Runtime::Abort
     Thread.handle_interrupt(SHIELD) do
       arm(Thread.current)
       begin
-        Thread.handle_interrupt(Signal => :on_blocking, &)
-      rescue Signal
-        nil
+        catch(Signal) { Thread.handle_interrupt(Signal => :on_blocking, &) }
       ensure
         arm(nil)
         discard_pending
@@ -48,8 +52,6 @@ class Riffer::Rig::Runtime::Abort
 
   # @rbs return: void
   def discard_pending
-    Thread.handle_interrupt(Signal => :immediate) { Thread.pass }
-  rescue Signal
-    nil
+    catch(Signal) { Thread.handle_interrupt(Signal => :immediate) { Thread.pass } }
   end
 end

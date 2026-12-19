@@ -30,11 +30,6 @@ Bottrall/NoMocking:
   OwnedNamespaces:
     - Riffer::Rig
 
-Lint/InheritException:
-  Exclude:
-    # Abort::Signal has to escape the `rescue StandardError` in provider SDKs.
-    - "lib/riffer/rig/runtime/abort.rb"
-
 Lint/UnusedMethodArgument:
   # A keyword is part of the call shape a contract fixes (a host's `notify`
   # takes `level:`, a guardrail's `process_input` takes `context:`), and
