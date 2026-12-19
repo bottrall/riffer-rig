@@ -1444,25 +1444,6 @@ describe Riffer::Rig::Runtime do
     end
   end
 
-  describe '#on_reasoning_change' do
-    it 'sends the switch to the subscriber' do
-      seen = []
-      runtime = Riffer::Rig::Runtime.new('mock/test')
-      runtime.on_reasoning_change { |level| seen << level }
-      runtime.reasoning = 'high'
-
-      assert_equal %w[high], seen
-    end
-
-    it 'sends nothing while no level is switched' do
-      seen = []
-      runtime = Riffer::Rig::Runtime.new('mock/test')
-      runtime.on_reasoning_change { |level| seen << level }
-
-      assert_empty seen
-    end
-  end
-
   it 'merges the credentials of a provider into the ones it holds' do
     runtime = Riffer::Rig::Runtime.new('mock/test', credentials: { anthropic: { api_key: 'sk-ant-test' } })
     runtime.merge_credentials(:openai, { api_key: 'sk-test' })
@@ -2050,6 +2031,25 @@ describe Riffer::Rig::Runtime do
       runtime = Riffer::Rig::Runtime.new('mock/test')
       seen = []
       runtime.on_model_change { |model| seen << model }
+
+      assert_empty seen
+    end
+  end
+
+  describe '#on_reasoning_change' do
+    it 'sends the switch to the subscriber' do
+      seen = []
+      runtime = Riffer::Rig::Runtime.new('mock/test')
+      runtime.on_reasoning_change { |level| seen << level }
+      runtime.reasoning = 'high'
+
+      assert_equal %w[high], seen
+    end
+
+    it 'sends nothing while no level is switched' do
+      seen = []
+      runtime = Riffer::Rig::Runtime.new('mock/test')
+      runtime.on_reasoning_change { |level| seen << level }
 
       assert_empty seen
     end

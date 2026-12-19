@@ -40,6 +40,20 @@ describe Riffer::Rig::Settings::ModelOptions do
     end
   end
 
+  describe '.reasoning_level' do
+    it 'is the level riffer accepts' do
+      assert_equal 'high', Riffer::Rig::Settings::ModelOptions.reasoning_level('high')
+    end
+
+    it 'is nil for a level riffer does not accept' do
+      assert_nil Riffer::Rig::Settings::ModelOptions.reasoning_level('turbo')
+    end
+
+    it 'is nil without a level' do
+      assert_nil Riffer::Rig::Settings::ModelOptions.reasoning_level(nil)
+    end
+  end
+
   describe '.reasoning_rejection' do
     def rejection(level)
       Riffer::Rig::Settings::ModelOptions.reasoning_rejection(level)
@@ -58,20 +72,6 @@ describe Riffer::Rig::Settings::ModelOptions do
         'turbo is not a reasoning level; riffer accepts: off low medium high xhigh max',
         rejection('turbo')
       )
-    end
-  end
-
-  describe '.reasoning_level' do
-    it 'is the level riffer accepts' do
-      assert_equal 'high', Riffer::Rig::Settings::ModelOptions.reasoning_level('high')
-    end
-
-    it 'is nil for a level riffer does not accept' do
-      assert_nil Riffer::Rig::Settings::ModelOptions.reasoning_level('turbo')
-    end
-
-    it 'is nil without a level' do
-      assert_nil Riffer::Rig::Settings::ModelOptions.reasoning_level(nil)
     end
   end
 
