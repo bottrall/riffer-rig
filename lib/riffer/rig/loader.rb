@@ -111,7 +111,6 @@ class Riffer::Rig::Loader
       auth_path: home_auth_path,
       settings_path: home_settings_path,
       reasoning: Riffer::Rig::Loader::Reasoning.forced(options.reasoning, @env.reasoning),
-      riffer_config: @riffer_config,
       model_options: Riffer::Rig::Settings::ModelOptions.model_options(selected),
       native_tools: document.native_tools,
       max_tokens: document.max_tokens,
