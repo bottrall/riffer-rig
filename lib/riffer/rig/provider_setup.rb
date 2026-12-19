@@ -89,8 +89,7 @@ class Riffer::Rig::ProviderSetup
   # @rbs missing: Array[Symbol]
   # @rbs return: String
   def missing_fields(missing)
-    fields.select { |field| missing.include?(field.name) }
-          .map { |field| "#{field.name} (#{field.env.join(' or ')})" }
+    fields.filter_map { |field| "#{field.name} (#{field.env.join(' or ')})" if missing.include?(field.name) }
           .join(', ')
   end
 

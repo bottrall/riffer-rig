@@ -91,6 +91,10 @@ class Riffer::Rig::Headless
   # @rbs return: Integer
   def turn: (Riffer::Rig::Runtime runtime) { (^(::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void) -> void } -> Integer
 
+  # @rbs runtime: Riffer::Rig::Runtime
+  # @rbs return: Thread
+  def cancel_outside_trap: (Riffer::Rig::Runtime runtime) -> Thread
+
   # @rbs event: ::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event
   # @rbs return: void
   def handle: (::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event event) -> void

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Fixes what it can, then type-checks and tests: bin/lint --fix, bin/typecheck, bin/test.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh
@@ -13,8 +12,6 @@ for arg in "$@"; do
   esac
 done
 
-# Each step runs even when one before it failed, so one run reports them all.
-# A repo that has no use for a step (no types to check, say) can delete it.
 status=0
 if [[ -x bin/lint ]]; then bin/lint --fix ${only[@]+"${only[@]}"} || status=$?; fi
 if [[ -x bin/typecheck ]]; then bin/typecheck ${only[@]+"${only[@]}"} || status=$?; fi

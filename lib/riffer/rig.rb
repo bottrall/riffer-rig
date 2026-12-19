@@ -15,7 +15,7 @@ module Riffer::Rig
 
   # @rbs name: String
   # @rbs requires: String?
-  # @rbs &block: (::Riffer::Rig::Registrar) -> void
+  # @rbs &: (::Riffer::Rig::Registrar) -> void
   # @rbs return: Riffer::Rig::Extension
   def self.extension(name, requires: nil, &)
     @extensions[name] = Extension.new(name, requires: requires, &)

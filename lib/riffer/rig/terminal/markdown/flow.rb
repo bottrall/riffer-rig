@@ -19,7 +19,7 @@ module Riffer::Rig::Terminal::Markdown::Flow
     owners = spans.flat_map { |span| [span] * span.text.scan(VISIBLE).size }
     sizes = wrapped.map { |line| line.scan(VISIBLE).size }
     starts = sizes.each_with_object([0]) { |size, sums| sums << (sums.fetch(-1) + size) }
-    wrapped.each_with_index.map do |line, index|
+    wrapped.map.with_index do |line, index|
       paint(line, owners.slice(starts.fetch(index), sizes.fetch(index)) || [], theme)
     end
   end

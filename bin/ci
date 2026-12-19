@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Runs exactly what CI runs: each `run: bin/...` in .github/workflows/ci.yml, in order, without fixes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh
@@ -13,9 +12,6 @@ if [[ ! -f $WORKFLOW ]]; then
   exit 1
 fi
 
-# Each `run: bin/<script> [args]` line, a matrix entry or a step, once, in the
-# order CI lists them. bin/setup prepares a machine rather than checking code,
-# and this already is bin/ci.
 commands=()
 while IFS= read -r command; do
   case $command in
@@ -32,6 +28,10 @@ if ! ((${#commands[@]})); then
   echo "$SCRIPT: $WORKFLOW runs no bin/ scripts" >&2
   exit 1
 fi
+
+if [[ -x bin/suppressions ]]; then commands+=("bin/suppressions --report"); fi
+
+export TEST_ORDER_REPORT=1
 
 failed=()
 for command in "${commands[@]}"; do

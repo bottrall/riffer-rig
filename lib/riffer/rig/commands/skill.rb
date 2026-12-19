@@ -18,8 +18,6 @@ module Riffer::Rig::Commands::Skill
     skills = ctx.runtime.agent.context.skills
     return ctx.host.notify("Skill #{skill.name} is no longer available", level: :error) unless skills
 
-    # Context#read, not #activate: a skill the user runs stays in the model's
-    # catalog, and only the model's own activations are recorded.
     content = skills.adapter.render_activation(skill, skills.read(skill.name))
     ctx.emit(Riffer::Rig::Events::SkillActivated.new(skill.name))
     ctx.prompt([content, ctx.args.strip].reject(&:empty?).join("\n\n"))
