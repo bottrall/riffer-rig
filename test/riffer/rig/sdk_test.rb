@@ -17,7 +17,7 @@ class AskRecorder
 
   # @rbs question: String?
   # @rbs return: bool
-  def confirm(question = nil)
+  def confirm?(question = nil)
     @confirmations << question
     @answer
   end

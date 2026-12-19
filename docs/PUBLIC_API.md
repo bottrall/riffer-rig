@@ -66,7 +66,7 @@ class Riffer::Rig::Command::Context
 
   def ask: (?String? question, ?options: Array[String]?, ?secret: bool) -> String?
 
-  def confirm: (?String? question) -> bool
+  def confirm?: (?String? question) -> bool
 end
 ```
 
@@ -348,7 +348,7 @@ class Riffer::Rig::Hosts::Mirror
 
   def ask: (?String? question, ?options: Array[String]?, ?secret: bool) -> String?
 
-  def confirm: (?String? question) -> bool?
+  def confirm?: (?String? question) -> bool?
 
   def notify: (?String? message, ?level: Symbol) -> void
 
@@ -362,7 +362,7 @@ end
 module Riffer::Rig::Hosts::NonInteractive
   def ask: (?String? _question, ?options: Array[String]?, ?secret: bool) -> String?
 
-  def confirm: (?String? _question) -> bool
+  def confirm?: (?String? _question) -> bool
 
   def progress: (?String? _label) ?{ () -> void } -> void
 end
@@ -388,7 +388,7 @@ interface Riffer::Rig::Hosts::_Host
 
   def ask: (?String?, ?options: Array[String]?, ?secret: bool) -> String?
 
-  def confirm: (?String?) -> bool?
+  def confirm?: (?String?) -> bool?
 
   def notify: (?String?, ?level: Symbol) -> void
 

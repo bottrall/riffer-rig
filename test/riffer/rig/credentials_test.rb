@@ -7,7 +7,7 @@ require 'json'
 class AnsweringHost
   extend Forwardable
 
-  def_delegators :@null, :confirm, :notify, :progress
+  def_delegators :@null, :confirm?, :notify, :progress
 
   attr_reader :asked
 

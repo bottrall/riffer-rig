@@ -156,7 +156,7 @@ describe Riffer::Rig::Loader::ExtensionSource do
       it 'reports a trust.json that turned malformed while the host confirmed' do
         write_rig(:project, '')
         malform = -> { malform_trust }
-        @host.define_singleton_method(:confirm) do |_question = nil|
+        @host.define_singleton_method(:confirm?) do |_question = nil|
           malform.call
           true
         end

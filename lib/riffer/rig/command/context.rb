@@ -62,9 +62,9 @@ class Riffer::Rig::Command::Context
 
   # @rbs question: String?
   # @rbs return: bool
-  def confirm(question = nil)
+  def confirm?(question = nil)
     return false unless host.capabilities.include?(:confirm)
 
-    host.confirm(question) || false
+    host.confirm?(question) || false
   end
 end

@@ -33,7 +33,7 @@ class Riffer::Rig::ACP::Host
 
   # @rbs question: String?
   # @rbs return: bool
-  def confirm: (?String? question) -> bool
+  def confirm?: (?String? question) -> bool
 
   # @rbs message: String?
   # @rbs level: Symbol

@@ -36,14 +36,6 @@ Lint/UnusedMethodArgument:
   # renaming an unused one to `_name` would change the keyword callers pass.
   AllowUnusedKeywordArguments: true
 
-Naming/PredicateMethod:
-  AllowedMethods:
-    # RuboCop's default, restated because this list replaces it.
-    - call
-    # Hosts::_Host#confirm is a blocking prompt named by the host contract,
-    # not a predicate.
-    - confirm
-
 Style/ClassAndModuleChildren:
   Exclude:
     # The gemspec loads version.rb before riffer, so it has to nest.

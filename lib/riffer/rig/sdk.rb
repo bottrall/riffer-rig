@@ -33,7 +33,7 @@ module Riffer::Rig::SDK
     return nil if installed?(gem, requirement, specs) && require_gem(gem)
     return format(BUNDLER_MESSAGE, gem, gem, requirement) if bundled
 
-    confirmed = host.capabilities.include?(:confirm) && host.confirm(format(CONFIRM_QUESTION, gem))
+    confirmed = host.capabilities.include?(:confirm) && host.confirm?(format(CONFIRM_QUESTION, gem))
     return format(DECLINED_MESSAGE, gem, gem, requirement) unless confirmed
 
     failure = install(gem, requirement, host: host, installer: installer)

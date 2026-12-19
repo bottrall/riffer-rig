@@ -11,7 +11,7 @@ describe Riffer::Rig::Hosts::Mirror do
         calls << [:ask, question, options, secret]
         'answer'
       end
-      define_method(:confirm) do |question = nil|
+      define_method(:confirm?) do |question = nil|
         calls << [:confirm, question]
         true
       end
@@ -48,13 +48,13 @@ describe Riffer::Rig::Hosts::Mirror do
   end
 
   it 'forwards confirm to the wrapped host' do
-    @host.confirm('sure?')
+    @host.confirm?('sure?')
 
     assert_equal [[:confirm, 'sure?']], @calls
   end
 
   it 'returns the wrapped host answer from confirm' do
-    assert @host.confirm('sure?')
+    assert @host.confirm?('sure?')
   end
 
   it 'queues a notify event for every notify' do
