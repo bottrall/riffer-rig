@@ -10,3 +10,4 @@ at_exit { FileUtils.remove_entry(TEST_HOME) }
 require 'minitest/autorun'
 require 'minitest/spec'
 require 'riffer/rig'
+require 'support/assert_raises_with_message'
