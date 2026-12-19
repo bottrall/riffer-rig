@@ -60,7 +60,6 @@ class Riffer::Rig::Loader::ExtensionSource
   # @rbs settings: Hash[Symbol, untyped]
   # @rbs return: Array[Riffer::Rig::Extension]
   def validated(extensions, settings)
-    # Runtime#rebuild raises on a failing extension block.
     extensions.select do |extension|
       outcome = extension.trial(settings)
       next true unless outcome.is_a?(StandardError)

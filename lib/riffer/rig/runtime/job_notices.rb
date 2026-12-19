@@ -26,7 +26,6 @@ class Riffer::Rig::Runtime::JobNotices
 
   # @rbs return: bool
   def pending?
-    # Jobs stay listed from their start until the model is told of their exit.
     @jobs.list.any?
   end
 
@@ -48,8 +47,6 @@ class Riffer::Rig::Runtime::JobNotices
     completions = exits
     return message if completions.empty?
 
-    # Appended to a tool result because a user message straight after one is
-    # consecutive user turns to Bedrock and Gemini, which reject them.
     noticed = Riffer::Messages::Tool.new(
       "#{message.content}\n\n#{Riffer::Rig::Runtime::JobEnvelope.render(completions)}",
       tool_call_id: message.tool_call_id,
@@ -58,8 +55,6 @@ class Riffer::Rig::Runtime::JobNotices
       error: message.error,
       error_type: message.error_type
     )
-    # By identity: Session#update finds a result by its call id, which need
-    # not be unique within a session.
     session.set(session.messages.map { |recorded| recorded.equal?(message) ? noticed : recorded })
     noticed
   end
@@ -75,8 +70,6 @@ class Riffer::Rig::Runtime::JobNotices
       Riffer::Rig::Runtime::JobEnvelope.render(completions),
       follow_up_exits: (completions.size if follow_up)
     )
-    # Silent, then delivered by hand: the on_message observer interrupts a
-    # cancelled turn with a throw, and no riffer run is there to catch it.
     session.add(notification, silent: true).tap { |message| @deliver.call(message) }
   end
 

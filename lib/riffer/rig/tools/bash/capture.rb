@@ -46,7 +46,6 @@ class Riffer::Rig::Tools::Bash::Capture
   def take
     chunk = @stream.read_nonblock(CHUNK_BYTES, exception: false)
     @ended = chunk.nil?
-    # Truncation only marks text longer than the limit, so the buffer must overrun it.
     @buffer << chunk if chunk.is_a?(String) && within_limit?
     chunk
   end

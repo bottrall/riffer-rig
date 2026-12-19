@@ -40,6 +40,23 @@ describe Riffer::Rig::Runtime::JobInbox do
 
       assert_equal [@completion, @completion], received
     end
+
+    it 'holds close back until a running subscriber returns, so none runs once close has returned' do
+      entered = Queue.new
+      release = Queue.new
+      @inbox.subscribe do |_completion|
+        entered << true
+        release.pop
+      end
+      pusher = Thread.new { @inbox.push(@completion) }
+      entered.pop
+      closer = Thread.new { @inbox.close }
+      closed_early = closer.join(0.05)
+      release << true
+      [pusher, closer].each(&:join)
+
+      assert_nil closed_early
+    end
   end
 
   describe '#size' do

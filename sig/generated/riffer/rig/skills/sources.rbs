@@ -1,7 +1,5 @@
 # Generated from lib/riffer/rig/skills/sources.rb with RBS::Inline
 
-# Upstream candidate: riffer's Skills::Config takes a single backend, so the
-# sources every extension registers are merged into one here.
 class Riffer::Rig::Skills::Sources < Riffer::Skills::Backend
   @backends: Array[Riffer::Skills::Backend]
 

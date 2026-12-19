@@ -5,7 +5,7 @@ module Riffer::Rig::Providers
 
   # @rbs identifier: String | Symbol
   # @rbs setup: Riffer::Rig::ProviderSetup | Hash[Symbol, untyped]?
-  # @rbs &block: () -> singleton(::Riffer::Providers::Base)
+  # @rbs &: () -> singleton(::Riffer::Providers::Base)
   # @rbs return: void
   def register: (String | Symbol identifier, ?setup: Riffer::Rig::ProviderSetup | Hash[Symbol, untyped]?) { () -> singleton(::Riffer::Providers::Base) } -> void
 

@@ -28,6 +28,10 @@ module Riffer::Rig::Terminal::Replay
 
   private
 
+  # @rbs message: Hash[Symbol, untyped]
+  # @rbs return: bool
+  def delivered_within_a_turn?: (Hash[Symbol, untyped] message) -> bool
+
   # @rbs chunk: Array[Riffer::Rig::Terminal::Replay::_Recorded]
   # @rbs theme: Riffer::Rig::Terminal::Theme
   # @rbs width: Integer?

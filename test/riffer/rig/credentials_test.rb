@@ -3,7 +3,6 @@
 require 'test_helper'
 require 'forwardable'
 require 'json'
-class AcmeCredentialProvider < Riffer::Providers::Mock; end # rubocop:disable Bottrall/NoInheritance -- riffer builds providers through Riffer::Providers::Base subclasses
 
 class AnsweringHost
   extend Forwardable
@@ -568,7 +567,7 @@ describe Riffer::Rig::Credentials do
         Riffer::Rig::Providers.register(
           :acme,
           setup: { fields: [{ name: :api_key, env: ['ACME_API_KEY'], secret: true, required: true }] }
-        ) { AcmeCredentialProvider }
+        ) { Riffer::Providers::Mock }
       end
 
       after do

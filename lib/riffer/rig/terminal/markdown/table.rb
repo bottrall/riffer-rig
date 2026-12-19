@@ -3,24 +3,16 @@
 module Riffer::Rig::Terminal::Markdown::Table
   extend self
 
-  # Rows are padded to the grid's width, so with no terminal width to wrap to
-  # one long cell would pad every other row to its length.
   WIDTH_LIMIT = 500 #: Integer
 
-  # GFM splits at a pipe inside a code span, but models rarely escape one
-  # there, so a code span keeps its pipes. A tick run with no closer is matched
-  # whole, so a later tick in it opens no span.
   CELL = /\|(?<cell>(?:#{Riffer::Rig::Terminal::Markdown::Inline::CODE}|\\.|`+|[^|])*)/ #: Regexp
 
-  # Narrower than this a column breaks most words apart.
   MIN_COLUMN_WIDTH = 8 #: Integer
 
   DIVIDER = '─┼─' #: String
 
   LABEL_SEPARATOR = Riffer::Rig::Terminal::Markdown::Span.new(text: ': ') #: Riffer::Rig::Terminal::Markdown::Span
 
-  # Columns can't measure a link's escapes, so a cell is padded by the width of
-  # its unpainted twin.
   UNPAINTED = Riffer::Rig::Terminal::Theme.new(enabled: false) #: Riffer::Rig::Terminal::Theme
 
   # @rbs chunk: Array[String]
@@ -131,8 +123,6 @@ module Riffer::Rig::Terminal::Markdown::Table
   # @rbs theme: Riffer::Rig::Terminal::Theme
   # @rbs return: Array[String]
   def cell(spans, width, theme)
-    # The Wrapper folds runs of spaces whenever it has a width, so a cell that
-    # fits keeps its spacing only by not being wrapped at all.
     wrap = cell_width(spans) > width ? width : nil
     plain = Riffer::Rig::Terminal::Markdown::Flow.lines(spans, theme: UNPAINTED, width: wrap)
     painted = Riffer::Rig::Terminal::Markdown::Flow.lines(spans, theme: theme, width: wrap)

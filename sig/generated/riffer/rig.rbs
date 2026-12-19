@@ -5,7 +5,7 @@ module Riffer::Rig
 
   # @rbs name: String
   # @rbs requires: String?
-  # @rbs &block: (::Riffer::Rig::Registrar) -> void
+  # @rbs &: (::Riffer::Rig::Registrar) -> void
   # @rbs return: Riffer::Rig::Extension
   def self.extension: (String name, ?requires: String?) { (::Riffer::Rig::Registrar) -> void } -> Riffer::Rig::Extension
 

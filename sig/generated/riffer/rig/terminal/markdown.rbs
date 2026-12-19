@@ -1,8 +1,6 @@
 # Generated from lib/riffer/rig/terminal/markdown.rb with RBS::Inline
 
 module Riffer::Rig::Terminal::Markdown
-  # Tabs and newlines are the only control characters that survive: the source
-  # is model output, and anything else here could drive the terminal.
   CONTROL: Regexp
 
   TAB: String
@@ -13,12 +11,8 @@ module Riffer::Rig::Terminal::Markdown
 
   FLUSH_ITEM: Regexp
 
-  # Quotes and lists render by recursion, so without a ceiling a single line of
-  # quote marks could exhaust the stack.
   NESTING_LIMIT: Integer
 
-  # Every row is padded to the header, so without a ceiling one wide header
-  # costs a cell per column on every row. A row's pipes bound its cells.
   COLUMN_LIMIT: Integer
 
   # @rbs source: String
