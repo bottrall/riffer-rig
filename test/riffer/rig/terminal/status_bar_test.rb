@@ -31,7 +31,7 @@ describe Riffer::Rig::Terminal::StatusBar do
     )
   end
 
-  describe '#idle' do
+  describe '.idle' do
     it 'pads every slot to its fixed width' do
       assert_equal '· idle    high    14:32 ↑132k  ↓218k tok  ~$1.4000 1 job ', idle
     end
@@ -73,7 +73,7 @@ describe Riffer::Rig::Terminal::StatusBar do
     end
   end
 
-  describe '#working' do
+  describe '.working' do
     it 'pads every slot to the same widths as the idle state' do
       assert_equal '⠸ step 7  high    00:41 ↑18.2k ↓3.1k tok  ~$0.0710 2 jobs', working
     end
