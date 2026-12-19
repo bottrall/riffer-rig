@@ -41,6 +41,18 @@ describe Riffer::Rig::Runtime::Concurrency do
   end
 
   describe '#claim' do
+    it 'refuses once closed' do
+      @concurrency.close
+
+      assert_raises(Riffer::Rig::Runtime::ClosedError) { @concurrency.claim }
+    end
+
+    it 'names the closed Runtime in the refusal' do
+      @concurrency.close
+
+      assert_raises_with_message(Riffer::Rig::Runtime::ClosedError, 'this Runtime is closed') { @concurrency.claim }
+    end
+
     it 'refuses a second claim from the thread that holds it' do
       @concurrency.claim
 
@@ -69,18 +81,6 @@ describe Riffer::Rig::Runtime::Concurrency do
       @concurrency.release
 
       refute_predicate self, :held?
-    end
-
-    it 'refuses once closed' do
-      @concurrency.close
-
-      assert_raises(Riffer::Rig::Runtime::ClosedError) { @concurrency.claim }
-    end
-
-    it 'names the closed Runtime in the refusal' do
-      @concurrency.close
-
-      assert_raises_with_message(Riffer::Rig::Runtime::ClosedError, 'this Runtime is closed') { @concurrency.claim }
     end
 
     it 'reports busy ahead of closed' do
@@ -112,6 +112,13 @@ describe Riffer::Rig::Runtime::Concurrency do
       end
     end
 
+    it 'reports busy ahead of closed to another thread' do
+      @concurrency.claim
+      @concurrency.close
+
+      assert_predicate self, :rebuild_refused_elsewhere?
+    end
+
     it 'refuses once closed' do
       @concurrency.close
 
@@ -123,13 +130,6 @@ describe Riffer::Rig::Runtime::Concurrency do
       @concurrency.close
 
       assert_raises(Riffer::Rig::Runtime::ClosedError) { @concurrency.claim_rebuild }
-    end
-
-    it 'reports busy ahead of closed to another thread' do
-      @concurrency.claim
-      @concurrency.close
-
-      assert_predicate self, :rebuild_refused_elsewhere?
     end
 
     it 'holds a free Runtime' do

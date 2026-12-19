@@ -82,20 +82,8 @@ describe Riffer::Rig::Terminal::Markdown::Blocks do
       assert_equal :fence, kind('~~~')
     end
 
-    it 'does not classify inline code spanning a line as a fence' do
-      assert_equal :paragraph, kind('```a``` b')
-    end
-
     it 'classifies a heading' do
       assert_equal :heading, kind('### a')
-    end
-
-    it 'does not classify seven marks as a heading' do
-      assert_equal :paragraph, kind('####### a')
-    end
-
-    it 'does not classify a mark with no following space as a heading' do
-      assert_equal :paragraph, kind('#hashtag')
     end
 
     it 'classifies a rule' do
@@ -126,12 +114,24 @@ describe Riffer::Rig::Terminal::Markdown::Blocks do
       assert_equal :list, kind('12) a')
     end
 
-    it 'does not classify emphasis at the start of a line as a list' do
-      assert_equal :paragraph, kind('*a* b')
-    end
-
     it 'classifies a row followed by a divider as a table' do
       assert_equal :table, kind("a | b\n--- | ---")
+    end
+
+    it 'does not classify inline code spanning a line as a fence' do
+      assert_equal :paragraph, kind('```a``` b')
+    end
+
+    it 'does not classify seven marks as a heading' do
+      assert_equal :paragraph, kind('####### a')
+    end
+
+    it 'does not classify a mark with no following space as a heading' do
+      assert_equal :paragraph, kind('#hashtag')
+    end
+
+    it 'does not classify emphasis at the start of a line as a list' do
+      assert_equal :paragraph, kind('*a* b')
     end
 
     it 'does not classify a last line with a pipe as a table' do
