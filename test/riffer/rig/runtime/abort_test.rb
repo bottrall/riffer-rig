@@ -11,8 +11,7 @@ describe Riffer::Rig::Runtime::Abort do
     Thread.handle_interrupt(Riffer::Rig::Runtime::Abort::SHIELD, &)
   end
 
-  # The cheapest call Ruby treats as blocking, which is where a signal lands.
-  def block_briefly
+  def reach_a_blocking_point
     sleep(0)
   end
 
@@ -46,7 +45,7 @@ describe Riffer::Rig::Runtime::Abort do
       @abort.window do
         shielded do
           @abort.fire
-          block_briefly
+          reach_a_blocking_point
           finished = true
         end
       end
@@ -57,7 +56,7 @@ describe Riffer::Rig::Runtime::Abort do
     it 'lands a held signal at the next blocking call' do
       result = @abort.window do
         shielded { @abort.fire }
-        block_briefly
+        reach_a_blocking_point
         :done
       end
 

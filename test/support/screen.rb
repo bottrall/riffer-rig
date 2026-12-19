@@ -14,7 +14,7 @@ class Screen
     @scrollback = []
     @row = 0
     @column = 0
-    @pending = ''.b
+    @carried_over = ''.b
   end
 
   def rows
@@ -22,17 +22,15 @@ class Screen
   end
 
   def write(bytes)
-    # A pty read can end partway through an escape sequence or a multibyte
-    # character; the rest arrives with the next write.
-    text = @pending + bytes.b
-    complete = whole(text.delete_suffix(text[PARTIAL_SEQUENCE].to_s))
-    @pending = text.byteslice(complete.bytesize..)
+    text = @carried_over + bytes.b
+    complete = up_to_last_whole_character(text.delete_suffix(text[PARTIAL_SEQUENCE].to_s))
+    @carried_over = text.byteslice(complete.bytesize..)
     complete.force_encoding(Encoding::UTF_8).scan(SEQUENCE) { apply(Regexp.last_match) }
   end
 
   private
 
-  def whole(text)
+  def up_to_last_whole_character(text)
     (0..[3, text.bytesize].min).map { |trim| text.byteslice(0, text.bytesize - trim) }
                                .find { |head| head.dup.force_encoding(Encoding::UTF_8).valid_encoding? } || text
   end
@@ -42,7 +40,6 @@ class Screen
 
     case match[0]
     when "\r" then @column = 0
-    # Raw mode: a line feed moves down without returning the carriage.
     when "\n" then line_feed
     else put(match[0])
     end

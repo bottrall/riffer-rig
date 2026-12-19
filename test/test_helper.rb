@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# Isolate the suite from the developer's real home: anything under ~/.riffer
-# or ~/.agents (settings, auth, AGENTS.md, skills directories) must not change
-# what the tests assert. Created before riffer is required, so every Dir.home
-# and ~ expansion in lib resolves here.
 require 'fileutils'
 require 'tmpdir'
 
