@@ -102,7 +102,7 @@ module Riffer::Rig::Credentials
     auth_path: PATH,
     settings_path: Riffer::Rig::Settings::File::PATH
   )
-    secret_names = setup.fields.select(&:secret).map { |field| field.name.to_s }
+    secret_names = setup.fields.filter_map { |field| field.name.to_s if field.secret }
     fields = values.transform_keys(&:to_s)
     secrets = fields.slice(*secret_names)
     plain = fields.except(*secret_names)
