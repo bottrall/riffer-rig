@@ -1,7 +1,10 @@
 # Generated from lib/riffer/rig/runtime/abort.rb with RBS::Inline
 
 class Riffer::Rig::Runtime::Abort
-  class Signal < Exception
+  class Signal < StandardError
+    # @rbs *: untyped
+    # @rbs return: bot
+    def exception: (*untyped) -> bot
   end
 
   SHIELD: Hash[singleton(Exception), Symbol]
