@@ -11,6 +11,8 @@ class Riffer::Rig::Runtime::SystemPrompt
 
   @sections: Hash[Symbol, ^(Riffer::Rig::Runtime) -> String?]
 
+  @calendar: singleton(Date)
+
   # @rbs name: Symbol
   # @rbs text: String
   # @rbs return: String
@@ -23,8 +25,9 @@ class Riffer::Rig::Runtime::SystemPrompt
   # @rbs base: String
   # @rbs cwd: String
   # @rbs sections: Hash[Symbol, ^(Riffer::Rig::Runtime) -> String?]
+  # @rbs calendar: singleton(Date)
   # @rbs return: void
-  def initialize: (String base, String cwd, ?Hash[Symbol, ^(Riffer::Rig::Runtime) -> String?] sections) -> void
+  def initialize: (String base, String cwd, ?Hash[Symbol, ^(Riffer::Rig::Runtime) -> String?] sections, ?calendar: singleton(Date)) -> void
 
   # @rbs sections: Hash[Symbol, ^(Riffer::Rig::Runtime) -> String?]
   # @rbs return: Riffer::Rig::Runtime::SystemPrompt

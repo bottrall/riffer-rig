@@ -41,6 +41,13 @@ describe Riffer::Rig::Runtime::SystemPrompt do
 
       assert_equal({ environment: @environment }, values)
     end
+
+    it 'dates the environment block by the calendar it is given' do
+      calendar = Class.new { def self.today = Date.new(2026, 1, 2) }
+      values = Riffer::Rig::Runtime::SystemPrompt.new('BASE', '/tmp/proj', calendar: calendar).values(@runtime)
+
+      assert_equal({ environment: "Current date: 2026-01-02\nCurrent working directory: /tmp/proj" }, values)
+    end
   end
 
   describe '#with_sections' do
