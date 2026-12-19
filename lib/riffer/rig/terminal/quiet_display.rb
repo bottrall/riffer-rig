@@ -17,9 +17,8 @@ class Riffer::Rig::Terminal::QuietDisplay
     @buffer = nil
   end
 
-  # @rbs runtime: Riffer::Rig::Runtime
-  # @rbs return: void
-  def start(runtime) # rubocop:disable Lint/UnusedMethodArgument -- the display contract's parameter, which rbs-inline leaves untyped once it is `_`-prefixed
+  # @rbs (Riffer::Rig::Runtime _runtime) -> void
+  def start(_runtime)
     @buffer = Riffer::Rig::Terminal::TurnBuffer.new(clock: @clock)
   end
 
