@@ -10,6 +10,7 @@ class Riffer::Rig::Runtime::SystemPrompt
   # @rbs @base: String
   # @rbs @cwd: String
   # @rbs @sections: Hash[Symbol, ^(Riffer::Rig::Runtime) -> String?]
+  # @rbs @calendar: singleton(Date)
 
   # @rbs name: Symbol
   # @rbs text: String
@@ -28,18 +29,20 @@ class Riffer::Rig::Runtime::SystemPrompt
   # @rbs base: String
   # @rbs cwd: String
   # @rbs sections: Hash[Symbol, ^(Riffer::Rig::Runtime) -> String?]
+  # @rbs calendar: singleton(Date)
   # @rbs return: void
-  def initialize(base, cwd, sections = {})
+  def initialize(base, cwd, sections = {}, calendar: Date)
     @base = base
     @cwd = cwd
     @sections = sections
+    @calendar = calendar
     freeze
   end
 
   # @rbs sections: Hash[Symbol, ^(Riffer::Rig::Runtime) -> String?]
   # @rbs return: Riffer::Rig::Runtime::SystemPrompt
   def with_sections(sections)
-    self.class.new(@base, @cwd, sections)
+    self.class.new(@base, @cwd, sections, calendar: @calendar)
   end
 
   # @rbs runtime: Riffer::Rig::Runtime
@@ -59,6 +62,6 @@ class Riffer::Rig::Runtime::SystemPrompt
 
   # @rbs return: String
   def environment
-    "Current date: #{Date.today}\nCurrent working directory: #{@cwd}"
+    "Current date: #{@calendar.today}\nCurrent working directory: #{@cwd}"
   end
 end
