@@ -6,6 +6,7 @@ gemspec
 
 group :development, :test do
   gem 'minitest', '~> 6.0'
+  gem 'prism', '~> 2.1', require: false
   gem 'rake', '~> 13.0'
   gem 'simplecov', '~> 1.3', require: false
 

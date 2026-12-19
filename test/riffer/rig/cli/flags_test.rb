@@ -64,18 +64,6 @@ describe Riffer::Rig::CLI::Flags do
       assert parse('--json', '--version').version
     end
 
-    it 'refuses any other flag missing its argument' do
-      assert_equal 'missing argument: --model', parse('--model')
-    end
-
-    it 'refuses a non-integer --max-steps' do
-      assert_equal 'invalid argument: --max-steps many', parse('--max-steps', 'many')
-    end
-
-    it 'refuses an unknown flag' do
-      assert_equal 'invalid option: --bogus', parse('--bogus')
-    end
-
     it 'keeps everything on by default' do
       flags = parse
 
@@ -244,6 +232,18 @@ describe Riffer::Rig::CLI::Flags do
 
     it 'reads -v as --version' do
       assert_predicate parse('-v'), :version
+    end
+
+    it 'refuses any other flag missing its argument' do
+      assert_equal 'missing argument: --model', parse('--model')
+    end
+
+    it 'refuses a non-integer --max-steps' do
+      assert_equal 'invalid argument: --max-steps many', parse('--max-steps', 'many')
+    end
+
+    it 'refuses an unknown flag' do
+      assert_equal 'invalid option: --bogus', parse('--bogus')
     end
   end
 

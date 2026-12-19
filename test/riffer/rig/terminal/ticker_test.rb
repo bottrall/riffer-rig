@@ -114,13 +114,6 @@ describe Riffer::Rig::Terminal::Ticker do
   end
 
   describe '#absorb' do
-    it 'passes each event on to the buffer' do
-      ticker.absorb(text('All done.'))
-      ticker.absorb(turn_end)
-
-      assert_equal 'All done.', buffer.answer
-    end
-
     it 'draws no frame from an event half absorbed' do
       ticker
       parking = [true]
@@ -137,6 +130,13 @@ describe Riffer::Rig::Terminal::Ticker do
       [absorbing, drawing].each(&:join)
 
       assert_equal '⠋ step 1  default 00:00 ↑0     ↓0 tok     ~$0.0000 0 jobs', footer.statuses.last
+    end
+
+    it 'passes each event on to the buffer' do
+      ticker.absorb(text('All done.'))
+      ticker.absorb(turn_end)
+
+      assert_equal 'All done.', buffer.answer
     end
 
     it 'estimates a token for every four characters of reasoning' do

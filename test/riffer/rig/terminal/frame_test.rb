@@ -954,12 +954,12 @@ describe Riffer::Rig::Terminal::Frame do
       io.string.delete_prefix("#{tall ? empty_frame : empty_footer}#{erase}")
     end
 
-    it 'draws no more rows than a short terminal has above its frame' do
-      assert_equal "  three\r\n#{empty_footer}", peeking(80, "one\ntwo\nthree", rows: 5)
-    end
-
     it 'draws no row on a terminal with none above its frame' do
       assert_equal empty_footer, peeking(80, 'thinking', rows: 3)
+    end
+
+    it 'draws no more rows than a short terminal has above its frame' do
+      assert_equal "  three\r\n#{empty_footer}", peeking(80, "one\ntwo\nthree", rows: 5)
     end
 
     it 'draws the last lines of content that outgrows the region' do
@@ -1173,6 +1173,14 @@ describe Riffer::Rig::Terminal::Frame do
   end
 
   describe '#chip' do
+    it 'is left out rather than cut short when the width has no room for it' do
+      io = tty(17)
+
+      started(io, editor: editing('hi')).queued(2)
+
+      assert_operator io.string, :end_with?, "\e[J\r\n› hi\r\n\r\n  \e[2A\e[5G"
+    end
+
     it 'is left out once nothing is queued' do
       io = tty(80)
       frame = started(io)
@@ -1181,14 +1189,6 @@ describe Riffer::Rig::Terminal::Frame do
       frame.queued(0)
 
       assert_operator io.string, :end_with?, "\e[J#{empty_frame}"
-    end
-
-    it 'is left out rather than cut short when the width has no room for it' do
-      io = tty(17)
-
-      started(io, editor: editing('hi')).queued(2)
-
-      assert_operator io.string, :end_with?, "\e[J\r\n› hi\r\n\r\n  \e[2A\e[5G"
     end
 
     it 'is dimmed when color is on' do

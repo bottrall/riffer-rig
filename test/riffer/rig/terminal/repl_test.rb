@@ -563,13 +563,6 @@ describe Riffer::Rig::Terminal::Repl do
       @runtime = WatchedRuntime.new
     end
 
-    it 'takes exits that landed together as one' do
-      repl.watch(@runtime)
-      2.times { @runtime.exit_job }
-
-      assert_equal([:job_exit], session { @keys.close })
-    end
-
     it 'drops an exit once the input has ended' do
       repl.watch(@runtime)
       type("one\r")
@@ -581,6 +574,13 @@ describe Riffer::Rig::Terminal::Repl do
       end
 
       assert_equal ['one'], turns
+    end
+
+    it 'takes exits that landed together as one' do
+      repl.watch(@runtime)
+      2.times { @runtime.exit_job }
+
+      assert_equal([:job_exit], session { @keys.close })
     end
 
     it 'disarms the exit for the turn it starts' do
@@ -623,17 +623,6 @@ describe Riffer::Rig::Terminal::Repl do
   end
 
   describe '#hand_on' do
-    it 'hands Ctrl-C to an ask in flight' do
-      type("one\r")
-      begin_session { repl.ask('who?', options: nil, secret: false) }
-      await([:asked, 'who?', nil, false])
-      press(:ctrl_c)
-      @keys.close
-      finish
-
-      assert_includes logged, [:interrupted, 'who?']
-    end
-
     it 'sends Ctrl-C on as an interrupt' do
       press(:ctrl_c)
       @keys.close
@@ -650,6 +639,17 @@ describe Riffer::Rig::Terminal::Repl do
       session
 
       assert_empty @frame.lines
+    end
+
+    it 'hands Ctrl-C to an ask in flight' do
+      type("one\r")
+      begin_session { repl.ask('who?', options: nil, secret: false) }
+      await([:asked, 'who?', nil, false])
+      press(:ctrl_c)
+      @keys.close
+      finish
+
+      assert_includes logged, [:interrupted, 'who?']
     end
 
     it 'draws the edited line in the footer' do

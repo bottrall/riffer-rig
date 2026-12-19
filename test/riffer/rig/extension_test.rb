@@ -50,18 +50,6 @@ describe Riffer::Rig::Extension do
   end
 
   describe '#trial' do
-    it "hands the registrar the extension's settings namespace" do
-      extension = Riffer::Rig::Extension.new('git') { |_rig| nil }
-
-      assert_equal({ depth: 3 }, extension.trial({ git: { depth: 3 }, other: { depth: 9 } }).settings)
-    end
-
-    it 'hands the registrar empty settings when the namespace is absent' do
-      extension = Riffer::Rig::Extension.new('git') { |_rig| nil }
-
-      assert_equal({}, extension.trial({ other: { depth: 9 } }).settings)
-    end
-
     it 'returns the mismatch of an unmet requirement' do
       extension = Riffer::Rig::Extension.new('git', requires: '>= 99') { |_rig| nil }
 
@@ -79,6 +67,18 @@ describe Riffer::Rig::Extension do
       extension = Riffer::Rig::Extension.new('model') { |_rig| nil }
 
       assert_instance_of Riffer::Rig::Registrar::NameCollisionError, extension.trial({})
+    end
+
+    it "hands the registrar the extension's settings namespace" do
+      extension = Riffer::Rig::Extension.new('git') { |_rig| nil }
+
+      assert_equal({ depth: 3 }, extension.trial({ git: { depth: 3 }, other: { depth: 9 } }).settings)
+    end
+
+    it 'hands the registrar empty settings when the namespace is absent' do
+      extension = Riffer::Rig::Extension.new('git') { |_rig| nil }
+
+      assert_equal({}, extension.trial({ other: { depth: 9 } }).settings)
     end
 
     it 'runs the block of a met requirement' do

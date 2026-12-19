@@ -145,16 +145,16 @@ describe Riffer::Rig::ACP::Mapper do
   end
 
   describe '.replay_of' do
-    it 'replays a job notification as a paragraph break rather than as typed input' do
-      stored = { role: 'user', content: '<background-job id="a1b2c3d4">', job_notification: true }
-
-      assert_equal Riffer::Rig::ACP::Mapper.job_exit.to_h, Riffer::Rig::ACP::Mapper.replay_of(stored).to_h
-    end
-
     it 'replays nothing for a context update' do
       stored = { role: 'user', content: '<context-update>', context_update: true, sections: {} }
 
       assert_nil Riffer::Rig::ACP::Mapper.replay_of(stored)
+    end
+
+    it 'replays a job notification as a paragraph break rather than as typed input' do
+      stored = { role: 'user', content: '<background-job id="a1b2c3d4">', job_notification: true }
+
+      assert_equal Riffer::Rig::ACP::Mapper.job_exit.to_h, Riffer::Rig::ACP::Mapper.replay_of(stored).to_h
     end
 
     it 'replays a user message as a user message chunk' do
@@ -402,6 +402,12 @@ describe Riffer::Rig::ACP::Mapper do
       assert_nil Riffer::Rig::ACP::Mapper.session_info(header(nil)).updated_at
     end
 
+    it 'names the session, its directory and its title' do
+      info = Riffer::Rig::ACP::Mapper.session_info(header(nil))
+
+      assert_equal %w[aaa /work hello], [info.session_id, info.cwd, info.title]
+    end
+
     it 'gives the update time in UTC' do
       updated = Time.new(2026, 3, 4, 10, 0, 0, '+02:00')
 
@@ -413,12 +419,6 @@ describe Riffer::Rig::ACP::Mapper do
       Riffer::Rig::ACP::Mapper.session_info(header(updated))
 
       assert_equal 7200, updated.utc_offset
-    end
-
-    it 'names the session, its directory and its title' do
-      info = Riffer::Rig::ACP::Mapper.session_info(header(nil))
-
-      assert_equal %w[aaa /work hello], [info.session_id, info.cwd, info.title]
     end
   end
 end

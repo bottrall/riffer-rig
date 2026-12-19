@@ -287,6 +287,21 @@ describe Riffer::Rig::Loader do
     end
 
     describe 'model selection' do
+      it 'rejects a bare model keyword' do
+        assert_raises_with_message(
+          Riffer::Rig::Loader::ConfigurationError,
+          "sonnet is not a provider/name model string; the provider is one of: #{Riffer::Rig::Providers.list}"
+        ) do
+          build(model: 'sonnet')
+        end
+      end
+
+      it 'rejects a bare settings model' do
+        write_settings(@home, { model: 'sonnet' })
+
+        assert_raises(Riffer::Rig::Loader::ConfigurationError) { build }
+      end
+
       it 'takes the model from home settings' do
         write_settings(@home, { model: 'mock/home' })
 
@@ -323,24 +338,24 @@ describe Riffer::Rig::Loader do
 
         assert_equal 'mock/flag', build(snapshot: snapshot, model: 'mock/flag').model
       end
-
-      it 'rejects a bare model keyword' do
-        assert_raises_with_message(
-          Riffer::Rig::Loader::ConfigurationError,
-          "sonnet is not a provider/name model string; the provider is one of: #{Riffer::Rig::Providers.list}"
-        ) do
-          build(model: 'sonnet')
-        end
-      end
-
-      it 'rejects a bare settings model' do
-        write_settings(@home, { model: 'sonnet' })
-
-        assert_raises(Riffer::Rig::Loader::ConfigurationError) { build }
-      end
     end
 
     describe 'reasoning selection' do
+      it 'rejects a reasoning keyword riffer does not accept' do
+        assert_raises_with_message(
+          Riffer::Rig::Loader::ConfigurationError,
+          'turbo is not a reasoning level; riffer accepts: off low medium high xhigh max'
+        ) { build(model: 'openai/o3', reasoning: 'turbo', env: { 'OPENAI_API_KEY' => 'sk' }) }
+      end
+
+      it 'rejects RIFFER_REASONING even when the settings also set a level' do
+        write_settings(@home, { reasoning: 'high' })
+
+        assert_raises(Riffer::Rig::Loader::ConfigurationError) do
+          build(model: 'openai/o3', env: { 'OPENAI_API_KEY' => 'sk', 'RIFFER_REASONING' => 'turbo' })
+        end
+      end
+
       it 'takes the reasoning keyword for a new session' do
         assert_equal 'high', build(model: 'openai/o3', reasoning: 'high', env: { 'OPENAI_API_KEY' => 'sk' }).reasoning
       end
@@ -358,21 +373,6 @@ describe Riffer::Rig::Loader do
           'high',
           build(model: 'openai/o3', env: { 'OPENAI_API_KEY' => 'sk', 'RIFFER_REASONING' => 'high' }).reasoning
         )
-      end
-
-      it 'rejects a reasoning keyword riffer does not accept' do
-        assert_raises_with_message(
-          Riffer::Rig::Loader::ConfigurationError,
-          'turbo is not a reasoning level; riffer accepts: off low medium high xhigh max'
-        ) { build(model: 'openai/o3', reasoning: 'turbo', env: { 'OPENAI_API_KEY' => 'sk' }) }
-      end
-
-      it 'rejects RIFFER_REASONING even when the settings also set a level' do
-        write_settings(@home, { reasoning: 'high' })
-
-        assert_raises(Riffer::Rig::Loader::ConfigurationError) do
-          build(model: 'openai/o3', env: { 'OPENAI_API_KEY' => 'sk', 'RIFFER_REASONING' => 'turbo' })
-        end
       end
 
       it 'restores the snapshot reasoning over RIFFER_REASONING' do
@@ -411,32 +411,12 @@ describe Riffer::Rig::Loader do
         ) { build }
       end
 
-      it 'asks the host for a model string listing the providers' do
-        host = ScriptedHost.new('mock/chosen')
-        build(host: host)
-
-        assert_equal 'Which model should riffer use? Enter provider/name, with a provider from: ' \
-                     'amazon_bedrock, anthropic, anthropic_vertex, azure_openai, gemini, google_cloud, ' \
-                     'openai, openrouter',
-                     host.questions.first
-      end
-
       it 'does not ask a host that cannot ask' do
         host = ScriptedHost.new('mock/chosen')
         host.define_singleton_method(:capabilities) { Set[:confirm] }
         after_refusal { build(host: host) }
 
         assert_empty host.questions
-      end
-
-      it 'builds the Runtime with the answer' do
-        assert_equal 'mock/chosen', build(host: ScriptedHost.new('mock/chosen')).model
-      end
-
-      it 'writes the answer to home settings' do
-        build(host: ScriptedHost.new('mock/chosen'))
-
-        assert_equal 'mock/chosen', home_settings['model']
       end
 
       it 'raises the configuration error when home settings turn malformed while the host is asked' do
@@ -460,6 +440,26 @@ describe Riffer::Rig::Loader do
         refute_path_exists File.join(@home, '.riffer', 'settings.json')
       end
 
+      it 'asks the host for a model string listing the providers' do
+        host = ScriptedHost.new('mock/chosen')
+        build(host: host)
+
+        assert_equal 'Which model should riffer use? Enter provider/name, with a provider from: ' \
+                     'amazon_bedrock, anthropic, anthropic_vertex, azure_openai, gemini, google_cloud, ' \
+                     'openai, openrouter',
+                     host.questions.first
+      end
+
+      it 'builds the Runtime with the answer' do
+        assert_equal 'mock/chosen', build(host: ScriptedHost.new('mock/chosen')).model
+      end
+
+      it 'writes the answer to home settings' do
+        build(host: ScriptedHost.new('mock/chosen'))
+
+        assert_equal 'mock/chosen', home_settings['model']
+      end
+
       it 'does not ask when a model is set' do
         host = ScriptedHost.new
         build(host: host, model: 'mock/test')
@@ -480,6 +480,12 @@ describe Riffer::Rig::Loader do
         ).runtime(Riffer::Rig::Loader::Options.new(model: model))
       end
 
+      it 'raises the SDK refusal instead of building the Runtime' do
+        assert_raises_with_message(Riffer::Rig::Loader::ConfigurationError, 'openai is not installed') do
+          build_with(SdkFake.new('openai is not installed'), 'openai/o3', { 'OPENAI_API_KEY' => 'sk' })
+        end
+      end
+
       it 'ensures no SDK gem for a provider that needs none' do
         sdk = SdkFake.new
         build_with(sdk, 'gemini/gem-2.5-pro', { 'GEMINI_API_KEY' => 'k' })
@@ -494,18 +500,20 @@ describe Riffer::Rig::Loader do
         assert_equal [['openai', '~> 0.80']], sdk.ensured
       end
 
-      it 'raises the SDK refusal instead of building the Runtime' do
-        assert_raises_with_message(Riffer::Rig::Loader::ConfigurationError, 'openai is not installed') do
-          build_with(SdkFake.new('openai is not installed'), 'openai/o3', { 'OPENAI_API_KEY' => 'sk' })
-        end
-      end
-
       it 'builds the Runtime once the SDK gem is present' do
         assert_equal 'openai/o3', build(model: 'openai/o3', env: { 'OPENAI_API_KEY' => 'sk' }).model
       end
     end
 
     describe 'credentials' do
+      it 'raises the configuration error naming a key the null host cannot supply' do
+        assert_raises_with_message(
+          Riffer::Rig::Loader::ConfigurationError,
+          'gemini has no api_key (GEMINI_API_KEY); set it in the environment or run riffer interactively to paste it ' \
+          '(create one at https://aistudio.google.com/app/apikey)'
+        ) { build(model: 'gemini/gem-2.5-pro', env: {}) }
+      end
+
       it 'hands the resolved values to the Runtime' do
         assert_equal(
           { gemini: { api_key: 'sk-gem-env' } },
@@ -524,14 +532,6 @@ describe Riffer::Rig::Loader do
         build(model: 'gemini/gem-2.5-pro', env: {}, host: ScriptedHost.new('sk-gem-pasted'))
 
         assert_path_exists File.join(@home, '.riffer', 'auth.json')
-      end
-
-      it 'raises the configuration error naming a key the null host cannot supply' do
-        assert_raises_with_message(
-          Riffer::Rig::Loader::ConfigurationError,
-          'gemini has no api_key (GEMINI_API_KEY); set it in the environment or run riffer interactively to paste it ' \
-          '(create one at https://aistudio.google.com/app/apikey)'
-        ) { build(model: 'gemini/gem-2.5-pro', env: {}) }
       end
     end
 

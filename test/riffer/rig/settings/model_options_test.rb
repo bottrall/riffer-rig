@@ -102,16 +102,16 @@ describe Riffer::Rig::Settings::ModelOptions do
       assert_empty max_tokens_options('acme/model', 8000)
     end
 
+    it 'sends nothing by default to a provider that does not require a limit' do
+      assert_empty max_tokens_options('openai/o3')
+    end
+
     it 'sends a configured limit in place of the default' do
       assert_equal({ max_tokens: 8000 }, max_tokens_options('anthropic/claude-sonnet-4-6', 8000))
     end
 
     it 'sends the default limit to anthropic, because riffer otherwise sends 4096 and thinking spends from it' do
       assert_equal({ max_tokens: 64_000 }, max_tokens_options('anthropic/claude-sonnet-4-6'))
-    end
-
-    it 'sends nothing by default to a provider that does not require a limit' do
-      assert_empty max_tokens_options('openai/o3')
     end
 
     it 'names the limit with the provider parameter' do
