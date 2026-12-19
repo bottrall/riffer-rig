@@ -48,7 +48,7 @@ class Riffer::Rig::ProviderSetup
     ),
     openai: new(
       url: 'https://platform.openai.com/api-keys',
-      sdk: ['openai', '~> 0.80'],
+      sdk: ['openai', '~> 1.0'],
       fields: [
         Field.new(name: :api_key, env: ['OPENAI_API_KEY'], secret: true, required: true),
         Field.new(name: :base_url, env: ['OPENAI_BASE_URL'], secret: false, required: false)
@@ -60,12 +60,12 @@ class Riffer::Rig::ProviderSetup
     ),
     openrouter: new(
       url: 'https://openrouter.ai/keys',
-      sdk: ['openai', '~> 0.80'],
+      sdk: ['openai', '~> 1.0'],
       fields: [Field.new(name: :api_key, env: ['OPENROUTER_API_KEY'], secret: true, required: true)]
     ),
     azure_openai: new(
       url: 'https://portal.azure.com',
-      sdk: ['openai', '~> 0.80'],
+      sdk: ['openai', '~> 1.0'],
       fields: [
         Field.new(name: :endpoint, env: ['AZURE_OPENAI_ENDPOINT'], secret: false, required: true),
         Field.new(name: :api_key, env: ['AZURE_OPENAI_API_KEY'], secret: true, required: true)

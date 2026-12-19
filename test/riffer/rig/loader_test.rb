@@ -468,7 +468,7 @@ describe Riffer::Rig::Loader do
         sdk = SdkFake.new
         build_with(sdk, 'openai/o3', { 'OPENAI_API_KEY' => 'sk' })
 
-        assert_equal [['openai', '~> 0.80']], sdk.ensured
+        assert_equal [['openai', '~> 1.0']], sdk.ensured
       end
 
       it 'raises the SDK refusal instead of building the Runtime' do

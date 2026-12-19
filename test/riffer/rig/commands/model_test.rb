@@ -168,7 +168,7 @@ describe Riffer::Rig::Commands::Model do
       sdk = SdkFake.new
       model_events(new_runtime(credentials: { openai: { api_key: 'stored' } }), 'openai/gpt-5', sdk: sdk)
 
-      assert_equal [['openai', '~> 0.80']], sdk.ensured
+      assert_equal [['openai', '~> 1.0']], sdk.ensured
     end
 
     it 'refuses a provider whose SDK gem is missing' do
