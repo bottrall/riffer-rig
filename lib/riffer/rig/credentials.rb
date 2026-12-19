@@ -69,15 +69,13 @@ module Riffer::Rig::Credentials
       "#{" (create one at #{setup.url})" if setup.url}"
   end
 
-  # A registered extension provider has no Riffer::Config member, so the
-  # assignment stays built-ins-only.
   # @rbs identifier: String | Symbol
   # @rbs values: Hash[Symbol, String]
   # @rbs config: Riffer::Config
   # @rbs return: void
   def apply(identifier, values, config: Riffer.config)
     @applied[identifier.to_sym] = values.dup.freeze
-    return unless Riffer::Rig::ProviderSetup::TABLE.key?(identifier.to_sym)
+    return unless riffer_config_member?(identifier)
 
     provider_config = config.public_send(identifier)
     values.each { |name, value| provider_config.public_send(:"#{name}=", value) }
@@ -141,6 +139,12 @@ module Riffer::Rig::Credentials
   end
 
   private
+
+  # @rbs identifier: String | Symbol
+  # @rbs return: bool
+  def riffer_config_member?(identifier)
+    Riffer::Rig::ProviderSetup::TABLE.key?(identifier.to_sym)
+  end
 
   # @rbs identifier: String | Symbol
   # @rbs host: Riffer::Rig::Hosts::_Host

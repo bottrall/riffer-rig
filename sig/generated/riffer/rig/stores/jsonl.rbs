@@ -5,6 +5,8 @@ class Riffer::Rig::Stores::JSONL
 
   ENTRY_TYPES: Hash[String, Riffer::Rig::Stores::entry_type]
 
+  CURRENT_OR_PARENT_DIRECTORY: Regexp
+
   @paths: Hash[String, String]
 
   @home: String
@@ -45,20 +47,18 @@ class Riffer::Rig::Stores::JSONL
   # @rbs return: String
   def new_path: (String id, String cwd) -> String
 
+  # @rbs path: String
+  # @rbs return: String
+  def cache_path: (String path) -> String
+
   # @rbs id: String
   # @rbs return: String?
   def find: (String id) -> String?
 
-  # The slug groups a cwd's sessions for listing; it is not the truth — the
-  # header's cwd is, so two cwd strings that slug alike share a directory. A
-  # bare "." or ".." is collapsed so the file stays inside the sessions tree.
   # @rbs cwd: String
   # @rbs return: String
   def slug: (String cwd) -> String
 
-  # A session's last update is its file's mtime: appends are the only writes.
-  # The store stamps it while it holds the artifact, so the listed header
-  # carries it.
   # @rbs path: String
   # @rbs return: ::Riffer::Rig::Stores::Header?
   def header_of: (String path) -> ::Riffer::Rig::Stores::Header?

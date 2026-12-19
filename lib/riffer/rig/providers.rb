@@ -3,9 +3,6 @@
 module Riffer::Rig::Providers
   extend self
 
-  # Upstream candidate: riffer's Repository exposes no listing of extension
-  # registrations and stores no credential setups, so this registry mirrors
-  # what the provider seam registers.
   # @rbs @setups: Hash[Symbol, Riffer::Rig::ProviderSetup?]
   @setups = {} #: Hash[Symbol, Riffer::Rig::ProviderSetup?]
 

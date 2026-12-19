@@ -30,9 +30,6 @@ module Riffer::Rig::Stores::Entries
   # @rbs return: Array[Riffer::Messages::Base]
   def replayed(entries)
     recorded = entries.grep(Riffer::Rig::Stores::MessageEntry) #: Array[Riffer::Rig::Stores::MessageEntry]
-    # A session saved before rig recorded its head records one on resume, after
-    # the messages produced under an earlier head: their reasoning, signed
-    # under that head, is dropped, and the head moves back to the front.
     opened_at = recorded.index { |entry| entry.message[:role].to_s == 'system' }
     messages = recorded.each_with_index.map do |entry, index|
       signed = opened_at && index > opened_at
