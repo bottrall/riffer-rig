@@ -74,30 +74,6 @@ describe Riffer::Rig::Terminal::Replay do
       assert_equal "\n› Go\n\n  Started.\n\n  Passed.\n\n  2 steps · 00:41\n", replay(recorded)
     end
 
-    it 'replays no job notification delivered ahead of a prompt as a turn' do
-      recorded = [*exchange, entry(notification, 60), entry(user('Again'), 60), entry(assistant('Fixed.'), 67)]
-
-      assert_equal(
-        "\n› Go\n\n  Done.\n\n  1 step · 00:41\n\n› Again\n\n  Fixed.\n\n  1 step · 00:07\n",
-        replay(recorded)
-      )
-    end
-
-    it 'replays no context update delivered ahead of a prompt as a turn' do
-      recorded = [*exchange, entry(context_update, 60), entry(user('Again'), 60), entry(assistant('Fixed.'), 67)]
-
-      assert_equal(
-        "\n› Go\n\n  Done.\n\n  1 step · 00:41\n\n› Again\n\n  Fixed.\n\n  1 step · 00:07\n",
-        replay(recorded)
-      )
-    end
-
-    it 'replays no system message delivered ahead of a prompt as a turn' do
-      recorded = [entry(system('HEAD'), 0), entry(system('CATALOG'), 0), *exchange]
-
-      assert_equal "\n› Go\n\n  Done.\n\n  1 step · 00:41\n", replay(recorded)
-    end
-
     it 'replays a turn a job exit started as its own turn' do
       assert_equal(
         "\n› Go\n\n  Done.\n\n  1 step · 00:41\n\n  1 background job exited\n\n  Passed.\n\n  1 step · 00:07\n",
@@ -145,6 +121,32 @@ describe Riffer::Rig::Terminal::Replay do
       dimmed = "\n\e[2m  Turns recorded by an older version or damaged on disk are not shown.\e[0m\n"
 
       assert_equal dimmed, replay([entry(user('Earlier'))], color: true)
+    end
+  end
+
+  describe '.delivered_within_a_turn?' do
+    it 'replays no system message delivered ahead of a prompt as a turn' do
+      recorded = [entry(system('HEAD'), 0), entry(system('CATALOG'), 0), *exchange]
+
+      assert_equal "\n› Go\n\n  Done.\n\n  1 step · 00:41\n", replay(recorded)
+    end
+
+    it 'replays no context update delivered ahead of a prompt as a turn' do
+      recorded = [*exchange, entry(context_update, 60), entry(user('Again'), 60), entry(assistant('Fixed.'), 67)]
+
+      assert_equal(
+        "\n› Go\n\n  Done.\n\n  1 step · 00:41\n\n› Again\n\n  Fixed.\n\n  1 step · 00:07\n",
+        replay(recorded)
+      )
+    end
+
+    it 'replays no job notification delivered ahead of a prompt as a turn' do
+      recorded = [*exchange, entry(notification, 60), entry(user('Again'), 60), entry(assistant('Fixed.'), 67)]
+
+      assert_equal(
+        "\n› Go\n\n  Done.\n\n  1 step · 00:41\n\n› Again\n\n  Fixed.\n\n  1 step · 00:07\n",
+        replay(recorded)
+      )
     end
   end
 

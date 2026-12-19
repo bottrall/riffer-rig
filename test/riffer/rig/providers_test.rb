@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-class GlobexProbeProvider < Riffer::Providers::Mock; end # rubocop:disable Bottrall/NoInheritance -- riffer builds providers through Riffer::Providers::Base subclasses
 
 describe Riffer::Rig::Providers do
   let(:globex_setup) do
@@ -17,39 +16,49 @@ describe Riffer::Rig::Providers do
 
   describe '.register' do
     it 'registers the class factory with riffer\'s repository' do
-      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { GlobexProbeProvider }
+      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { Riffer::Providers::Mock }
 
-      assert_same GlobexProbeProvider, Riffer::Providers::Repository.find(:globex_probe)
+      assert_same Riffer::Providers::Mock, Riffer::Providers::Repository.find(:globex_probe)
     end
 
     it 'gives a setup-less registration no setup' do
-      Riffer::Rig::Providers.register(:globex_probe) { GlobexProbeProvider }
+      Riffer::Rig::Providers.register(:globex_probe) { Riffer::Providers::Mock }
 
       assert_nil Riffer::Rig::Providers.setup(:globex_probe)
     end
 
     it 'stores a ProviderSetup as given' do
-      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { GlobexProbeProvider }
+      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { Riffer::Providers::Mock }
 
       assert_same globex_setup, Riffer::Rig::Providers.setup(:globex_probe)
     end
 
     it 'converts a setup hash and stores it' do
-      Riffer::Rig::Providers.register(:globex_probe, setup: { fields: [{ name: :api_key, env: ['GLOBEX_PROBE_API_KEY'] }] }) { GlobexProbeProvider }
+      Riffer::Rig::Providers.register(
+        :globex_probe,
+        setup: { fields: [{ name: :api_key, env: ['GLOBEX_PROBE_API_KEY'] }] }
+      ) do
+        Riffer::Providers::Mock
+      end
 
       assert_equal [:api_key], Riffer::Rig::Providers.setup(:globex_probe).fields.map(&:name)
     end
 
     it 'keeps the class factory when registered again' do
-      Riffer::Rig::Providers.register(:globex_probe) { GlobexProbeProvider }
-      Riffer::Rig::Providers.register(:globex_probe) { GlobexProbeProvider }
+      Riffer::Rig::Providers.register(:globex_probe) { Riffer::Providers::Mock }
+      Riffer::Rig::Providers.register(:globex_probe) { Riffer::Providers::Mock }
 
-      assert_same GlobexProbeProvider, Riffer::Providers::Repository.find(:globex_probe)
+      assert_same Riffer::Providers::Mock, Riffer::Providers::Repository.find(:globex_probe)
     end
 
     it 'replaces the setup when registered again' do
-      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { GlobexProbeProvider }
-      Riffer::Rig::Providers.register(:globex_probe, setup: { fields: [{ name: :token, env: ['GLOBEX_PROBE_TOKEN'] }] }) { GlobexProbeProvider }
+      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { Riffer::Providers::Mock }
+      Riffer::Rig::Providers.register(
+        :globex_probe,
+        setup: { fields: [{ name: :token, env: ['GLOBEX_PROBE_TOKEN'] }] }
+      ) do
+        Riffer::Providers::Mock
+      end
 
       assert_equal [:token], Riffer::Rig::Providers.setup(:globex_probe).fields.map(&:name)
     end
@@ -57,21 +66,21 @@ describe Riffer::Rig::Providers do
 
   describe '.unregister' do
     it 'removes the registration on unregister' do
-      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { GlobexProbeProvider }
+      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { Riffer::Providers::Mock }
       Riffer::Rig::Providers.unregister(:globex_probe)
 
       assert_nil Riffer::Providers::Repository.find(:globex_probe)
     end
 
     it 'removes the setup on unregister' do
-      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { GlobexProbeProvider }
+      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { Riffer::Providers::Mock }
       Riffer::Rig::Providers.unregister(:globex_probe)
 
       assert_nil Riffer::Rig::Providers.setup(:globex_probe)
     end
 
     it 'drops the identifier from the list on unregister' do
-      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { GlobexProbeProvider }
+      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { Riffer::Providers::Mock }
       Riffer::Rig::Providers.unregister(:globex_probe)
 
       refute_includes Riffer::Rig::Providers.identifiers, :globex_probe
@@ -80,20 +89,20 @@ describe Riffer::Rig::Providers do
 
   describe '.identifiers' do
     it 'lists the built-ins without mock plus the registered identifiers' do
-      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { GlobexProbeProvider }
+      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { Riffer::Providers::Mock }
 
       assert_equal((Riffer::Providers::Repository::REPO.keys - [:mock]) + [:globex_probe], Riffer::Rig::Providers.identifiers)
     end
 
     it 'lists an identifier registered again once' do
-      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { GlobexProbeProvider }
-      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { GlobexProbeProvider }
+      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { Riffer::Providers::Mock }
+      Riffer::Rig::Providers.register(:globex_probe, setup: globex_setup) { Riffer::Providers::Mock }
 
       assert_equal 1, Riffer::Rig::Providers.identifiers.count(:globex_probe)
     end
 
     it 'keeps a setup-less registration in the identifier list' do
-      Riffer::Rig::Providers.register(:globex_probe) { GlobexProbeProvider }
+      Riffer::Rig::Providers.register(:globex_probe) { Riffer::Providers::Mock }
 
       assert_includes Riffer::Rig::Providers.identifiers, :globex_probe
     end

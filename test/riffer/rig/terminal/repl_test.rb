@@ -359,18 +359,6 @@ describe Riffer::Rig::Terminal::Repl do
       refute_includes @frame.lines, 'j'
     end
 
-    it 'returns the keys typed behind the answer to the input line' do
-      @prompter.hold_for(2)
-      type("one\r")
-      begin_session { repl.ask('who?', options: nil, secret: false) }
-      await([:asked, 'who?', nil, false])
-      type("y\rab")
-      @keys.close
-      finish
-
-      assert_equal 'ab', @frame.lines.last
-    end
-
     it 'redraws the draft once the ask has answered' do
       drafted = Queue.new
       type("one\rdr")
@@ -665,6 +653,20 @@ describe Riffer::Rig::Terminal::Repl do
       session
 
       assert_equal %w[h hi], @frame.lines
+    end
+  end
+
+  describe '#press_keys_typed_behind_the_answer' do
+    it 'returns the keys typed behind the answer to the input line' do
+      @prompter.hold_for(2)
+      type("one\r")
+      begin_session { repl.ask('who?', options: nil, secret: false) }
+      await([:asked, 'who?', nil, false])
+      type("y\rab")
+      @keys.close
+      finish
+
+      assert_equal 'ab', @frame.lines.last
     end
   end
 
