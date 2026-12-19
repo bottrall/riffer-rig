@@ -33,15 +33,11 @@ class Riffer::Rig::Runtime::JobLog
   # @rbs return: [String, Integer]
   def read(offset, limit)
     @mutex.synchronize do
-      marker = marker_bytes
-      # Offsets count the bytes the job has written rather than a place in the
-      # file, so they stay valid when the head of the file is dropped.
-      position = offset < @dropped ? 0 : marker + offset - @dropped
+      position = file_position(offset)
       size = File.size?(@path).to_i
       output = slice(limit, position)
-      # The inner max covers a file that grew between the size and the read,
-      # the outer one a removed file, which must not move the offset back.
-      [output, [@dropped - marker + [position + output.bytesize, size].max, offset].max]
+      consumed_to = [position + output.bytesize, size].max
+      [output, [written_offset(consumed_to), offset].max]
     end
   end
 
@@ -59,7 +55,6 @@ class Riffer::Rig::Runtime::JobLog
 
   # @rbs return: void
   def close
-    # Closing the pipe raises IOError in a copier blocked reading it.
     @output.close
     @copier.join
   end
@@ -86,14 +81,23 @@ class Riffer::Rig::Runtime::JobLog
   def compact(file)
     cut = file.size - KEEP_BYTES
     kept = file.pread(KEEP_BYTES, cut)
-    # Rewritten through the open file rather than replaced by path, so a
-    # removed file or directory cannot stop the copy, and under the lock so no
-    # read sees the file half-written.
     @mutex.synchronize do
       @dropped += cut - marker_bytes
       file.truncate(0)
       file.write(DROPPED, kept)
     end
+  end
+
+  # @rbs offset: Integer
+  # @rbs return: Integer
+  def file_position(offset)
+    offset < @dropped ? 0 : marker_bytes + offset - @dropped
+  end
+
+  # @rbs position: Integer
+  # @rbs return: Integer
+  def written_offset(position)
+    @dropped - marker_bytes + position
   end
 
   # @rbs return: Integer
@@ -108,8 +112,6 @@ class Riffer::Rig::Runtime::JobLog
     read = begin
       File.read(@path, limit, position)
     rescue Errno::ENOENT
-      # A tmp cleaner or the job itself can remove the output file, even between
-      # the size and the read.
       nil
     end
     (read || +'').force_encoding(Encoding.default_external)

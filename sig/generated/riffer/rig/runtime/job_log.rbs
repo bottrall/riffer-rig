@@ -50,6 +50,14 @@ class Riffer::Rig::Runtime::JobLog
   # @rbs return: void
   def compact: (File file) -> void
 
+  # @rbs offset: Integer
+  # @rbs return: Integer
+  def file_position: (Integer offset) -> Integer
+
+  # @rbs position: Integer
+  # @rbs return: Integer
+  def written_offset: (Integer position) -> Integer
+
   # @rbs return: Integer
   def marker_bytes: () -> Integer
 

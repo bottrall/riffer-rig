@@ -30,7 +30,6 @@ class Riffer::Rig::Runtime::ContextUpdate < Riffer::Messages::User
   # @rbs sections: Hash[Symbol, String?]
   # @rbs return: void
   def initialize(content, id: nil, files: [], sections: {})
-    # riffer's User#+ rebuilds a message of the same class with its files.
     super(content, id: id, files: files)
     @sections = sections
   end

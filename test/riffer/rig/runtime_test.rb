@@ -626,7 +626,7 @@ describe Riffer::Rig::Runtime do
       assert_equal runtime.agent.session.messages.take(2), observed
     end
 
-    it 'keeps the system message of the first turn when a section changes' do
+    it 'keeps the first system message when a section changes, since providers bind signed reasoning to it' do
       calls = two_turns(branched_runtime).agent.provider.calls
 
       assert_equal calls.first[:messages].first, calls.last[:messages].first
@@ -1328,6 +1328,18 @@ describe Riffer::Rig::Runtime do
 
       assert_equal 'mock/test', runtime.model
     end
+
+    it 'keeps the model options when the assignment names an unknown provider' do
+      runtime = Riffer::Rig::Runtime.new('anthropic/claude-sonnet-4-6')
+      options = runtime.agent.config.model_options
+      begin
+        runtime.model = 'acme/fast'
+      rescue Riffer::ArgumentError
+        nil
+      end
+
+      assert_equal options, runtime.agent.config.model_options
+    end
   end
 
   it 're-derives its model options for the new provider on a switch' do
@@ -1389,6 +1401,17 @@ describe Riffer::Rig::Runtime do
   end
 
   describe '#reasoning=' do
+    it 'keeps the earlier level when riffer refuses the new one' do
+      runtime = Riffer::Rig::Runtime.new('openai/gpt-5', reasoning: 'low')
+      begin
+        runtime.reasoning = 'extreme'
+      rescue Riffer::ArgumentError
+        nil
+      end
+
+      assert_equal 'low', runtime.reasoning
+    end
+
     it 'carries the switched level to the agent config' do
       runtime = Riffer::Rig::Runtime.new('openai/gpt-5', reasoning: 'low')
       runtime.reasoning = 'high'
