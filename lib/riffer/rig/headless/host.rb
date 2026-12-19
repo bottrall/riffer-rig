@@ -22,9 +22,9 @@ class Riffer::Rig::Headless::Host
   end
 
   # @rbs message: String?
-  # @rbs level: Symbol
+  # @rbs **: Symbol
   # @rbs return: void
-  def notify(message = nil, level: :info)
+  def notify(message = nil, **)
     return if @json
 
     @error.puts(message.to_s)

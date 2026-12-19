@@ -25,10 +25,9 @@ class ConfirmingHost
   end
 
   # @rbs question: String?
-  # @rbs options: Array[untyped]?
-  # @rbs secret: bool
+  # @rbs **: (Array[String] | bool)?
   # @rbs return: untyped
-  def ask(question = nil, options: nil, secret: false)
+  def ask(question = nil, **)
     @questions << question
     @answers.shift
   end

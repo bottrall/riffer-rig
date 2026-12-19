@@ -16,11 +16,8 @@ class PromptingHost
     Set[:ask]
   end
 
-  # @rbs question: String?
-  # @rbs options: Array[String]?
-  # @rbs secret: bool
-  # @rbs return: String?
-  def ask(_question = nil, options: nil, secret: false)
+  # @rbs (?String? _question, **(Array[String] | bool)?) -> String?
+  def ask(_question = nil, **)
     @answer
   end
 

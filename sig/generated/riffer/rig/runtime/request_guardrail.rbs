@@ -8,7 +8,7 @@ class Riffer::Rig::Runtime::RequestGuardrail < Riffer::Guardrail
   def initialize: (hooks: Riffer::Rig::Runtime::Hooks) -> void
 
   # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs context: untyped
+  # @rbs **: untyped
   # @rbs return: Riffer::Guardrails::Result
-  def process_input: (Array[Riffer::Messages::Base] messages, context: untyped) -> Riffer::Guardrails::Result
+  def process_input: (Array[Riffer::Messages::Base] messages, **untyped) -> Riffer::Guardrails::Result
 end

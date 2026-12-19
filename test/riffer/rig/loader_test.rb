@@ -24,7 +24,7 @@ class ScriptedHost
     Set[:ask]
   end
 
-  def ask(question = nil, options: nil, secret: false)
+  def ask(question = nil, **)
     @questions << question
     @answers.shift
   end

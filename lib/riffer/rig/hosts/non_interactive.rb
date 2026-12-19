@@ -2,9 +2,7 @@
 
 module Riffer::Rig::Hosts::NonInteractive
   # @rbs (?String? _question, ?options: Array[String]?, ?secret: bool) -> String?
-  def ask(_question = nil, options: nil, secret: false)
-    nil
-  end
+  def ask(_question = nil, options: nil, secret: false); end
 
   # @rbs (?String? _question) -> bool
   def confirm?(_question = nil)
