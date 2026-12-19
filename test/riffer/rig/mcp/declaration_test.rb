@@ -9,23 +9,15 @@ describe Riffer::Rig::Mcp::Declaration do
     )
   end
 
-  def refusal
-    yield
-    nil
-  rescue ArgumentError => e
-    e.message
-  end
-
   describe '.new' do
     it 'rejects a url and a command together' do
-      assert_equal(
-        'a declaration takes a url or a command, not both',
-        refusal { Riffer::Rig::Mcp::Declaration.new(url: 'https://x.test', command: 'x') }
-      )
+      assert_raises_with_message(ArgumentError, 'a declaration takes a url or a command, not both') do
+        Riffer::Rig::Mcp::Declaration.new(url: 'https://x.test', command: 'x')
+      end
     end
 
     it 'rejects neither a url nor a command' do
-      assert_equal('a declaration takes a url or a command', refusal { Riffer::Rig::Mcp::Declaration.new })
+      assert_raises_with_message(ArgumentError, 'a declaration takes a url or a command') { Riffer::Rig::Mcp::Declaration.new }
     end
   end
 
