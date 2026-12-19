@@ -20,6 +20,20 @@ describe Riffer::Rig::Runtime::RequestGuardrail do
   end
 
   describe '#process_input' do
+    it 'blocks when the hooks block the request' do
+      guardrail = guardrail_with(Riffer::Rig::Runtime::Blocked.new('no force pushes'))
+      result = guardrail.process_input([Riffer::Messages::User.new('hi')], context: nil)
+
+      assert_predicate result, :block?
+    end
+
+    it 'carries the blocking reason as the result data' do
+      guardrail = guardrail_with(Riffer::Rig::Runtime::Blocked.new('no force pushes'))
+      result = guardrail.process_input([Riffer::Messages::User.new('hi')], context: nil)
+
+      assert_equal 'no force pushes', result.data
+    end
+
     it 'holds an abort off while the hooks run' do
       abort = Riffer::Rig::Runtime::Abort.new
       messages = [Riffer::Messages::User.new('hi')]
@@ -34,20 +48,6 @@ describe Riffer::Rig::Runtime::RequestGuardrail do
       result = abort.window { guardrail.process_input(messages, context: nil) }
 
       assert_predicate result, :pass?
-    end
-
-    it 'blocks when the hooks block the request' do
-      guardrail = guardrail_with(Riffer::Rig::Runtime::Blocked.new('no force pushes'))
-      result = guardrail.process_input([Riffer::Messages::User.new('hi')], context: nil)
-
-      assert_predicate result, :block?
-    end
-
-    it 'carries the blocking reason as the result data' do
-      guardrail = guardrail_with(Riffer::Rig::Runtime::Blocked.new('no force pushes'))
-      result = guardrail.process_input([Riffer::Messages::User.new('hi')], context: nil)
-
-      assert_equal 'no force pushes', result.data
     end
 
     it 'passes when the hooks return the same messages' do

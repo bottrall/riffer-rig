@@ -309,6 +309,17 @@ describe Riffer::Rig::ACP do
       assert_equal 0, thread.join(5)&.value
     end
 
+    it 'leaves the Runtime its build hook returned running once the client disconnects' do
+      new_session
+      runtime = @built_runtimes.last
+      start_job(runtime, 'sleep 30')
+      hang_up
+      running = runtime.running_job_count
+      runtime.close
+
+      assert_equal 1, running
+    end
+
     it 'closes a Runtime it built once the client disconnects' do
       marker = File.join(@home, 'session_end')
       record_session_end(marker)
@@ -329,17 +340,6 @@ describe Riffer::Rig::ACP do
       hang_up
 
       assert_equal 'close', File.read(marker)
-    end
-
-    it 'leaves the Runtime its build hook returned running once the client disconnects' do
-      new_session
-      runtime = @built_runtimes.last
-      start_job(runtime, 'sleep 30')
-      hang_up
-      running = runtime.running_job_count
-      runtime.close
-
-      assert_equal 1, running
     end
   end
 

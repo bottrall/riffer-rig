@@ -78,17 +78,17 @@ describe Riffer::Rig::Runtime::JobNotices do
   end
 
   describe '#with_notice' do
+    it 'returns the result unchanged without an exit' do
+      message = tool_result
+
+      assert_same message, notices.with_notice(message, @session)
+    end
+
     it 'emits a job_exit for each exit' do
       @exited.push(completion('a'), completion('b'))
       notices.with_notice(tool_result, @session)
 
       assert_equal %w[a b], @emitted.map(&:job_id)
-    end
-
-    it 'returns the result unchanged without an exit' do
-      message = tool_result
-
-      assert_same message, notices.with_notice(message, @session)
     end
 
     it 'appends the exits to the result, since Bedrock and Gemini reject a user message straight after a tool result' do

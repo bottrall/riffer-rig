@@ -134,6 +134,13 @@ describe Riffer::Rig::SDK do
       )
     end
 
+    it 'reports an install that fails' do
+      installer = InstallRecorder.new(Gem::InstallError.new('no write permissions'))
+      result = ensure_gem('json', '>= 0', installed: false, bundled: false, host: AskRecorder.new, installer: installer)
+
+      assert_equal 'json could not be installed: no write permissions', result
+    end
+
     it 'asks the host to install an absent gem outside Bundler' do
       host = AskRecorder.new
       ensure_gem('json', '>= 0', installed: false, bundled: false, host: host)
@@ -146,13 +153,6 @@ describe Riffer::Rig::SDK do
       ensure_gem('json', '>= 0', installed: false, bundled: false, host: AskRecorder.new, installer: installer)
 
       assert_equal [['json', Gem::Requirement.new('>= 0')]], installer.installs
-    end
-
-    it 'reports an install that fails' do
-      installer = InstallRecorder.new(Gem::InstallError.new('no write permissions'))
-      result = ensure_gem('json', '>= 0', installed: false, bundled: false, host: AskRecorder.new, installer: installer)
-
-      assert_equal 'json could not be installed: no write permissions', result
     end
 
     it 'clears the gem paths after installing' do

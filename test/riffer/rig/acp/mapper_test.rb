@@ -145,16 +145,16 @@ describe Riffer::Rig::ACP::Mapper do
   end
 
   describe '.replay_of' do
-    it 'replays a job notification as a paragraph break rather than as typed input' do
-      stored = { role: 'user', content: '<background-job id="a1b2c3d4">', job_notification: true }
-
-      assert_equal Riffer::Rig::ACP::Mapper.job_exit.to_h, Riffer::Rig::ACP::Mapper.replay_of(stored).to_h
-    end
-
     it 'replays nothing for a context update' do
       stored = { role: 'user', content: '<context-update>', context_update: true, sections: {} }
 
       assert_nil Riffer::Rig::ACP::Mapper.replay_of(stored)
+    end
+
+    it 'replays a job notification as a paragraph break rather than as typed input' do
+      stored = { role: 'user', content: '<background-job id="a1b2c3d4">', job_notification: true }
+
+      assert_equal Riffer::Rig::ACP::Mapper.job_exit.to_h, Riffer::Rig::ACP::Mapper.replay_of(stored).to_h
     end
 
     it 'replays a user message as a user message chunk' do

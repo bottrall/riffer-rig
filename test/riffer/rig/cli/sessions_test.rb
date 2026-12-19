@@ -87,17 +87,6 @@ describe Riffer::Rig::CLI::Sessions do
       assert_nil sessions('-r', 'nope').find(@host)
     end
 
-    it 'continues the most recent session for --continue' do
-      save('aaa', updated: 2_000)
-      save('bbb', updated: 1_000)
-
-      assert_equal 'aaa', sessions('-c').find(@host).id
-    end
-
-    it 'finds nothing for --continue with no saved session' do
-      assert_nil sessions('-c').find(@host)
-    end
-
     it 'finds nothing for a bare --resume' do
       save('aaa')
 
@@ -108,6 +97,17 @@ describe Riffer::Rig::CLI::Sessions do
       save('aaa')
 
       assert_nil sessions.find(@host)
+    end
+
+    it 'continues the most recent session for --continue' do
+      save('aaa', updated: 2_000)
+      save('bbb', updated: 1_000)
+
+      assert_equal 'aaa', sessions('-c').find(@host).id
+    end
+
+    it 'finds nothing for --continue with no saved session' do
+      assert_nil sessions('-c').find(@host)
     end
   end
 

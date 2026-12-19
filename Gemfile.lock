@@ -214,6 +214,7 @@ DEPENDENCIES
   guard-shell
   minitest (~> 6.0)
   openai (~> 0.103)
+  prism (~> 2.1)
   rake (~> 13.0)
   rbs (~> 4.2)
   rbs-inline (~> 0.14)

@@ -57,27 +57,12 @@ describe Riffer::Rig::Loader::Reloader do
       assert_empty tool_names(@runtime)
     end
 
-    it 'rebuilds unchanged files when forced' do
-      reloader.reload(@runtime, force: true)
-
-      assert_equal %w[read], tool_names(@runtime)
-    end
-
     it 'leaves the runtime alone under a manual mode' do
       subject = reloader(mode: :manual)
       change_files
       subject.reload(@runtime)
 
       assert_empty tool_names(@runtime)
-    end
-
-    it 'lets an auto mode override a manual setting' do
-      subject = reloader(mode: :auto)
-      @settings = { reload: 'manual' }
-      change_files
-      subject.reload(@runtime)
-
-      assert_equal %w[read], tool_names(@runtime)
     end
 
     it 'leaves the runtime alone when the setting says manual' do
@@ -87,6 +72,21 @@ describe Riffer::Rig::Loader::Reloader do
       subject.reload(@runtime)
 
       assert_empty tool_names(@runtime)
+    end
+
+    it 'rebuilds unchanged files when forced' do
+      reloader.reload(@runtime, force: true)
+
+      assert_equal %w[read], tool_names(@runtime)
+    end
+
+    it 'lets an auto mode override a manual setting' do
+      subject = reloader(mode: :auto)
+      @settings = { reload: 'manual' }
+      change_files
+      subject.reload(@runtime)
+
+      assert_equal %w[read], tool_names(@runtime)
     end
 
     it 'attempts the reload when the settings do not read' do
