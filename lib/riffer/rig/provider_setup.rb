@@ -39,8 +39,6 @@ class Riffer::Rig::ProviderSetup
     nil
   end #: ^() -> String?
 
-  # Upstream candidate: riffer's providers could declare their own SDK gem and
-  # credential fields, and this table would go.
   TABLE = {
     anthropic: new(
       url: 'https://console.anthropic.com/settings/keys',
