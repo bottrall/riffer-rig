@@ -20,8 +20,6 @@ describe Riffer::Rig::Terminal::FramePrompter do
     @frame.start
     queue = Queue.new
     keys.each { |pressed| queue << pressed }
-    # The keys close behind the last one, so an ask that outlives them answers
-    # nil instead of waiting.
     queue.close
     Riffer::Rig::Terminal::FramePrompter.new(frame: @frame, keys: queue, theme: theme)
                                         .ask(question, options: options, secret: secret)

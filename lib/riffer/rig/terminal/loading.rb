@@ -50,8 +50,6 @@ class Riffer::Rig::Terminal::Loading
 
   # @rbs return: void
   def tick
-    # The banner, an error, or the frame stopping ends the loading row; the
-    # halt handed to this thread's own wait below ends it without another lap.
     unless @frame.loading?
       @halt << true
       return

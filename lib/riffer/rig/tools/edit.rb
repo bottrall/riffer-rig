@@ -37,8 +37,6 @@ class Riffer::Rig::Tools::Edit < Riffer::Tool
       )
     end
 
-    # Block form so backslash sequences in new_string (\0, \1, \\) are inserted
-    # literally instead of being interpreted as regexp backreferences.
     updated = replace_all ? content.gsub(old_string) { new_string } : content.sub(old_string) { new_string }
     File.write(resolved, updated)
 

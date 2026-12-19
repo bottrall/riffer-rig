@@ -59,11 +59,8 @@ class Riffer::Rig::Terminal::TickerDisplay
   def cancel(runtime)
     @mutex.synchronize do
       ticker = @ticker
-      # Ctrl-C is handed over on its own thread, which can arrive once the
-      # turn it was for has ended: a status drawn then would outlive that turn.
       return unless ticker
 
-      # The ticker redraws the status line on every tick.
       ticker.stop
       @frame.status(@theme.dim(STOPPING))
       runtime.cancel

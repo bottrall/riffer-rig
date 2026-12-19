@@ -13,6 +13,10 @@ module Riffer::Rig::Terminal::TurnReport
 
   VISIBLE: Regexp
 
+  SEPARATOR: String
+
+  SEPARATOR_ROLE: Symbol
+
   # @rbs turn: Riffer::Rig::Terminal::TurnReport::_Turn
   # @rbs session: Riffer::Providers::TokenUsage?
   # @rbs theme: Riffer::Rig::Terminal::Theme
@@ -78,16 +82,10 @@ module Riffer::Rig::Terminal::TurnReport
   # @rbs return: Array[[String, Symbol]]
   def cost: (Riffer::Providers::TokenUsage usage) -> Array[[ String, Symbol ]]
 
-  # A separator's dot is dim, so a colour run carries across it into the next
-  # segment.
   # @rbs parts: Array[[String, Symbol]]
   # @rbs return: Array[Symbol]
   def owners: (Array[[ String, Symbol ]] parts) -> Array[Symbol]
 
-  # The Wrapper moves, drops and rewrites whitespace but never a visible
-  # character, so the nth visible character of a wrapped line is the nth one
-  # the segments supplied — which is why the colours are painted after the
-  # wrap, where a span can never be cut in two.
   # @rbs line: String
   # @rbs owners: Array[Symbol]
   # @rbs theme: Riffer::Rig::Terminal::Theme

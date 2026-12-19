@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-class GlobexSetupProvider < Riffer::Providers::Mock; end # rubocop:disable Bottrall/NoInheritance -- riffer builds providers through Riffer::Providers::Base subclasses
 
 describe Riffer::Rig::ProviderSetup do
   let(:registered_setup) do
@@ -164,7 +163,7 @@ describe Riffer::Rig::ProviderSetup do
 
   describe '.registered_setup' do
     it 'prefers a registered setup over the table' do
-      Riffer::Rig::Providers.register(:globex_setup, setup: registered_setup) { GlobexSetupProvider }
+      Riffer::Rig::Providers.register(:globex_setup, setup: registered_setup) { Riffer::Providers::Mock }
 
       assert_same registered_setup, Riffer::Rig::ProviderSetup.registered_setup(:globex_setup)
     end
@@ -180,7 +179,7 @@ describe Riffer::Rig::ProviderSetup do
 
   describe '.for' do
     it 'prefers a registered setup over the generic fallback' do
-      Riffer::Rig::Providers.register(:globex_setup, setup: registered_setup) { GlobexSetupProvider }
+      Riffer::Rig::Providers.register(:globex_setup, setup: registered_setup) { Riffer::Providers::Mock }
 
       assert_same registered_setup, Riffer::Rig::ProviderSetup.for(:globex_setup)
     end
@@ -190,7 +189,7 @@ describe Riffer::Rig::ProviderSetup do
     end
 
     it 'leaves a registered provider without a setup on the generic fallback' do
-      Riffer::Rig::Providers.register(:globex_setup) { GlobexSetupProvider }
+      Riffer::Rig::Providers.register(:globex_setup) { Riffer::Providers::Mock }
 
       assert_equal(
         [[:api_key, ['GLOBEX_SETUP_API_KEY']]],

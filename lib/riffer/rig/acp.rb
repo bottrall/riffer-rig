@@ -82,7 +82,7 @@ class Riffer::Rig::ACP
     @lock = Mutex.new
   end
 
-  # @rbs &block: ? (::ACP::AgentConnection) -> void
+  # @rbs &: ? (::ACP::AgentConnection) -> void
   # @rbs return: Integer
   def run
     connection = ::ACP::AgentConnection.new(

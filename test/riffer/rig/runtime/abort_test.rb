@@ -11,8 +11,7 @@ describe Riffer::Rig::Runtime::Abort do
     Thread.handle_interrupt(Riffer::Rig::Runtime::Abort::SHIELD, &)
   end
 
-  # The cheapest call Ruby treats as blocking, which is where a signal lands.
-  def block_briefly
+  def reach_a_blocking_point
     sleep(0)
   end
 
@@ -41,12 +40,31 @@ describe Riffer::Rig::Runtime::Abort do
       assert_nil result
     end
 
+    it 'ends a block through a rescue of StandardError, which provider SDKs retry a request under' do
+      started = Queue.new
+      canceller = Thread.new do
+        started.pop
+        @abort.fire
+      end
+      result = @abort.window do
+        started << true
+        begin
+          Queue.new.pop(timeout: 5)
+        rescue StandardError
+          :retried
+        end
+      end
+      canceller.join
+
+      assert_nil result
+    end
+
     it 'holds a signal off inside the shield' do
       finished = false
       @abort.window do
         shielded do
           @abort.fire
-          block_briefly
+          reach_a_blocking_point
           finished = true
         end
       end
@@ -57,7 +75,7 @@ describe Riffer::Rig::Runtime::Abort do
     it 'lands a held signal at the next blocking call' do
       result = @abort.window do
         shielded { @abort.fire }
-        block_briefly
+        reach_a_blocking_point
         :done
       end
 

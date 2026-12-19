@@ -2,7 +2,6 @@
 
 require 'forwardable'
 
-# Real jobs can't be timed to land at the moments these tests need.
 class OverlaidRuntime
   extend Forwardable
 

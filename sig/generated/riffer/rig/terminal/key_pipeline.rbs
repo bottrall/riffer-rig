@@ -7,8 +7,6 @@ class Riffer::Rig::Terminal::KeyPipeline
 
   BRACKETED_PASTE_OFF: String
 
-  # Terminals without the Kitty keyboard protocol ignore both sequences and
-  # keep sending legacy bytes.
   KITTY_KEYBOARD_ON: String
 
   KITTY_KEYBOARD_OFF: String
@@ -42,8 +40,6 @@ class Riffer::Rig::Terminal::KeyPipeline
 
   private
 
-  # The reader only reads: it never renders, and the queue is the single
-  # handoff point back to the single-threaded render loop.
   # @rbs return: void
   def read_loop: () -> void
 
