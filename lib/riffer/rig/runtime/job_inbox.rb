@@ -28,8 +28,6 @@ class Riffer::Rig::Runtime::JobInbox
   # @rbs completion: Riffer::Rig::Runtime::JobCompletion
   # @rbs return: void
   def push(completion)
-    # Subscribers run under the lock so that once close returns, none is
-    # running and none will start.
     @mutex.synchronize do
       return if @closed
 

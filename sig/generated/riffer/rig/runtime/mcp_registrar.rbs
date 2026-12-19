@@ -24,8 +24,6 @@ class Riffer::Rig::Runtime::McpRegistrar
 
   private
 
-  # The stored declaration is the resolved one, so a later register compares
-  # resolved headers and re-registers when the credentials changed.
   # @rbs name: String
   # @rbs declaration: Riffer::Rig::Mcp::Declaration
   # @rbs return: Riffer::Rig::Mcp::Declaration?

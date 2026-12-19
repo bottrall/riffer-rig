@@ -40,6 +40,25 @@ describe Riffer::Rig::Runtime::Abort do
       assert_nil result
     end
 
+    it 'ends a block through a rescue of StandardError, which provider SDKs retry a request under' do
+      started = Queue.new
+      canceller = Thread.new do
+        started.pop
+        @abort.fire
+      end
+      result = @abort.window do
+        started << true
+        begin
+          Queue.new.pop(timeout: 5)
+        rescue StandardError
+          :retried
+        end
+      end
+      canceller.join
+
+      assert_nil result
+    end
+
     it 'holds a signal off inside the shield' do
       finished = false
       @abort.window do
