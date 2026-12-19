@@ -20,14 +20,9 @@ class Riffer::Rig::Runtime::Snapshot
   # @rbs return: Riffer::Rig::Runtime::Snapshot
   def self.from_h(hash)
     saved = hash.fetch(:messages) #: Array[Hash[Symbol, untyped]]
-    # Reasoning is signed under the head it was produced with, which a
-    # snapshot without an opened head no longer holds.
     signed = Riffer::Rig::Runtime::Head.sections(saved.take(1).map { |head| message(head) })
     new(
       id: hash.fetch(:id),
-      # Upstream candidate: riffer's Serializer carries an agent's config, never
-      # its history, so this and to_h round-trip the session message by message;
-      # a Session.from_h could also heal orphaned tool calls on load.
       messages: saved.map { |stored| message(signed ? stored : drop_reasoning(stored)) },
       model: hash.fetch(:model),
       reasoning: hash[:reasoning].is_a?(String) ? hash[:reasoning] : nil,
@@ -47,8 +42,6 @@ class Riffer::Rig::Runtime::Snapshot
   # @rbs hash: Hash[Symbol, untyped]
   # @rbs return: Riffer::Messages::Base
   def self.message(hash)
-    # riffer rebuilds a message from its role alone, which would bring a job
-    # notification back as typed input.
     return Riffer::Rig::Runtime::JobNotification.from_hash(hash) if hash[Riffer::Rig::Runtime::JobNotification::MARKER]
     return Riffer::Rig::Runtime::ContextUpdate.from_hash(hash) if hash[Riffer::Rig::Runtime::ContextUpdate::MARKER]
 
@@ -87,7 +80,6 @@ class Riffer::Rig::Runtime::Snapshot
 
   # @rbs return: Riffer::Agent::Session
   def session
-    # riffer's Session appends to the array it is given.
     session = Riffer::Agent::Session.new(messages: @messages.dup)
     session.discard_pending_tool_calls
     session
@@ -95,7 +87,6 @@ class Riffer::Rig::Runtime::Snapshot
 
   # @rbs return: Riffer::Providers::TokenUsage?
   def usage
-    # Upstream candidate: a loaded session could restore its own tally.
     Riffer::Rig::Runtime::Usage.sum(@messages)
   end
 

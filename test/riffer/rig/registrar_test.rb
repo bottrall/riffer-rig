@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-class AcmeSeamProvider < Riffer::Providers::Mock; end # rubocop:disable Bottrall/NoInheritance -- riffer builds providers through Riffer::Providers::Base subclasses
 
 describe Riffer::Rig::Registrar do
   it 'names the extension it collects for' do
@@ -176,16 +175,16 @@ describe Riffer::Rig::Registrar do
     end
 
     it 'registers the class process-wide with riffer\'s repository' do
-      Riffer::Rig::Registrar.new('acme').provider(:acme) { AcmeSeamProvider }
+      Riffer::Rig::Registrar.new('acme').provider(:acme) { Riffer::Providers::Mock }
 
-      assert_same AcmeSeamProvider, Riffer::Providers::Repository.find(:acme)
+      assert_same Riffer::Providers::Mock, Riffer::Providers::Repository.find(:acme)
     end
 
     it 'converts a setup hash\'s url' do
       Riffer::Rig::Registrar.new('acme').provider(
         :acme,
         setup: { url: 'https://example.com/keys', fields: [{ name: :api_key, env: ['ACME_API_KEY'] }] }
-      ) { AcmeSeamProvider }
+      ) { Riffer::Providers::Mock }
 
       assert_equal 'https://example.com/keys', Riffer::Rig::ProviderSetup.registered_setup(:acme).url
     end

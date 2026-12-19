@@ -14,6 +14,10 @@ class Riffer::Rig::Stores::JSONL
     Riffer::Rig::Stores::SkillEntry.type => Riffer::Rig::Stores::SkillEntry
   }.freeze #: Hash[String, Riffer::Rig::Stores::entry_type]
 
+  CURRENT_OR_PARENT_DIRECTORY = /\A\.{1,2}\z/ #: Regexp
+
+  private_constant :CURRENT_OR_PARENT_DIRECTORY
+
   # @rbs @home: String
   # @rbs @paths: Hash[String, String]
 
@@ -43,12 +47,7 @@ class Riffer::Rig::Stores::JSONL
   # @rbs cwd: String?
   # @rbs return: Array[::Riffer::Rig::Stores::Header]
   def list(cwd: nil)
-    headers = Dir.glob(File.join(root, '*', '*.jsonl')).filter_map do |path|
-      # Seeding the path cache here keeps picking the most recently updated
-      # session one mtime per header instead of one glob.
-      @paths[File.basename(path, '.jsonl')] = path
-      header_of(path)
-    end
+    headers = Dir.glob(File.join(root, '*', '*.jsonl')).filter_map { |path| header_of(cache_path(path)) }
     cwd ? headers.select { |header| header.cwd == cwd } : headers
   end
 
@@ -90,6 +89,12 @@ class Riffer::Rig::Stores::JSONL
     File.join(dir, "#{id}.jsonl")
   end
 
+  # @rbs path: String
+  # @rbs return: String
+  def cache_path(path)
+    @paths[File.basename(path, '.jsonl')] = path
+  end
+
   # @rbs id: String
   # @rbs return: String?
   def find(id)
@@ -100,19 +105,13 @@ class Riffer::Rig::Stores::JSONL
     end
   end
 
-  # The slug groups a cwd's sessions for listing; it is not the truth — the
-  # header's cwd is, so two cwd strings that slug alike share a directory. A
-  # bare "." or ".." is collapsed so the file stays inside the sessions tree.
   # @rbs cwd: String
   # @rbs return: String
   def slug(cwd)
     slug = cwd.gsub(/[^A-Za-z0-9._-]+/, '-').gsub(/\A-+|-+\z/, '')
-    slug.empty? || slug.match?(/\A\.{1,2}\z/) ? '-' : slug
+    slug.empty? || slug.match?(CURRENT_OR_PARENT_DIRECTORY) ? '-' : slug
   end
 
-  # A session's last update is its file's mtime: appends are the only writes.
-  # The store stamps it while it holds the artifact, so the listed header
-  # carries it.
   # @rbs path: String
   # @rbs return: ::Riffer::Rig::Stores::Header?
   def header_of(path)

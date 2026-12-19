@@ -46,9 +46,20 @@ class Riffer::Rig::Runtime::JobLog
   # @rbs return: void
   def copy: (File file) -> void
 
+  # @rbs return: String?
+  def next_chunk: () -> String?
+
   # @rbs file: File
   # @rbs return: void
   def compact: (File file) -> void
+
+  # @rbs offset: Integer
+  # @rbs return: Integer
+  def file_position: (Integer offset) -> Integer
+
+  # @rbs position: Integer
+  # @rbs return: Integer
+  def written_offset: (Integer position) -> Integer
 
   # @rbs return: Integer
   def marker_bytes: () -> Integer

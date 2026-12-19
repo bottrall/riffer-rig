@@ -17,14 +17,7 @@ module Riffer::Rig::Terminal::Replay
   # @rbs width: Integer?
   # @rbs return: String
   def call(recorded, theme:, width:)
-    # A system message, a context update, and a notification without a
-    # follow-up count are delivered within the turn of a prompt, so they open no
-    # turn of their own.
-    kept = recorded.reject do |entry|
-      message = entry.message
-      message[:role].to_s == 'system' || message[Riffer::Rig::Runtime::ContextUpdate::MARKER] ||
-        (message[Riffer::Rig::Runtime::JobNotification::MARKER] && !message[:follow_up_exits])
-    end
+    kept = recorded.reject { |entry| delivered_within_a_turn?(entry.message) }
     turns = kept.slice_before { |entry| entry.message[:role].to_s == 'user' }.map { |chunk| turn(chunk, theme, width) }
     replayed = turns.compact.map do |past|
       "#{past.heading}#{Riffer::Rig::Terminal::TurnReport.call(past, nil, theme: theme, width: width)}"
@@ -34,6 +27,13 @@ module Riffer::Rig::Terminal::Replay
   end
 
   private
+
+  # @rbs message: Hash[Symbol, untyped]
+  # @rbs return: bool
+  def delivered_within_a_turn?(message)
+    message[:role].to_s == 'system' || message[Riffer::Rig::Runtime::ContextUpdate::MARKER] ||
+      (message[Riffer::Rig::Runtime::JobNotification::MARKER] && !message[:follow_up_exits])
+  end
 
   # @rbs chunk: Array[Riffer::Rig::Terminal::Replay::_Recorded]
   # @rbs theme: Riffer::Rig::Terminal::Theme
@@ -55,9 +55,6 @@ module Riffer::Rig::Terminal::Replay
         wall_time: ended - started,
         usage: Riffer::Rig::Runtime::Usage.sum(replies)
       ),
-      # The record keeps only the provider's finish reason, which riffer takes
-      # as the stop reason of a turn the provider cut short; a cancel or the
-      # step limit replays as a turn that ran to its end.
       stop_reason: replies.last&.finish_reason
     )
   end
@@ -81,10 +78,7 @@ module Riffer::Rig::Terminal::Replay
   # @rbs return: Riffer::Messages::Base?
   def message(entry)
     hash = entry.message
-    # riffer stores an assistant turn's text in its parts, not under content.
     Riffer::Rig::Runtime::Snapshot.message(hash) if hash[:content].is_a?(String) || hash[:parts].is_a?(Array)
-  # riffer checks a message hash only by rebuilding it, and a damaged one
-  # fails wherever the damage sits, not with one error.
   rescue StandardError
     nil
   end

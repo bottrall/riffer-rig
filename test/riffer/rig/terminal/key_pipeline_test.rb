@@ -224,8 +224,7 @@ describe Riffer::Rig::Terminal::KeyPipeline do
 
       assert_predicate pty.slave, :echo?
     ensure
-      # close would stop the pipeline, and joining the failed reader re-raises its error.
-      pty&.release
+      pty&.close_without_stopping_the_pipeline
     end
   end
 end

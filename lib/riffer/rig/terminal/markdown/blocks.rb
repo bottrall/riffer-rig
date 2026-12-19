@@ -65,7 +65,7 @@ module Riffer::Rig::Terminal::Markdown::Blocks
 
   # @rbs lines: Array[String]
   # @rbs from: Integer
-  # @rbs &block: (Integer) -> bool
+  # @rbs &: (Integer) -> bool
   # @rbs return: Integer
   def extend_while(lines, from, &)
     (from...lines.size).find { |index| !yield(index) } || lines.size

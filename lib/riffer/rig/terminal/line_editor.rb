@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 class Riffer::Rig::Terminal::LineEditor
-  # A line feed is left out: it stays a line break, on screen and in the echo.
   CONTROLS = "\u0000-\u0009\u000b-\u001f\u007f-\u009f" #: String
 
-  # C1 has no pictures of its own: tr pads the set with its last character.
-  CONTROL_PICTURES = '␀-␉␋-␟␡␦' #: String
+  C1_PICTURE = '␦' #: String
+
+  CONTROL_PICTURES = "␀-␉␋-␟␡#{C1_PICTURE}".freeze #: String
 
   ELIDE_FROM = 1000 #: Integer
 
@@ -109,8 +109,6 @@ class Riffer::Rig::Terminal::LineEditor
   def printable(text)
     text.gsub(Regexp.union(@pastes)) { |paste| format('[pasted %.1fk chars]', paste.size / 1000.0) }
         .tr(CONTROLS, CONTROL_PICTURES)
-        # The Frame marks the cursor's cell with this code point: a pasted one
-        # would masquerade as the cursor.
         .delete(Riffer::Rig::Terminal::Frame::CURSOR)
   end
 
@@ -119,8 +117,8 @@ class Riffer::Rig::Terminal::LineEditor
   def paste(text)
     return with(before: before + text) if text.size < ELIDE_FROM
 
-    # Longest first, so a paste that begins with an earlier one elides whole.
-    with(before: before + text, pastes: (@pastes | [text]).sort_by { |elided| -elided.size })
+    longest_first = (@pastes | [text]).sort_by { |elided| -elided.size }
+    with(before: before + text, pastes: longest_first)
   end
 
   # @rbs return: String

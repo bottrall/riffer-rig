@@ -1,7 +1,6 @@
 # Generated from lib/riffer/rig/runtime/turn.rb with RBS::Inline
 
 class Riffer::Rig::Runtime::Turn
-  # Per turn, so a job that starts jobs cannot keep a turn alive forever.
   MAX_JOB_CONTINUATIONS: Integer
 
   @draft: Array[String]

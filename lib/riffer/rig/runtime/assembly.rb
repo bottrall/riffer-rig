@@ -54,11 +54,8 @@ class Riffer::Rig::Runtime::Assembly
   # @rbs skills: Array[Riffer::Skills::Frontmatter]
   # @rbs return: Hash[String, Riffer::Rig::Command]
   def commands(core, skills)
-    [
-      *core,
-      *skills.map { |skill| Riffer::Rig::Commands::Skill.command(skill) },
-      *@extension_commands
-    ].to_h { |command| [command.name, command] }
+    (core + skills.map { |skill| Riffer::Rig::Commands::Skill.command(skill) } + @extension_commands)
+      .to_h { |command| [command.name, command] }
   end
 
   private
