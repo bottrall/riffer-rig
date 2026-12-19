@@ -25,9 +25,6 @@ class Riffer::Rig::Headless::Host
   # @rbs level: Symbol
   # @rbs return: void
   def notify(message = nil, level: :info)
-    # In --json the Mirror queues the Notify event onto the Runtime's stream,
-    # where the printer emits it as a line; printing here would duplicate it
-    # on stderr.
     return if @json
 
     @error.puts(message.to_s)
