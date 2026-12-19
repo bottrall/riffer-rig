@@ -56,8 +56,6 @@ module Riffer::Rig::Commands::Model
     "Use /model provider/name, with a provider from: #{Riffer::Rig::Providers.list}"
   end
 
-  # The same setup flows the Loader runs when it builds a Runtime: the
-  # provider's SDK gem, then its credentials, asked for when the host can ask.
   # @rbs ctx: Riffer::Rig::Command::Context
   # @rbs model: String
   # @rbs provider: String

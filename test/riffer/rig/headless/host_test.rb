@@ -13,7 +13,7 @@ describe Riffer::Rig::Headless::Host do
     assert_equal Set[:notify, :progress], @host.capabilities
   end
 
-  it 'keeps a notify off stderr in --json mode' do
+  it 'keeps a notify off stderr in --json mode, because the printer already emits its Notify event as a line' do
     host = Riffer::Rig::Headless::Host.new(error: @error, json: true)
 
     host.notify('heads up', level: :warning)
