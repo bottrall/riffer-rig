@@ -1,7 +1,5 @@
 # Generated from lib/riffer/rig/runtime.rb with RBS::Inline
 
-# Never renders, prints or reads the filesystem: anything a host needs is a
-# Runtime feature, so embedders get it too.
 class Riffer::Rig::Runtime
   class BusyError < StandardError
   end
@@ -49,8 +47,6 @@ class Riffer::Rig::Runtime
 
   DEFAULT_REASONING_LABEL: String
 
-  # Unlimited: riffer's own default (16) is too small for a general-purpose
-  # harness.
   DEFAULT_MAX_STEPS: Integer?
 
   @host: Riffer::Rig::Hosts::Mirror
@@ -276,16 +272,9 @@ class Riffer::Rig::Runtime
   # @rbs return: Riffer::Agent
   def successor: (String model, Riffer::Agent::Config config) -> Riffer::Agent
 
-  # The options the settings built for the starting model are provider-shaped
-  # (anthropic cache control, each provider's output limit parameter), so a
-  # switch, or a restore onto another provider's model, re-derives them; the
-  # reasoning level is provider-agnostic and travels on the config. Runs after
-  # the successor is built, so a failed build leaves the running agent's
-  # options alone; riffer reads config.model_options per request, so the swap
-  # still reaches the new agent through the shared config.
   # @rbs model: String
   # @rbs return: void
-  def rederive_options: (String model) -> void
+  def rederive_provider_options: (String model) -> void
 
   # @rbs settings: Hash[Symbol, untyped]
   # @rbs return: String?
@@ -307,8 +296,6 @@ class Riffer::Rig::Runtime
   # @rbs return: Array[Riffer::Rig::Command]
   def built_in_commands: () -> Array[Riffer::Rig::Command]
 
-  # A session that has not started yet opens with session_start(:new) on its
-  # first turn instead.
   # @rbs name: Symbol
   # @rbs event: Riffer::Rig::Events::_Event
   # @rbs return: void

@@ -10,9 +10,7 @@ module Riffer::Rig::Runtime::Head
     return unless head.is_a?(Riffer::Messages::System)
 
     sections = Riffer::Rig::Runtime::SystemPrompt.sections(head.content)
-    # Rig renders the environment into every head it opens; a system message
-    # without one is riffer's skills catalog or an older version's prompt.
-    sections if sections.key?(Riffer::Rig::Runtime::SystemPrompt::ENVIRONMENT)
+    sections if rendered_by_rig?(sections)
   end
 
   # @rbs messages: Array[Riffer::Messages::Base]
@@ -30,5 +28,13 @@ module Riffer::Rig::Runtime::Head
   # @rbs return: Hash[Symbol, String?]
   def changes(seen, current)
     (seen.keys | current.keys).reject { |name| seen[name] == current[name] }.to_h { |name| [name, current[name]] }
+  end
+
+  private
+
+  # @rbs sections: Hash[Symbol, String]
+  # @rbs return: bool
+  def rendered_by_rig?(sections)
+    sections.key?(Riffer::Rig::Runtime::SystemPrompt::ENVIRONMENT)
   end
 end

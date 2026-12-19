@@ -40,6 +40,20 @@ describe Riffer::Rig::Settings::ModelOptions do
     end
   end
 
+  describe '.reasoning_level' do
+    it 'is the level riffer accepts' do
+      assert_equal 'high', Riffer::Rig::Settings::ModelOptions.reasoning_level('high')
+    end
+
+    it 'is nil for a level riffer does not accept' do
+      assert_nil Riffer::Rig::Settings::ModelOptions.reasoning_level('turbo')
+    end
+
+    it 'is nil without a level' do
+      assert_nil Riffer::Rig::Settings::ModelOptions.reasoning_level(nil)
+    end
+  end
+
   describe '.reasoning_rejection' do
     def rejection(level)
       Riffer::Rig::Settings::ModelOptions.reasoning_rejection(level)
@@ -58,20 +72,6 @@ describe Riffer::Rig::Settings::ModelOptions do
         'turbo is not a reasoning level; riffer accepts: off low medium high xhigh max',
         rejection('turbo')
       )
-    end
-  end
-
-  describe '.reasoning_level' do
-    it 'is the level riffer accepts' do
-      assert_equal 'high', Riffer::Rig::Settings::ModelOptions.reasoning_level('high')
-    end
-
-    it 'is nil for a level riffer does not accept' do
-      assert_nil Riffer::Rig::Settings::ModelOptions.reasoning_level('turbo')
-    end
-
-    it 'is nil without a level' do
-      assert_nil Riffer::Rig::Settings::ModelOptions.reasoning_level(nil)
     end
   end
 
@@ -106,7 +106,7 @@ describe Riffer::Rig::Settings::ModelOptions do
       assert_equal({ max_tokens: 8000 }, max_tokens_options('anthropic/claude-sonnet-4-6', 8000))
     end
 
-    it 'sends the default limit to a provider that requires one' do
+    it 'sends the default limit to anthropic, because riffer otherwise sends 4096 and thinking spends from it' do
       assert_equal({ max_tokens: 64_000 }, max_tokens_options('anthropic/claude-sonnet-4-6'))
     end
 

@@ -360,11 +360,11 @@ end
 
 ```rbs
 module Riffer::Rig::Hosts::NonInteractive
-  def ask: (?String? question, ?options: Array[String]?, ?secret: bool) -> String?
+  def ask: (?String? _question, ?options: Array[String]?, ?secret: bool) -> String?
 
-  def confirm: (?String? question) -> bool
+  def confirm: (?String? _question) -> bool
 
-  def progress: (?String? label) ?{ () -> void } -> void
+  def progress: (?String? _label) ?{ () -> void } -> void
 end
 ```
 
@@ -376,7 +376,7 @@ class Riffer::Rig::Hosts::Null
 
   def capabilities: () -> Set[Symbol]
 
-  def notify: (?String? message, ?level: Symbol) -> void
+  def notify: (?String? _message, ?level: Symbol) -> void
 end
 ```
 

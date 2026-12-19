@@ -18,8 +18,6 @@ module Riffer::Rig
   # @rbs &: (::Riffer::Rig::Registrar) -> void
   # @rbs return: Riffer::Rig::Extension
   def self.extension(name, requires: nil, &)
-    # Keyed by name so reloading a file replaces its block rather than
-    # duplicating it.
     @extensions[name] = Extension.new(name, requires: requires, &)
   end
 

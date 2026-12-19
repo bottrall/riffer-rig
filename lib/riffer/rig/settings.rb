@@ -3,8 +3,6 @@
 module Riffer::Rig::Settings
   extend self
 
-  # MCP servers merge by name, whole, so a home server's headers never reach a
-  # project server's url.
   # @rbs home: Hash[Symbol, untyped]
   # @rbs project: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]

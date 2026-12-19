@@ -6,8 +6,6 @@ class Riffer::Rig::Hosts::Null
   # @rbs return: Set[Symbol]
   def capabilities: () -> Set[Symbol]
 
-  # @rbs message: String?
-  # @rbs level: Symbol
-  # @rbs return: void
-  def notify: (?String? message, ?level: Symbol) -> void
+  # @rbs (?String? _message, ?level: Symbol) -> void
+  def notify: (?String? _message, ?level: Symbol) -> void
 end

@@ -17,8 +17,6 @@ module Riffer::Rig::Support::JsonFile
     document = JSON.parse(content, symbolize_names: symbolize_names)
     document.is_a?(Hash) ? document : "#{path} does not hold a JSON object"
   rescue JSON::ParserError => e
-    # The parser's message quotes the text it stopped at, which in auth.json
-    # can be a secret, so only the position is taken from it.
     ["#{path} is not valid JSON", e.message[/line \d+ column \d+\z/]].compact.join(' at ')
   end
 
@@ -45,7 +43,6 @@ module Riffer::Rig::Support::JsonFile
   def write(path, document, mode:)
     FileUtils.mkdir_p(File.dirname(path), mode: 0o700)
     File.open(path, 'w', mode || 0o666) do |file|
-      # open applies its permissions only to a file it creates
       file.chmod(mode) if mode
       file.write(JSON.pretty_generate(document))
     end

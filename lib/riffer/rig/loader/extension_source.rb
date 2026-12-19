@@ -12,6 +12,7 @@ class Riffer::Rig::Loader::ExtensionSource
   # @rbs @host: Riffer::Rig::Hosts::_Host
   # @rbs @tracked_files: Array[String]
   # @rbs @gem_extensions: Array[Riffer::Rig::Extension]
+  # @rbs @loaded_features: Array[String]
 
   # @dynamic tracked_files
   attr_reader :tracked_files #: Array[String]
@@ -19,11 +20,13 @@ class Riffer::Rig::Loader::ExtensionSource
   # @rbs cwd: String
   # @rbs home: String
   # @rbs host: Riffer::Rig::Hosts::_Host
+  # @rbs loaded_features: Array[String]
   # @rbs return: void
-  def initialize(cwd:, home:, host:)
+  def initialize(cwd:, home:, host:, loaded_features: $LOADED_FEATURES)
     @cwd = cwd
     @home = home
     @host = host
+    @loaded_features = loaded_features
     @tracked_files = []
     @gem_extensions = []
   end
@@ -42,7 +45,7 @@ class Riffer::Rig::Loader::ExtensionSource
 
   # @rbs return: (Array[Riffer::Rig::Extension] | String)
   def rediscover
-    @tracked_files.each { |path| $LOADED_FEATURES.delete(path) }
+    @tracked_files.each { |path| @loaded_features.delete(path) }
     @tracked_files = []
     home = rig_file(home_rig_path, confirm_trust: false)
     return home if home.is_a?(String)
@@ -57,7 +60,6 @@ class Riffer::Rig::Loader::ExtensionSource
   # @rbs settings: Hash[Symbol, untyped]
   # @rbs return: Array[Riffer::Rig::Extension]
   def validated(extensions, settings)
-    # Runtime#rebuild raises on a failing extension block.
     extensions.select do |extension|
       outcome = extension.trial(settings)
       next true unless outcome.is_a?(StandardError)
@@ -147,7 +149,7 @@ class Riffer::Rig::Loader::ExtensionSource
   # @rbs return: (Array[Riffer::Rig::Extension] | String)
   def load_file(path, track:)
     before = Riffer::Rig.extensions
-    before_features = $LOADED_FEATURES.dup
+    before_features = @loaded_features.dup
     error = attempt(path)
     track_loaded(before_features, path) if track
     return "#{path} failed to load: #{error.message}" if error
@@ -168,7 +170,7 @@ class Riffer::Rig::Loader::ExtensionSource
   # @rbs path: String
   # @rbs return: void
   def track_loaded(before_features, path)
-    recorded = ($LOADED_FEATURES - before_features) + [path] #: Array[String]
+    recorded = (@loaded_features - before_features) + [path] #: Array[String]
     @tracked_files += recorded.select { |feature| local?(feature) }
   end
 

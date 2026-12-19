@@ -13,11 +13,7 @@ class ProviderStreams
     openrouter: OpenAI::Client
   }.freeze
 
-  # riffer's Bedrock provider needs the AWS SDK, which the bundle leaves out,
-  # so its streams cannot be replayed from the wire. These are the events its
-  # execute_stream emits, in its order: the finish reason at messageStop, the
-  # usage at the metadata event after it.
-  BEDROCK = {
+  HAND_WRITTEN_BEDROCK_EVENTS = {
     tool_call: [
       Riffer::StreamEvents::TextDelta.new('Let me read '),
       Riffer::StreamEvents::TextDelta.new('the file.'),
@@ -59,14 +55,10 @@ class ProviderStreams
     )
     @server.mount_proc('/') do |_request, response|
       response['Content-Type'] = 'text/event-stream'
-      # WEBrick's shutdown waits half a second on every idle keep-alive
-      # connection an SDK client leaves open.
       response.keep_alive = false
       response.body = @script
     end
     @thread = Thread.new { @server.start }
-    # A shutdown that beats the server to its accept loop is lost, and the
-    # loop then never ends.
     started.pop
   end
 
@@ -76,7 +68,7 @@ class ProviderStreams
   end
 
   def events(provider, scenario)
-    provider == :amazon_bedrock ? BEDROCK.fetch(scenario) : replay(provider, scenario)
+    provider == :amazon_bedrock ? HAND_WRITTEN_BEDROCK_EVENTS.fetch(scenario) : replay(provider, scenario)
   end
 
   private

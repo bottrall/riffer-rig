@@ -82,7 +82,7 @@ describe Riffer::Rig::Runtime::Snapshot do
       assert_predicate Riffer::Rig::Runtime::Snapshot.from_h(saved).messages.last, :reasoning?
     end
 
-    it 'drops the reasoning of a snapshot without an opened head' do
+    it 'drops the reasoning of a snapshot without the opened head that reasoning is signed under' do
       saved = snapshot(messages: [Riffer::Messages::System.new('You are riffer.'), *reasoned]).to_h
 
       refute_predicate Riffer::Rig::Runtime::Snapshot.from_h(saved).messages.last, :reasoning?

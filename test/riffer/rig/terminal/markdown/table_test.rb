@@ -36,7 +36,7 @@ describe Riffer::Rig::Terminal::Markdown::Table do
     assert_equal ['a | b │ c', '──────┼──'], lines("| a \\| b | c |\n|---|---|")
   end
 
-  it 'keeps a pipe inside a code span in its cell' do
+  it 'keeps a pipe inside a code span in its cell, unlike GFM, because models rarely escape one there' do
     assert_equal ['`a|b` │ c', '──────┼──'], lines("| `a|b` | c |\n|---|---|")
   end
 

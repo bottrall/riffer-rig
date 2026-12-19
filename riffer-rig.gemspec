@@ -12,14 +12,11 @@ Gem::Specification.new do |spec|
   spec.description = 'An interactive terminal agent (read/write/edit/bash) built on the riffer agentic framework.'
   spec.homepage = 'https://github.com/bottrall/riffer-rig'
   spec.license = 'MIT'
-  # Every Ruby that isn't end-of-life.
   spec.required_ruby_version = '>= 3.3'
   spec.metadata['rubygems_mfa_required'] = 'true'
   spec.metadata['changelog_uri'] = 'https://github.com/bottrall/riffer-rig/blob/main/CHANGELOG.md'
   spec.metadata['source_code_uri'] = spec.homepage
 
-  # sig/_private ships too: RBS skips `_`-prefixed directories when the gem's
-  # signatures are loaded as a library, so its stubs stay private.
   spec.files = Dir['lib/**/*.rb', 'exe/*', 'sig/**/*.rbs', 'docs/PUBLIC_API.md', 'README.md', 'CHANGELOG.md', 'LICENSE']
   spec.bindir = 'exe'
   spec.executables = ['riffer']

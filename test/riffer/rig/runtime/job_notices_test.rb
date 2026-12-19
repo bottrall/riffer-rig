@@ -91,7 +91,7 @@ describe Riffer::Rig::Runtime::JobNotices do
       assert_same message, notices.with_notice(message, @session)
     end
 
-    it 'appends the exits to the result' do
+    it 'appends the exits to the result, since Bedrock and Gemini reject a user message straight after a tool result' do
       @exited << completion
 
       assert_equal "listed\n\n#{Riffer::Rig::Runtime::JobEnvelope.render([completion])}",
