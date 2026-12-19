@@ -7,17 +7,6 @@ require 'webrick'
 require 'webrick/https'
 
 class McpHttpsServer
-  class Servlet < WEBrick::HTTPServlet::AbstractServlet # rubocop:disable Bottrall/NoInheritance -- WEBrick mounts servlet subclasses only
-    def initialize(server, mcp)
-      super(server)
-      @mcp = mcp
-    end
-
-    def service(request, response)
-      @mcp.handle(request, response)
-    end
-  end
-
   TOOLS = [
     {
       name: 'echo',
@@ -47,7 +36,14 @@ class McpHttpsServer
       Logger: WEBrick::Log.new(File::NULL),
       AccessLog: []
     )
-    %w[/mcp /alt].each { |path| @server.mount(path, Servlet, self) }
+    %w[/mcp /alt].each do |path|
+      @server.mount_proc(path) do |request, response|
+        status, headers, body = reply(request)
+        response.status = status
+        headers.each { |name, value| response[name] = value }
+        response.body = body
+      end
+    end
     @thread = Thread.new { @server.start }
   end
 
@@ -65,14 +61,14 @@ class McpHttpsServer
     @ca_file.close!
   end
 
-  def handle(request, response)
+  def reply(request)
     message = JSON.parse(request.body)
-    return response.status = 202 unless message.key?('id')
+    return [202, {}, ''] unless message.key?('id')
 
     case message['method']
-    when 'tools/list' then json(response, message, result: { tools: TOOLS })
-    when 'tools/call' then event_stream(response, message, result: call_tool(request, message['params']))
-    else json(response, message, error: { code: -32_601, message: "Method not found: #{message['method']}" })
+    when 'tools/list' then json(message, result: { tools: TOOLS })
+    when 'tools/call' then event_stream(message, result: call_tool(request, message['params']))
+    else json(message, error: { code: -32_601, message: "Method not found: #{message['method']}" })
     end
   end
 
@@ -100,13 +96,12 @@ class McpHttpsServer
     { content: [{ type: 'text', text: text }] }
   end
 
-  def json(response, message, **outcome)
-    response['Content-Type'] = 'application/json'
-    response.body = { jsonrpc: '2.0', id: message['id'], **outcome }.to_json
+  def json(message, **outcome)
+    [200, { 'Content-Type' => 'application/json' }, { jsonrpc: '2.0', id: message['id'], **outcome }.to_json]
   end
 
-  def event_stream(response, message, **outcome)
-    response['Content-Type'] = 'text/event-stream'
-    response.body = "event: message\ndata: #{{ jsonrpc: '2.0', id: message['id'], **outcome }.to_json}\n\n"
+  def event_stream(message, **outcome)
+    event = { jsonrpc: '2.0', id: message['id'], **outcome }.to_json
+    [200, { 'Content-Type' => 'text/event-stream' }, "event: message\ndata: #{event}\n\n"]
   end
 end
