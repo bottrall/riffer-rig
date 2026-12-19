@@ -12,16 +12,13 @@ class FramePty
   def initialize(columns:, rows:)
     @rows = rows
     @master, @slave = PTY.open
-    # The key pipeline holds the terminal in raw mode whenever a footer is up.
     @slave.raw!
     @slave.winsize = [rows, columns]
     @screen = Screen.new(rows: rows, columns: columns)
     @transcript = +''
     @mutex = Mutex.new
     @stopped = false
-    # Nothing else empties the pty, and a write blocked on a full one holds
-    # the frame's lock.
-    @reader = Thread.new { read }
+    @drainer = Thread.new { keep_draining }
   end
 
   def screen
@@ -46,8 +43,6 @@ class FramePty
     report(columns)
   end
 
-  # Nothing holds this pty as its controlling terminal, so the kernel has no
-  # process to signal about the new size.
   def report(columns, rows: @rows)
     before = transcript.bytesize
     @slave.winsize = [rows, columns]
@@ -57,14 +52,14 @@ class FramePty
 
   def close
     @stopped = true
-    @reader.join
+    @drainer.join
     @master.close
     @slave.close
   end
 
   private
 
-  def read
+  def keep_draining
     until @stopped
       @master.wait_readable(0.01)
       @mutex.synchronize { drain }

@@ -388,8 +388,7 @@ describe Riffer::Rig::Terminal::TurnBuffer do
       assert_equal 'Let me read the file.', turn.ghost
     end
 
-    it 'keeps the prose of the reply as the answer' do
-      # The mock provider ends every delta it streams with a space.
+    it 'keeps the prose of the reply as the answer, with the space the mock provider ends each delta with' do
       assert_equal 'The file is empty. ', turn.answer
     end
 

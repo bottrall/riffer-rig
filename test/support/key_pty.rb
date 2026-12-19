@@ -17,9 +17,7 @@ class KeyPty
 
   def start
     @pipeline.start
-    # Bytes typed before the reader switches the tty to raw mode would be
-    # echoed and line-buffered instead of reaching the decoder one by one.
-    wait_until { !@slave.echo? }
+    wait_until_raw
   end
 
   def type(bytes)
@@ -36,15 +34,19 @@ class KeyPty
 
   def close
     @pipeline.stop
-    release
+    close_without_stopping_the_pipeline
   end
 
-  def release
+  def close_without_stopping_the_pipeline
     @master.close
     @slave.close
   end
 
   private
+
+  def wait_until_raw
+    wait_until { !@slave.echo? }
+  end
 
   def wait_until
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + TIMEOUT_SECONDS

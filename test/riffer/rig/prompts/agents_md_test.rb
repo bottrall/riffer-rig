@@ -26,34 +26,32 @@ describe Riffer::Rig::Prompts::AgentsMd do
     File.write(@inner, 'APP_RULES')
   end
 
-  # The walk reaches the real filesystem root, so a stray AGENTS.md above the
-  # tmpdir would otherwise leak into these assertions.
-  def own_paths(cwd)
+  def paths_within_tmpdir(cwd)
     Riffer::Rig::Prompts::AgentsMd.paths(cwd).select { |path| path.start_with?(@tmp) }
   end
 
   it 'resolves a relative cwd against the process working directory' do
     File.write(@inner, 'APP_RULES')
 
-    assert_equal [@inner], Dir.chdir(@repo) { own_paths('packages/app') }
+    assert_equal [@inner], Dir.chdir(@repo) { paths_within_tmpdir('packages/app') }
   end
 
   it 'lists the global file, then every ancestor file from the outermost down to the cwd' do
     write_all
 
-    assert_equal [@global, @outer, @inner], own_paths(@cwd)
+    assert_equal [@global, @outer, @inner], paths_within_tmpdir(@cwd)
   end
 
   it 'lists the global file once when the cwd is its directory' do
     File.write(@global, 'GLOBAL_RULES')
 
-    assert_equal [@global], own_paths(File.dirname(@global))
+    assert_equal [@global], paths_within_tmpdir(File.dirname(@global))
   end
 
   it 'lists only the files that exist' do
     File.write(@outer, 'REPO_RULES')
 
-    assert_equal [@outer], own_paths(@cwd)
+    assert_equal [@outer], paths_within_tmpdir(@cwd)
   end
 
   it 'renders nothing when no file exists' do
