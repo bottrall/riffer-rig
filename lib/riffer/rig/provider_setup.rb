@@ -22,7 +22,7 @@ class Riffer::Rig::ProviderSetup
     @url = url
     @chain = chain
     @sdk = sdk && Sdk.new(name: sdk[0], requirement: sdk[1])
-    @fields = fields.freeze
+    @fields = fields.dup.freeze
     freeze
   end
 

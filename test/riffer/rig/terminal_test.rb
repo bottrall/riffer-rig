@@ -4,6 +4,7 @@ require 'test_helper'
 require 'json'
 require 'stringio'
 require_relative '../../support/host_namespace'
+require_relative '../../support/held_turns'
 require_relative '../../support/overlaid_runtime'
 require_relative '../../support/terminal_pty'
 
@@ -128,15 +129,6 @@ describe Riffer::Rig::Terminal do
         no_color: true
       )
       @status = terminal.run(open_picker: open_picker)
-    end
-  end
-
-  def hold_turns(runtime, started, release)
-    runtime.agent.provider.define_singleton_method(:stream_text) do |*args, **options, &block|
-      started << true
-      # Stands in for the provider read a cancel aborts.
-      release.pop(timeout: TerminalPty::TIMEOUT_SECONDS)
-      super(*args, **options, &block)
     end
   end
 
@@ -622,18 +614,17 @@ describe Riffer::Rig::Terminal do
 
     it 'runs two queued prompts as two turns in order' do
       runtime = nil
-      started = Queue.new
-      release = Queue.new
+      held = HeldTurns.new
       script = lambda do |pty|
         pty.type("one\r")
-        started.pop(timeout: TerminalPty::TIMEOUT_SECONDS)
+        held.await_start
         pty.type("two\r/exit\r")
         pty.await('2 queued')
-        2.times { release << true }
+        2.times { held.release }
       end
       run_on_pty(script) do |driven|
         runtime = driven
-        hold_turns(driven, started, release)
+        held.hold(driven)
       end
 
       assert_equal(%w[one two], runtime.agent.provider.calls.map { |call| call[:messages].last[:content] })
@@ -964,51 +955,49 @@ describe Riffer::Rig::Terminal do
     end
 
     it 'cancels the running turn on Ctrl-C' do
-      started = Queue.new
+      held = HeldTurns.new
       script = lambda do |pty|
         pty.type("hello\r")
-        started.pop(timeout: TerminalPty::TIMEOUT_SECONDS)
+        held.await_start
         pty.type("\u0003")
         pty.await("  interrupted\r\n")
         pty.type("/exit\r")
       end
-      output = run_on_pty(script) { |runtime| hold_turns(runtime, started, Queue.new) }
+      output = run_on_pty(script) { |runtime| held.hold(runtime) }
 
       assert_includes output, "  interrupted\r\n"
     end
 
     it 'keeps draining the queue after a cancelled turn' do
       runtime = nil
-      started = Queue.new
-      release = Queue.new
+      held = HeldTurns.new
       script = lambda do |pty|
         pty.type("hello\r")
-        started.pop(timeout: TerminalPty::TIMEOUT_SECONDS)
+        held.await_start
         pty.type("again\r/exit\r")
         pty.await('2 queued')
         pty.type("\u0003")
         pty.await("  interrupted\r\n")
-        release << true
+        held.release
       end
       run_on_pty(script) do |driven|
         runtime = driven
-        hold_turns(driven, started, release)
+        held.hold(driven)
       end
 
       assert_includes runtime.agent.provider.calls.last[:messages].last[:content], 'again'
     end
 
     it 'draws the ticker on the status line while a turn runs' do
-      started = Queue.new
-      release = Queue.new
+      held = HeldTurns.new
       script = lambda do |pty|
         pty.type("hello\r")
-        started.pop(timeout: TerminalPty::TIMEOUT_SECONDS)
+        held.await_start
         pty.await('~$0.0000')
-        release << true
+        held.release
         pty.type("/exit\r")
       end
-      output = run_on_pty(script) { |runtime| hold_turns(runtime, started, release) }
+      output = run_on_pty(script) { |runtime| held.hold(runtime) }
 
       assert_includes output, '~$0.0000'
     end
