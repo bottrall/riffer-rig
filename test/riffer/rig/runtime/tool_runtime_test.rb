@@ -12,7 +12,7 @@ describe Riffer::Rig::Runtime::ToolRuntime do
         required :text, String
       end
 
-      define_method(:call) do |context:, text:| # rubocop:disable Lint/UnusedBlockArgument -- riffer passes context: to every call
+      define_method(:call) do |text:, **|
         text == 'fail' ? error('refused') : text("echo: #{text}")
       end
     end
