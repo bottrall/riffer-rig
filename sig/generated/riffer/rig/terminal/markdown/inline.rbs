@@ -1,20 +1,13 @@
 # Generated from lib/riffer/rig/terminal/markdown/inline.rb with RBS::Inline
 
 module Riffer::Rig::Terminal::Markdown::Inline
-  # An opener with no closer is searched for one as far as its span may run,
-  # so without a ceiling a paragraph of openers costs quadratic time.
   SPAN_LIMIT: Integer
 
   CODE: Regexp
 
-  # The trailing alternative matches whatever the others don't, so the matches
-  # tile the text and a scan sees every character exactly once.
   TOKEN: Regexp
 
-  # A target is written into an OSC 8 sequence only when every byte is
-  # printable ASCII, so it cannot terminate the sequence early, and only for
-  # schemes that are safe to hand to the system opener.
-  HYPERLINK: Regexp
+  SAFE_HYPERLINK: Regexp
 
   # @rbs text: String
   # @rbs plain: bool

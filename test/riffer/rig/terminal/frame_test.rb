@@ -75,7 +75,7 @@ describe Riffer::Rig::Terminal::Frame do
       assert_equal [24, 80], Riffer::Rig::Terminal::Frame.measure(tty(80))
     end
 
-    it 'is nil when the tty reports zero columns' do
+    it 'is nil when the tty reports zero columns, as some pty wrappers do' do
       assert_nil Riffer::Rig::Terminal::Frame.measure(tty(0))
     end
 
@@ -222,7 +222,7 @@ describe Riffer::Rig::Terminal::Frame do
       assert_equal "#{empty_footer}\r\e[Jone\r\n#{empty_footer}", io.string
     end
 
-    it 'returns the carriage after every line of the content' do
+    it 'returns the carriage after every line of the content, because raw mode turns off newline translation' do
       io = tty(80)
 
       started(io).append("one\ntwo\r\n")
@@ -485,7 +485,7 @@ describe Riffer::Rig::Terminal::Frame do
       assert_operator io.string, :end_with?, "\e[J\r\n› \r\n\r\n  answer\e[2A\e[3G"
     end
 
-    it 'keeps the hint over a status set after it' do
+    it 'keeps the hint over a status set after it, because a running ticker sets one on every tick' do
       io = tty(80)
       frame = started(io)
       frame.hint('answer')
@@ -854,6 +854,14 @@ describe Riffer::Rig::Terminal::Frame do
       assert_equal "  loading…\r\e[J", io.string
     end
 
+    it 'ends loading, because the loading animation ends its thread once loading ends' do
+      frame = started(tty(80), loading: true)
+
+      frame.stop
+
+      refute_predicate frame, :loading?
+    end
+
     it 'leaves the cursor at the start of the row under the content' do
       frame = on_pty
       frame.append('one')
@@ -1031,7 +1039,7 @@ describe Riffer::Rig::Terminal::Frame do
   end
 
   describe '#footer' do
-    it 'keeps the last column free' do
+    it 'keeps the last column free, because terminals resolve the pending wrap a glyph there leaves differently' do
       io = tty(10)
 
       started(io).status('0123456789')

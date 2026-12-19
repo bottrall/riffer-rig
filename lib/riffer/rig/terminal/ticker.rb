@@ -42,8 +42,6 @@ class Riffer::Rig::Terminal::Ticker
   # @rbs event: ::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event
   # @rbs return: void
   def absorb(event)
-    # The ticker thread reads the buffer, so the buffer takes each event under
-    # the lock a frame is drawn under: no frame shows half of one.
     @mutex.synchronize do
       @buffer.absorb(event)
       case event

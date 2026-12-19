@@ -15,8 +15,8 @@ module Riffer::Rig::Terminal::StatusBar
 
   TOKEN_WIDTH: Integer
 
-  # The unit rides in the down slot's box, so the constant `tok` never shifts
-  # what follows it.
+  TOKEN_UNIT: String
+
   DOWN_WIDTH: Integer
 
   COST_WIDTH: Integer
@@ -27,10 +27,6 @@ module Riffer::Rig::Terminal::StatusBar
 
   SLOTS: Array[Symbol]
 
-  # A narrow terminal sheds whole slots from the left in this order — the
-  # reasoning level first, since it is static and recoverable via /reasoning,
-  # then the clock, then the cost, then the tokens, then the state — so the
-  # dynamic slots and the jobs count at the right edge survive longest.
   KEEP_SETS: Array[Array[Symbol]]
 
   # @rbs reasoning: String?
