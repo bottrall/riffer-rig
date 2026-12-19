@@ -15,7 +15,7 @@ class Riffer::Rig::ProviderSetup::Field
   # @rbs return: void
   def initialize(name:, env:, secret:, required:, fallback: nil)
     @name = name
-    @env = env.freeze
+    @env = env.dup.freeze
     @secret = secret
     @required = required
     @fallback = fallback

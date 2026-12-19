@@ -7,7 +7,7 @@ class Riffer::Rig::Terminal::MessageQueue
   # @rbs messages: Array[String]
   # @rbs return: void
   def initialize(messages: [])
-    @messages = messages.freeze
+    @messages = messages.dup.freeze
     freeze
   end
 
