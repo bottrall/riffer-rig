@@ -15,7 +15,7 @@ class Riffer::Rig::Terminal::TickerDisplay
 
   @mutex: Mutex
 
-  @buffer: Riffer::Rig::Terminal::TurnBuffer?
+  @buffer: Riffer::Rig::Terminal::TurnBuffer
 
   @ticker: Riffer::Rig::Terminal::Ticker?
 
@@ -42,4 +42,9 @@ class Riffer::Rig::Terminal::TickerDisplay
   # @rbs runtime: Riffer::Rig::Runtime
   # @rbs return: void
   def finish: (Riffer::Rig::Runtime runtime) -> void
+
+  private
+
+  # @rbs return: Riffer::Rig::Terminal::Ticker
+  def running_ticker: () -> Riffer::Rig::Terminal::Ticker
 end

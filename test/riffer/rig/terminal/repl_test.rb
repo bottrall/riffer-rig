@@ -204,6 +204,12 @@ describe Riffer::Rig::Terminal::Repl do
   end
 
   describe '#stop' do
+    it 'stops the console of a REPL that never started' do
+      repl.stop
+
+      assert_equal [:stop], logged
+    end
+
     it 'reads no key once it has stopped' do
       press(:ctrl_d)
       session

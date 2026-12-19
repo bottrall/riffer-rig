@@ -64,6 +64,12 @@ describe Riffer::Rig::CLI::Sessions do
   end
 
   describe '#find' do
+    it 'resumes nothing under --no-save' do
+      save('aaa')
+
+      assert_nil sessions('--no-save', '-r', 'aaa').find(@host)
+    end
+
     it 'resumes the --resume id' do
       save('aaa')
 

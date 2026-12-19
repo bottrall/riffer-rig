@@ -139,7 +139,7 @@ module Riffer::Rig::Terminal::Markdown
     content = [first[offset..].to_s, *dedent(source_lines.drop(1), offset)]
     body = lines(content, theme: theme, width: narrow(width, pad + 1), depth: depth + 1)
     lead = "#{theme.magenta(marker(first).rjust(pad))} "
-    gutter(body.empty? ? [''] : body, lead, ' ' * (pad + 1))
+    gutter(body, lead, ' ' * (pad + 1))
   end
 
   # @rbs chunk: Array[String]

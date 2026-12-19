@@ -177,14 +177,7 @@ class Riffer::Rig::ACP
       home: @home
     )
     headers = request.cwd ? loader.list : loader.list(all: true)
-    sessions = headers.map do |header|
-      ::ACP::Types::SessionInfo.new(
-        session_id: header.id,
-        cwd: header.cwd,
-        title: header.title,
-        updated_at: header.updated&.utc&.iso8601
-      )
-    end
+    sessions = headers.map { |header| Riffer::Rig::ACP::Mapper.session_info(header) }
     ::ACP::Types::ListSessionsResponse.new(sessions: sessions)
   rescue StandardError => e
     internal_error(e)

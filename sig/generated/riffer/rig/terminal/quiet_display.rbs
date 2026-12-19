@@ -7,7 +7,7 @@ class Riffer::Rig::Terminal::QuietDisplay
 
   @clock: ^() -> Float
 
-  @buffer: Riffer::Rig::Terminal::TurnBuffer?
+  @buffer: Riffer::Rig::Terminal::TurnBuffer
 
   # @rbs io: IO
   # @rbs theme: Riffer::Rig::Terminal::Theme

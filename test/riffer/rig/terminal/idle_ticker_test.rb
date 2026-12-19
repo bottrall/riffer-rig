@@ -38,6 +38,10 @@ describe Riffer::Rig::Terminal::IdleTicker do
   end
 
   describe '#stop' do
+    it 'stops a ticker that never started' do
+      assert_nil ticker.stop
+    end
+
     it 'ticks no more once it is stopped' do
       ticker.start
       await { !@frame.ticks.empty? }

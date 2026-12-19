@@ -1183,9 +1183,9 @@ describe Riffer::Rig::Terminal do
 
     it 'leaves the replaced session intact on disk' do
       run_terminal("hello\n/new\nagain\n") { |runtime| runtime.agent.provider.stub_response('Hi') }
-      replaced = session_files.min_by { |path| File.mtime(path) }
+      replaced = session_files.map { |path| File.read(path) }.find { |text| text.include?('hello') }
 
-      refute_includes File.read(replaced), 'again'
+      refute_includes replaced, 'again'
     end
 
     it 'drives the new session' do

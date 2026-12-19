@@ -820,6 +820,7 @@ describe Riffer::Rig::ACP do
         Runtime::JobNotification::MARKER
         Runtime::StopReason::INTERRUPT_CANCELLED
         Runtime::StopReason::STOPPED_WITHOUT_COMPLETING
+        Stores::Header
         VERSION
       ]
     end

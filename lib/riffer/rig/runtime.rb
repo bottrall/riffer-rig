@@ -627,20 +627,24 @@ class Riffer::Rig::Runtime
   # @rbs event: Riffer::Rig::Events::_Event
   # @rbs return: void
   def emit(event)
-    @turn&.forward(event)
+    running_turn.forward(event)
+  end
+
+  # @rbs return: Riffer::Rig::Runtime::Turn
+  def running_turn
+    @turn || raise('no turn is running')
   end
 
   # @rbs message: Riffer::Messages::Base
   # @rbs return: void
   def observe_message(message)
-    @turn&.clear_draft
+    running_turn.clear_draft
     deliver(message.is_a?(Riffer::Messages::Tool) ? @job_notices.with_notice(message, @agent.session) : message)
     interrupt_if_cancelled
-    case message
-    when Riffer::Messages::Assistant
+    if message.is_a?(Riffer::Messages::Assistant)
       @hooks.observe(:after_response, Riffer::Rig::Events::AfterResponse.new(message))
-    when Riffer::Messages::Tool
-      before_next_request if @agent.session.pending_tool_calls.last.empty?
+    elsif @agent.session.pending_tool_calls.last.empty?
+      before_next_request
     end
   end
 

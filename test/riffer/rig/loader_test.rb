@@ -356,6 +356,10 @@ describe Riffer::Rig::Loader do
         end
       end
 
+      it 'takes the reasoning keyword for a new session' do
+        assert_equal 'high', build(model: 'openai/o3', reasoning: 'high', env: { 'OPENAI_API_KEY' => 'sk' }).reasoning
+      end
+
       it 'takes the reasoning level from the settings' do
         write_settings(@home, { reasoning: 'high' })
 

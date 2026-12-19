@@ -121,7 +121,10 @@ class Riffer::Rig::CLI::Sessions
   # @rbs id: String
   # @rbs return: String?
   def saved_cwd(id)
-    header = @store&.read(id)&.first
+    store = @store
+    return unless store
+
+    header = store.read(id).first
     header.cwd if header.is_a?(Riffer::Rig::Stores::Header)
   end
 

@@ -26,7 +26,7 @@ class Riffer::Rig::Terminal::FramePrompter
   # @rbs secret: bool
   # @rbs return: String?
   def ask(question, options:, secret:)
-    asked = Riffer::Rig::Terminal::Question.lines(@theme, question, options, @frame.measure&.last)
+    asked = Riffer::Rig::Terminal::Question.lines(@theme, question, options, @frame.width)
     @frame.append(['', *asked, *(@theme.grey(HIDDEN) if secret)].join("\n"))
     editor = read(secret)
     return nil unless editor

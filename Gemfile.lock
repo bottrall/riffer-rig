@@ -171,6 +171,7 @@ GEM
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
     shellany (0.0.1)
+    simplecov (1.3.2)
     simpleidn (0.3.0)
     standardwebhooks (1.4.1)
       base64 (~> 0.3.0)
@@ -220,6 +221,7 @@ DEPENDENCIES
   rbs-inline (~> 0.14)
   riffer-rig!
   rubocop-bottrall (~> 0.4, >= 0.4.1)
+  simplecov (~> 1.3)
   steep (~> 2.1)
   webrick
 
@@ -295,6 +297,7 @@ CHECKSUMS
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
   shellany (0.0.1) sha256=0e127a9132698766d7e752e82cdac8250b6adbd09e6c0a7fbbb6f61964fedee7
+  simplecov (1.3.2) sha256=2a22ec1759f1b8db60881a2e038758956fc69ef93ed669be0bde0678de6d0e85
   simpleidn (0.3.0) sha256=12ca730bed2f3db04d11e9bfd1bca3e11fb37f55b21eb2e9793fb5814bf54d03
   standardwebhooks (1.4.1) sha256=a952d47dfddd65fd83fad9e94cac1a4a8f574a227f3435ec0a842bc1e99dd72b
   steep (2.2.0) sha256=1c403b0322050853f81433b3e9205fa8cf72e83f62d8bb5a409a5296ecdd5e17

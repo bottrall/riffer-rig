@@ -353,6 +353,9 @@ class Riffer::Rig::Runtime
   # @rbs return: void
   def emit: (Riffer::Rig::Events::_Event event) -> void
 
+  # @rbs return: Riffer::Rig::Runtime::Turn
+  def running_turn: () -> Riffer::Rig::Runtime::Turn
+
   # @rbs message: Riffer::Messages::Base
   # @rbs return: void
   def observe_message: (Riffer::Messages::Base message) -> void

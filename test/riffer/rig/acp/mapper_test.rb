@@ -382,4 +382,43 @@ describe Riffer::Rig::ACP::Mapper do
       assert_equal 'Ada', Riffer::Rig::ACP::Mapper.elicited_answer(accepted('answer' => 'Ada'))
     end
   end
+
+  describe '.session_info' do
+    def header(updated)
+      Riffer::Rig::Stores::Header.new(
+        schema_version: 1,
+        id: 'aaa',
+        cwd: '/work',
+        created_at: '2026-01-01T00:00:00Z',
+        model: 'mock/test',
+        riffer_rig_version: '0.9.0',
+        riffer_version: '0.49.0',
+        title: 'hello',
+        updated: updated
+      )
+    end
+
+    it 'leaves the update time out for a header without one' do
+      assert_nil Riffer::Rig::ACP::Mapper.session_info(header(nil)).updated_at
+    end
+
+    it 'names the session, its directory and its title' do
+      info = Riffer::Rig::ACP::Mapper.session_info(header(nil))
+
+      assert_equal %w[aaa /work hello], [info.session_id, info.cwd, info.title]
+    end
+
+    it 'gives the update time in UTC' do
+      updated = Time.new(2026, 3, 4, 10, 0, 0, '+02:00')
+
+      assert_equal '2026-03-04T08:00:00Z', Riffer::Rig::ACP::Mapper.session_info(header(updated)).updated_at
+    end
+
+    it 'leaves the header time in its own zone' do
+      updated = Time.new(2026, 3, 4, 10, 0, 0, '+02:00')
+      Riffer::Rig::ACP::Mapper.session_info(header(updated))
+
+      assert_equal 7200, updated.utc_offset
+    end
+  end
 end
