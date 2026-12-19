@@ -141,8 +141,6 @@ class Riffer::Rig::Terminal
   # @rbs open_picker: bool
   # @rbs return: Integer
   def run(open_picker: false)
-    # Ruby keeps a SIGINT inherited as ignored, but the idle prompt and the
-    # picker need the Interrupt its own handler raises.
     inherited = Signal.trap('INT', 'DEFAULT')
     begin
       run_session(open_picker)
@@ -178,8 +176,6 @@ class Riffer::Rig::Terminal
     @repl&.stop
   end
 
-  # The banner and the notices before the loop. A Ctrl-C delivered here acts
-  # as one at the idle prompt: armed, so the next one ends the session.
   # @rbs runtime: Riffer::Rig::Runtime
   # @rbs session: Riffer::Rig::Terminal::Session?
   # @rbs found: Riffer::Rig::Runtime?
@@ -199,7 +195,6 @@ class Riffer::Rig::Terminal
     nil
   end
 
-  # A Ctrl-C during the close has nothing left to act on.
   # @rbs runtime: Riffer::Rig::Runtime
   # @rbs return: void
   def close(runtime)
@@ -220,7 +215,7 @@ class Riffer::Rig::Terminal
     @renderer.notify(@sessions.missing(session&.id), :info) if session || @sessions.asked?
   end
 
-  # @rbs &build: () -> Riffer::Rig::Runtime?
+  # @rbs &: () -> Riffer::Rig::Runtime?
   # @rbs return: Riffer::Rig::Runtime?
   def build(&)
     yield
@@ -232,14 +227,14 @@ class Riffer::Rig::Terminal
     nil
   end
 
-  # @rbs &block: (String | :job_exit) -> void
+  # @rbs &: (String | :job_exit) -> void
   # @rbs return: void
   def each_entry(&)
     queued = @repl
     queued ? drain(queued, &) : repl(&)
   end
 
-  # @rbs &block: (String) -> void
+  # @rbs &: (String) -> void
   # @rbs return: void
   def repl
     loop do
@@ -263,8 +258,6 @@ class Riffer::Rig::Terminal
     end
   end
 
-  # Records a Ctrl-C for the idle prompt of the blocking loop: the first one
-  # arms the exit hint, a second one while armed ends the session.
   # @rbs return: void
   def arm_exit
     @exit_armed = true
@@ -280,7 +273,7 @@ class Riffer::Rig::Terminal
   end
 
   # @rbs queued: Riffer::Rig::Terminal::Repl
-  # @rbs &block: (String | :job_exit) -> void
+  # @rbs &: (String | :job_exit) -> void
   # @rbs return: void
   def drain(queued)
     queued.run do |entry|
@@ -296,29 +289,24 @@ class Riffer::Rig::Terminal
   # @rbs runtime: Riffer::Rig::Runtime
   # @rbs return: void
   def deliver_job_exits(runtime)
-    # An exit delivered inside a turn, or dropped with a swapped-out Runtime,
-    # leaves nothing to start one for.
     return if runtime.pending_job_exit_count.zero?
 
-    # Exits that land after the wake are taken along with the first, and those
-    # that land once the reply starts are told later in the turn, so the notice
-    # waits for the reply and counts what was taken before it.
-    taken = 0 #: Integer?
-    announce = lambda do
-      exits = taken
-      taken = nil
+    exits_before_reply = 0 #: Integer?
+    announce_once = lambda do
+      exits = exits_before_reply
+      exits_before_reply = nil
       @renderer.notice(JobExitNotice.call(exits)) if exits&.positive?
     end
     turn(runtime) do |emit|
       runtime.follow_up do |event|
         case event
-        when Riffer::Rig::Events::JobExit then taken += 1 if taken
-        when Riffer::StreamEvents::Base, Riffer::Rig::Events::TurnEnd then announce.call
+        when Riffer::Rig::Events::JobExit then exits_before_reply += 1 if exits_before_reply
+        when Riffer::StreamEvents::Base, Riffer::Rig::Events::TurnEnd then announce_once.call
         end
         emit.call(event)
       end
     ensure
-      announce.call
+      announce_once.call
     end
   end
 
@@ -377,7 +365,7 @@ class Riffer::Rig::Terminal
   def command_help(runtime, args)
     return notice(runtime, HELP_USAGE) unless args.strip.empty?
 
-    notice(runtime, Help.call([*BUILTINS, *runtime.commands]))
+    notice(runtime, Help.call(BUILTINS + runtime.commands))
   end
 
   # @rbs runtime: Riffer::Rig::Runtime
@@ -406,12 +394,10 @@ class Riffer::Rig::Terminal
   end
 
   # @rbs runtime: Riffer::Rig::Runtime
-  # @rbs &block: (^(::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void) -> void
+  # @rbs &: (^(::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void) -> void
   # @rbs return: void
   def turn(runtime, &)
-    # Runtime#cancel takes a Mutex, which Ruby refuses inside a trap handler,
-    # so the handler hands the cancel to a thread.
-    previous = Signal.trap('INT') { Thread.new { @turns.cancel(runtime) } }
+    previous = Signal.trap('INT') { cancel_outside_trap_context(runtime) }
     begin
       @turns.start(runtime)
       yield(->(event) { render(runtime, event) })
@@ -424,6 +410,12 @@ class Riffer::Rig::Terminal
   end
 
   # @rbs runtime: Riffer::Rig::Runtime
+  # @rbs return: Thread
+  def cancel_outside_trap_context(runtime)
+    Thread.new { @turns.cancel(runtime) }
+  end
+
+  # @rbs runtime: Riffer::Rig::Runtime
   # @rbs event: ::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event
   # @rbs return: void
   def render(runtime, event)
@@ -433,7 +425,6 @@ class Riffer::Rig::Terminal
     when Riffer::Rig::Events::TurnEnd
       @turns.absorb(event)
       @turns.finish(runtime)
-      # A command can prompt more than once, and each turn is shown as its own.
       @turns.start(runtime)
     else
       @turns.absorb(event)

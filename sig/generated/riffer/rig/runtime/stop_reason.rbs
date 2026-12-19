@@ -3,8 +3,6 @@
 module Riffer::Rig::Runtime::StopReason
   INTERRUPT_CANCELLED: Symbol
 
-  # Riffer's remaining stop reasons (:error, :other, :guardrail_blocked) are
-  # failures, not early stops.
   STOPPED_WITHOUT_COMPLETING: Array[Symbol]
 
   # @rbs outcome: Riffer::Agent::Outcome

@@ -25,14 +25,23 @@ class Riffer::Rig::Terminal::KeyDecoder
 
   CSI_U_ESCAPE = 27 #: Integer
 
-  # The flag's exception list keeps Enter, Tab, and Backspace legacy but not
-  # the letters sharing their C0 bytes, so Ctrl-J arrives as CSI-u while its
-  # legacy byte "\n" decodes as :newline. The table's second number is the
-  # modifier bitfield: 4 = Ctrl, 2 = Alt.
+  CSI_U_BACKSPACE = 127 #: Integer
+
+  CSI_U_SHIFT = 1 #: Integer
+
+  CSI_U_ALT = 2 #: Integer
+
+  CSI_U_CTRL = 4 #: Integer
+
   CSI_U_LEGACY_KEYS = {
-    '9;4' => :tab, '104;4' => :backspace, '105;4' => :tab, '106;4' => :newline,
-    '109;4' => :enter, '127;4' => :backspace, '127;2' => :backspace
-  }.freeze #: Hash[String, Symbol]
+    [CSI_U_TAB, CSI_U_CTRL] => :tab,
+    ['h'.ord, CSI_U_CTRL] => :backspace,
+    ['i'.ord, CSI_U_CTRL] => :tab,
+    ['j'.ord, CSI_U_CTRL] => :newline,
+    ['m'.ord, CSI_U_CTRL] => :enter,
+    [CSI_U_BACKSPACE, CSI_U_CTRL] => :backspace,
+    [CSI_U_BACKSPACE, CSI_U_ALT] => :backspace
+  }.freeze #: Hash[[Integer, Integer], Symbol]
 
   CSI_U_LETTERS = 97..122 #: Range[Integer]
 
@@ -41,6 +50,8 @@ class Riffer::Rig::Terminal::KeyDecoder
   PASTE_END = "\e[201~" #: String
 
   MAX_CHARACTER_BYTES = 4 #: Integer
+
+  PASTED_LINE_BREAK = /\r\n?/ #: Regexp
 
   # @rbs @state: Symbol
   # @rbs @sequence: String
@@ -72,13 +83,11 @@ class Riffer::Rig::Terminal::KeyDecoder
 
   # @rbs return: Array[Riffer::Rig::Terminal::Key]
   def flush
-    # An idle gap inside a paste must not end it: the rest would decode as
-    # keystrokes, and its newlines would submit.
     return [] if @state == :paste
 
     events = case @state
              when :escape then [Riffer::Rig::Terminal::Key.new(:escape)]
-             when :character then stray
+             when :character then eight_bit_meta
              else [] #: Array[Riffer::Rig::Terminal::Key]
              end
     @state = :ground
@@ -151,11 +160,9 @@ class Riffer::Rig::Terminal::KeyDecoder
   end
 
   # @rbs return: Array[Riffer::Rig::Terminal::Key]
-  def stray
+  def eight_bit_meta
     return [] unless @sequence.bytesize == 1
 
-    # xterm's 8-bit meta input sends Alt with a key as that key's byte with the
-    # high bit set, a byte UTF-8 cannot carry on its own.
     name = META_KEYS.fetch((@sequence.b.ord & 0x7f).chr, nil)
     name ? [Riffer::Rig::Terminal::Key.new(name)] : []
   end
@@ -188,7 +195,6 @@ class Riffer::Rig::Terminal::KeyDecoder
     return finish_csi(char) if code.between?(0x40, 0x7e)
 
     if code < 0x20
-      # A control byte aborts an unterminated sequence; a fresh ESC restarts.
       @state = :ground
       @sequence = +''
       return ground(char)
@@ -204,14 +210,15 @@ class Riffer::Rig::Terminal::KeyDecoder
     @state = :ground
     param, modifier = @sequence.split(/[;<]/)
     @sequence = +''
-    if final == '~'
+    case final
+    when '~'
       if param == PASTE_START
         @state = :paste
         return []
       end
 
       name = param ? TILDE_KEYS[param] : nil
-    elsif final == 'u'
+    when 'u'
       name = csi_u_key(param, modifier)
     else
       name = MODIFIED_CSI_KEYS.fetch("#{modifier}#{final}") { CSI_KEYS[final] }
@@ -219,8 +226,6 @@ class Riffer::Rig::Terminal::KeyDecoder
     name ? [Riffer::Rig::Terminal::Key.new(name)] : []
   end
 
-  # The protocol is enabled by KeyPipeline, not here; its keys must land on the
-  # names the legacy encodings produce so no chord changes when it turns on.
   # @rbs codepoint: String?
   # @rbs modifiers: String?
   # @rbs return: Symbol?
@@ -230,14 +235,14 @@ class Riffer::Rig::Terminal::KeyDecoder
     mods = 0 if mods.negative?
     return :escape if key == CSI_U_ESCAPE
     return csi_u_enter(mods) if key == CSI_U_ENTER
-    return :shift_tab if key == CSI_U_TAB && mods.allbits?(1)
+    return :shift_tab if key == CSI_U_TAB && mods.allbits?(CSI_U_SHIFT)
 
-    name = CSI_U_LEGACY_KEYS["#{key};#{mods}"]
+    name = CSI_U_LEGACY_KEYS[[key, mods]]
     return name if name
 
     letter = csi_u_letter(key)
-    return :"ctrl_#{letter}" if letter && mods.allbits?(4)
-    return :"alt_#{letter}" if letter && mods.allbits?(2)
+    return :"ctrl_#{letter}" if letter && mods.allbits?(CSI_U_CTRL)
+    return :"alt_#{letter}" if letter && mods.allbits?(CSI_U_ALT)
 
     nil
   end
@@ -245,10 +250,9 @@ class Riffer::Rig::Terminal::KeyDecoder
   # @rbs mods: Integer
   # @rbs return: Symbol
   def csi_u_enter(mods)
-    # Legacy encodes Ctrl-Enter as a bare carriage return, Shift alongside or not.
-    return :enter if mods.allbits?(4)
-    return :alt_enter if mods.allbits?(2)
-    return :shift_enter if mods.allbits?(1)
+    return :enter if mods.allbits?(CSI_U_CTRL)
+    return :alt_enter if mods.allbits?(CSI_U_ALT)
+    return :shift_enter if mods.allbits?(CSI_U_SHIFT)
 
     :enter
   end
@@ -274,8 +278,7 @@ class Riffer::Rig::Terminal::KeyDecoder
     @sequence << char
     return [] unless @sequence.end_with?(PASTE_END)
 
-    # Terminals send a pasted line break as a carriage return.
-    text = @sequence.delete_suffix(PASTE_END).force_encoding(Encoding::UTF_8).scrub('').gsub(/\r\n?/, "\n")
+    text = @sequence.delete_suffix(PASTE_END).force_encoding(Encoding::UTF_8).scrub('').gsub(PASTED_LINE_BREAK, "\n")
     @state = :ground
     @sequence = +''
     [Riffer::Rig::Terminal::Key.new(:paste, text)]

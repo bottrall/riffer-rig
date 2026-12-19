@@ -3,15 +3,12 @@
 module Riffer::Rig::Providers
   extend self
 
-  # Upstream candidate: riffer's Repository exposes no listing of extension
-  # registrations and stores no credential setups, so this registry mirrors
-  # what the provider seam registers.
   # @rbs @setups: Hash[Symbol, Riffer::Rig::ProviderSetup?]
   @setups = {} #: Hash[Symbol, Riffer::Rig::ProviderSetup?]
 
   # @rbs identifier: String | Symbol
   # @rbs setup: Riffer::Rig::ProviderSetup | Hash[Symbol, untyped]?
-  # @rbs &block: () -> singleton(::Riffer::Providers::Base)
+  # @rbs &: () -> singleton(::Riffer::Providers::Base)
   # @rbs return: void
   def register(identifier, setup: nil, &)
     ::Riffer::Providers::Repository.register(identifier, &)

@@ -13,4 +13,10 @@ module Riffer::Rig::Runtime::Head
   # @rbs current: Hash[Symbol, String]
   # @rbs return: Hash[Symbol, String?]
   def changes: (Hash[Symbol, String] seen, Hash[Symbol, String] current) -> Hash[Symbol, String?]
+
+  private
+
+  # @rbs sections: Hash[Symbol, String]
+  # @rbs return: bool
+  def rendered_by_rig?: (Hash[Symbol, String] sections) -> bool
 end

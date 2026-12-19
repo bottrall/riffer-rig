@@ -69,15 +69,13 @@ module Riffer::Rig::Credentials
       "#{" (create one at #{setup.url})" if setup.url}"
   end
 
-  # A registered extension provider has no Riffer::Config member, so the
-  # assignment stays built-ins-only.
   # @rbs identifier: String | Symbol
   # @rbs values: Hash[Symbol, String]
   # @rbs config: Riffer::Config
   # @rbs return: void
   def apply(identifier, values, config: Riffer.config)
     @applied[identifier.to_sym] = values.dup.freeze
-    return unless Riffer::Rig::ProviderSetup::TABLE.key?(identifier.to_sym)
+    return unless riffer_config_member?(identifier)
 
     provider_config = config.public_send(identifier)
     values.each { |name, value| provider_config.public_send(:"#{name}=", value) }
@@ -102,7 +100,7 @@ module Riffer::Rig::Credentials
     auth_path: PATH,
     settings_path: Riffer::Rig::Settings::File::PATH
   )
-    secret_names = setup.fields.select(&:secret).map { |field| field.name.to_s }
+    secret_names = setup.fields.filter_map { |field| field.name.to_s if field.secret }
     fields = values.transform_keys(&:to_s)
     secrets = fields.slice(*secret_names)
     plain = fields.except(*secret_names)
@@ -141,6 +139,12 @@ module Riffer::Rig::Credentials
   end
 
   private
+
+  # @rbs identifier: String | Symbol
+  # @rbs return: bool
+  def riffer_config_member?(identifier)
+    Riffer::Rig::ProviderSetup::TABLE.key?(identifier.to_sym)
+  end
 
   # @rbs identifier: String | Symbol
   # @rbs host: Riffer::Rig::Hosts::_Host

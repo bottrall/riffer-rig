@@ -2,8 +2,6 @@
 
 require 'securerandom'
 
-# Never renders, prints or reads the filesystem: anything a host needs is a
-# Runtime feature, so embedders get it too.
 class Riffer::Rig::Runtime
   class BusyError < StandardError; end
 
@@ -38,8 +36,6 @@ class Riffer::Rig::Runtime
 
   DEFAULT_REASONING_LABEL = 'default' #: String
 
-  # Unlimited: riffer's own default (16) is too small for a general-purpose
-  # harness.
   DEFAULT_MAX_STEPS = nil #: Integer?
 
   # @rbs @agent: Riffer::Agent
@@ -130,7 +126,6 @@ class Riffer::Rig::Runtime
     snapshot: nil
   )
     saved = snapshot && Riffer::Rig::Runtime::Snapshot.of(snapshot)
-    # Doubles as the snapshot id and ACP sessionId.
     @id = saved ? saved.id : ::SecureRandom.uuid_v7
     @host = Riffer::Rig::Hosts::Mirror.new(host)
     @cwd = cwd || Dir.pwd
@@ -177,7 +172,7 @@ class Riffer::Rig::Runtime
     agent = saved ? restore(saved, model, config) : build_agent(model, config)
     install(assembly, hooks, agent)
     restored = @model_override
-    rederive_options(restored) if restored && options.provider_for(restored) != options.provider_for(model)
+    rederive_provider_options(restored) if restored && options.provider_for(restored) != options.provider_for(model)
     @agent.session.on_message do |message|
       Thread.handle_interrupt(Riffer::Rig::Runtime::Abort::SHIELD) { observe_message(message) }
     end
@@ -215,7 +210,6 @@ class Riffer::Rig::Runtime
   # @rbs command: Riffer::Rig::Command
   # @rbs return: nil
   def install_command(command)
-    # Kept apart from the extensions' commands, which a rebuild replaces.
     @core_commands << command
     @commands[command.name] = command
     nil
@@ -267,10 +261,8 @@ class Riffer::Rig::Runtime
   # @rbs model: String
   # @rbs return: void
   def model=(model)
-    # Upstream candidate: riffer resolves the model Proc once, in Agent.new, so
-    # a switch rebuilds the agent over the same session and config.
     agent = successor(model, @agent.config)
-    rederive_options(model)
+    rederive_provider_options(model)
     @agent = agent
     @model_override = model
     @model_observers.each { |observer| observer.call(model) }
@@ -284,8 +276,6 @@ class Riffer::Rig::Runtime
   # @rbs level: String
   # @rbs return: void
   def reasoning=(level)
-    # Riffer's own validation raises before anything is assigned, so a level it
-    # refuses leaves both the level and the config unchanged.
     @agent.config.reasoning = level
     @reasoning = level
     @reasoning_observers.each { |observer| observer.call(level) }
@@ -428,16 +418,9 @@ class Riffer::Rig::Runtime
     agent
   end
 
-  # The options the settings built for the starting model are provider-shaped
-  # (anthropic cache control, each provider's output limit parameter), so a
-  # switch, or a restore onto another provider's model, re-derives them; the
-  # reasoning level is provider-agnostic and travels on the config. Runs after
-  # the successor is built, so a failed build leaves the running agent's
-  # options alone; riffer reads config.model_options per request, so the swap
-  # still reaches the new agent through the shared config.
   # @rbs model: String
   # @rbs return: void
-  def rederive_options(model)
+  def rederive_provider_options(model)
     options = Riffer::Rig::Settings::ModelOptions
     @model_options = options.model_options(model).merge(
       options.max_tokens_options(model, @max_tokens), options.native_options(model, @native_tools)
@@ -479,7 +462,7 @@ class Riffer::Rig::Runtime
     assembly.unknown_tools.each { |message| @host.notify(message, level: :warning) }
     @assembly = assembly
     @system_prompt = @system_prompt.with_sections(assembly.prompt_sections)
-    @commands = assembly.commands([*@core_commands, *built_in_commands], agent.context.skills&.skills&.values || [])
+    @commands = assembly.commands(@core_commands + built_in_commands, agent.context.skills&.skills&.values || [])
     @hooks = hooks
     @agent = agent
   end
@@ -494,8 +477,6 @@ class Riffer::Rig::Runtime
     ]
   end
 
-  # A session that has not started yet opens with session_start(:new) on its
-  # first turn instead.
   # @rbs name: Symbol
   # @rbs event: Riffer::Rig::Events::_Event
   # @rbs return: void
@@ -534,8 +515,6 @@ class Riffer::Rig::Runtime
 
     @job_notices.notify(@agent.session)
     stream = @agent.stream(prompt)
-    # Upstream candidate: riffer adds the prompt to the session silently, so
-    # its on_message never sees the user message a store has to keep.
     deliver(@agent.session.messages.last)
     stream
   end
@@ -554,8 +533,6 @@ class Riffer::Rig::Runtime
     @reload_check&.call(self)
     values = @system_prompt.values(self)
     seen = Riffer::Rig::Runtime::Head.seen(@agent.session.messages)
-    # Providers bind signed reasoning to everything before it, system messages
-    # included, so the head a session opens with is never rewritten.
     seen ? update_context(Riffer::Rig::Runtime::Head.changes(seen, values)) : open_head(values)
   end
 
@@ -564,7 +541,7 @@ class Riffer::Rig::Runtime
   def open_head(values)
     system = [Riffer::Messages::System.new(@system_prompt.render(values)), @agent.skills_message].compact
     conversation = @agent.session.messages.drop_while { |message| message.is_a?(Riffer::Messages::System) }
-    @agent.session.set([*system, *conversation])
+    @agent.session.set(system + conversation)
     system.each { |message| deliver(message) }
   end
 
@@ -573,8 +550,6 @@ class Riffer::Rig::Runtime
   def update_context(changes)
     return if changes.empty?
 
-    # Silent, then delivered by hand: the on_message observer interrupts a
-    # cancelled turn with a throw, and no riffer run is there to catch it.
     deliver(@agent.session.add(Riffer::Rig::Runtime::ContextUpdate.of(changes), silent: true))
   end
 
@@ -681,8 +656,6 @@ class Riffer::Rig::Runtime
   def before_next_request
     @reload_check&.call(self)
     messages = @agent.session.messages
-    # Upstream candidate: riffer has no hook between tool results and the next
-    # request, so the last tool result's on_message stands in for one.
     verdict = @hooks.before_request(messages)
     return @agent.interrupt!(verdict.reason) if verdict.is_a?(Riffer::Rig::Runtime::Blocked)
 
@@ -694,8 +667,6 @@ class Riffer::Rig::Runtime
     return unless @cancel_flag.set?
 
     @agent.session.discard_pending_tool_calls
-    # The abort is held off while a tool runs, so a cancel that lands there is
-    # honoured at the message boundary.
     @agent.interrupt!(Riffer::Rig::Runtime::StopReason::INTERRUPT_CANCELLED)
   end
 
@@ -722,8 +693,6 @@ class Riffer::Rig::Runtime
 
   # @rbs return: Array[String]
   def activated_skills
-    # Upstream candidate: Skills::Context keeps its activated list private, so
-    # the catalog is filtered through activated? instead.
     skills = @agent.context.skills
     skills ? skills.skills.keys.select { |name| skills.activated?(name) } : []
   end

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# riffer runs its before guardrails once per run, just ahead of the first
-# request; the Runtime's on_message observer covers the requests after it.
 class Riffer::Rig::Runtime::RequestGuardrail < Riffer::Guardrail
   # @rbs @hooks: Riffer::Rig::Runtime::Hooks
 

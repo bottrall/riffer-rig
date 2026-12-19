@@ -20,8 +20,6 @@ class Riffer::Rig::Terminal::Console
 
   # @rbs return: void
   def start
-    # The first tick pushes the animated line before the frame draws, so the
-    # loading row is animated from its first write.
     @loading.start
     @frame.start
     @idle.start
@@ -50,9 +48,7 @@ class Riffer::Rig::Terminal::Console
   end
 
   # @rbs return: void
-  def flush
-    # The frame flushes each line it appends.
-  end
+  def flush; end
 
   # @rbs return: bool
   def tty?
