@@ -9,7 +9,5 @@ class Riffer::Rig::Hosts::Null
   end
 
   # @rbs (?String? _message, ?level: Symbol) -> void
-  def notify(_message = nil, level: :info)
-    nil
-  end
+  def notify(_message = nil, level: :info); end
 end

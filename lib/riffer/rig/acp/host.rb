@@ -54,9 +54,9 @@ class Riffer::Rig::ACP::Host
   end
 
   # @rbs message: String?
-  # @rbs level: Symbol
+  # @rbs **: Symbol
   # @rbs return: void
-  def notify(message = nil, level: :info)
+  def notify(message = nil, **)
     update(Riffer::Rig::ACP::Mapper.notice(message.to_s))
   end
 

@@ -27,10 +27,10 @@ class AnsweringModelHost
   end
 
   # @rbs question: String?
-  # @rbs options: Array[String]?
   # @rbs secret: bool
+  # @rbs **: Array[String]?
   # @rbs return: String?
-  def ask(question = nil, options: nil, secret: false)
+  def ask(question = nil, secret: false, **)
     @asked << { question: question, secret: secret }
     @answer
   end

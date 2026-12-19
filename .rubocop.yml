@@ -30,12 +30,6 @@ Bottrall/NoMocking:
   OwnedNamespaces:
     - Riffer::Rig
 
-Lint/UnusedMethodArgument:
-  # A keyword is part of the call shape a contract fixes (a host's `notify`
-  # takes `level:`, a guardrail's `process_input` takes `context:`), and
-  # renaming an unused one to `_name` would change the keyword callers pass.
-  AllowUnusedKeywordArguments: true
-
 Style/ClassAndModuleChildren:
   Exclude:
     # The gemspec loads version.rb before riffer, so it has to nest.
