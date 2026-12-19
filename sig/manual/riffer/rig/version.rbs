@@ -1,0 +1,3 @@
+module Riffer::Rig
+  VERSION: String
+end

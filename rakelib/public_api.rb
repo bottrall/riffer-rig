@@ -32,8 +32,13 @@ module PublicApi
     list.map { |name, method_names| Entry.new(name: name, method_names: method_names) }
   end
 
-  def environment(dirs)
-    loader = RBS::EnvironmentLoader.new(core_root: nil)
+  def loader(libraries: [])
+    RBS::EnvironmentLoader.new(core_root: nil).tap do |loader|
+      libraries.each { |library| loader.add(library: library, version: nil) }
+    end
+  end
+
+  def environment(dirs, loader = loader())
     dirs.each { |dir| loader.add(path: Pathname(dir)) }
     RBS::Environment.from_loader(loader).resolve_type_names
   end

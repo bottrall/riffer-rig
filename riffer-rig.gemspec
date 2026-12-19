@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
-require_relative 'lib/riffer/rig/version'
-
 Gem::Specification.new do |spec|
   spec.name = 'riffer-rig'
-  spec.version = Riffer::Rig::VERSION
+  spec.version = File.read("#{__dir__}/lib/riffer/rig/version.rb")[/VERSION = '(.+)'/, 1]
   spec.authors = ['Jake Bottrall']
   spec.email = ['jakebottrall@gmail.com']
 
