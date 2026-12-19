@@ -1123,15 +1123,15 @@ describe Riffer::Rig::Runtime do
     end
 
     describe '#install_reload_check' do
-      def checked_runtime(seen)
+      def checked_runtime
+        seen = []
         runtime = Riffer::Rig::Runtime.new('mock/test', extensions: [@extension], tools: %w[read])
         runtime.install_reload_check(->(checked) { seen << checked })
-        runtime
+        [runtime, seen]
       end
 
       it 'runs the check with the Runtime when a turn starts' do
-        seen = []
-        runtime = checked_runtime(seen)
+        runtime, seen = checked_runtime
         runtime.agent.provider.stub_response('All done.')
         runtime.ask('go')
 
@@ -1139,8 +1139,7 @@ describe Riffer::Rig::Runtime do
       end
 
       it 'runs the check again before the request that follows the tool results' do
-        seen = []
-        runtime = checked_runtime(seen)
+        runtime, seen = checked_runtime
         runtime.agent.provider.stub_response('', tool_calls: [{ name: 'read', arguments: '{"path":"/tmp/x"}' }])
         runtime.agent.provider.stub_response('The file says hi.')
         runtime.ask('read /tmp/x')
