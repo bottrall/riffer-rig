@@ -897,6 +897,16 @@ describe Riffer::Rig::Terminal::Frame do
     end
   end
 
+  describe '#width' do
+    it 'is nothing when its io cannot be measured' do
+      assert_nil frame(StringIO.new).width
+    end
+
+    it 'is the width of its own io' do
+      assert_equal 80, frame(tty(80)).width
+    end
+  end
+
   describe '#resize' do
     it 'refits the footer when the terminal is resized' do
       frame = on_pty(columns: 40)

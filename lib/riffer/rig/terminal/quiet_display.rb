@@ -4,7 +4,7 @@ class Riffer::Rig::Terminal::QuietDisplay
   # @rbs @io: IO
   # @rbs @theme: Riffer::Rig::Terminal::Theme
   # @rbs @clock: ^() -> Float
-  # @rbs @buffer: Riffer::Rig::Terminal::TurnBuffer?
+  # @rbs @buffer: Riffer::Rig::Terminal::TurnBuffer
 
   # @rbs io: IO
   # @rbs theme: Riffer::Rig::Terminal::Theme
@@ -14,7 +14,7 @@ class Riffer::Rig::Terminal::QuietDisplay
     @io = io
     @theme = theme
     @clock = clock
-    @buffer = nil
+    @buffer = Riffer::Rig::Terminal::TurnBuffer.new(clock: clock)
   end
 
   # @rbs (Riffer::Rig::Runtime _runtime) -> void
@@ -25,7 +25,7 @@ class Riffer::Rig::Terminal::QuietDisplay
   # @rbs event: ::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event
   # @rbs return: void
   def absorb(event)
-    @buffer&.absorb(event)
+    @buffer.absorb(event)
   end
 
   # @rbs runtime: Riffer::Rig::Runtime
@@ -37,11 +37,10 @@ class Riffer::Rig::Terminal::QuietDisplay
   # @rbs runtime: Riffer::Rig::Runtime
   # @rbs return: void
   def finish(runtime)
-    buffer = @buffer
-    return unless buffer&.ended?
+    return unless @buffer.ended?
 
     width = Riffer::Rig::Terminal::Frame.measure(@io)&.last
-    @io.print(Riffer::Rig::Terminal::TurnReport.call(buffer, runtime.tally, theme: @theme, width: width))
+    @io.print(Riffer::Rig::Terminal::TurnReport.call(@buffer, runtime.tally, theme: @theme, width: width))
     @io.flush
   end
 end

@@ -60,8 +60,7 @@ class Riffer::Rig::Terminal::Repl
 
   # @rbs return: void
   def stop
-    @reader&.kill
-    @reader&.join
+    @reader&.kill&.join
     @console.stop
   end
 

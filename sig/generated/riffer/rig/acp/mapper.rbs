@@ -82,6 +82,10 @@ module Riffer::Rig::ACP::Mapper
   # @rbs return: String?
   def elicited_answer: (::ACP::Types::CreateElicitationResponse | ::ACP::RequestError response) -> String?
 
+  # @rbs header: Riffer::Rig::Stores::Header
+  # @rbs return: ::ACP::Types::SessionInfo
+  def session_info: (Riffer::Rig::Stores::Header header) -> ::ACP::Types::SessionInfo
+
   private
 
   # @rbs block: ::ACP::Types::ContentBlock::t

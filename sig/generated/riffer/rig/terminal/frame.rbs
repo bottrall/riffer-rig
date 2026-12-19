@@ -1,6 +1,19 @@
 # Generated from lib/riffer/rig/terminal/frame.rb with RBS::Inline
 
 class Riffer::Rig::Terminal::Frame
+  class Meters < Data
+    attr_reader tally(): ^() -> Riffer::Providers::TokenUsage?
+
+    attr_reader reasoning(): ^() -> String?
+
+    def self.new: (^() -> Riffer::Providers::TokenUsage? tally, ^() -> String? reasoning) -> instance
+                | (tally: ^() -> Riffer::Providers::TokenUsage?, reasoning: ^() -> String?) -> instance
+
+    def self.members: () -> [ :tally, :reasoning ]
+
+    def members: () -> [ :tally, :reasoning ]
+  end
+
   PROMPT: String
 
   PROMPT_COLUMNS: Integer
@@ -61,9 +74,7 @@ class Riffer::Rig::Terminal::Frame
 
   @loading_line: String
 
-  @tally: (^() -> Riffer::Providers::TokenUsage?)?
-
-  @reasoning: (^() -> String?)?
+  @meters: Riffer::Rig::Terminal::Frame::Meters?
 
   @now: ^() -> Time
 
@@ -148,6 +159,9 @@ class Riffer::Rig::Terminal::Frame
   # @rbs return: [Integer, Integer]?
   def measure: () -> [ Integer, Integer ]?
 
+  # @rbs return: Integer?
+  def width: () -> Integer?
+
   private
 
   # @rbs return: Thread
@@ -215,12 +229,13 @@ class Riffer::Rig::Terminal::Frame
   # @rbs return: String
   def status_line: (Integer room) -> String
 
-  # @rbs return: bool
-  def idle_bar_showing?: () -> bool
+  # @rbs return: Riffer::Rig::Terminal::Frame::Meters?
+  def idle_meters: () -> Riffer::Rig::Terminal::Frame::Meters?
 
+  # @rbs meters: Riffer::Rig::Terminal::Frame::Meters
   # @rbs room: Integer
   # @rbs return: String
-  def idle_bar: (Integer room) -> String
+  def idle_bar: (Riffer::Rig::Terminal::Frame::Meters meters, Integer room) -> String
 
   # @rbs bytes: String
   # @rbs return: void

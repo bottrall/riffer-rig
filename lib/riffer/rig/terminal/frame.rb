@@ -3,6 +3,11 @@
 require 'io/console'
 
 class Riffer::Rig::Terminal::Frame
+  Meters = Data.define(
+    :tally, #: ^() -> Riffer::Providers::TokenUsage?
+    :reasoning #: ^() -> String?
+  )
+
   PROMPT = '›' #: String
 
   PROMPT_COLUMNS = 2 #: Integer
@@ -48,8 +53,7 @@ class Riffer::Rig::Terminal::Frame
   # @rbs @active: bool
   # @rbs @loading: bool
   # @rbs @loading_line: String
-  # @rbs @tally: (^() -> Riffer::Providers::TokenUsage?)?
-  # @rbs @reasoning: (^() -> String?)?
+  # @rbs @meters: Riffer::Rig::Terminal::Frame::Meters?
   # @rbs @now: ^() -> Time
   # @rbs @mutex: Mutex
   # @rbs @previous_resize: Signal::trap_command
@@ -87,8 +91,7 @@ class Riffer::Rig::Terminal::Frame
     @active = false
     @loading = loading
     @loading_line = LOADING
-    @tally = nil
-    @reasoning = nil
+    @meters = nil
     @now = now
     @mutex = Mutex.new
     @previous_resize = nil
@@ -192,8 +195,7 @@ class Riffer::Rig::Terminal::Frame
   # @rbs return: void
   def session(tally:, reasoning:)
     @mutex.synchronize do
-      @tally = tally
-      @reasoning = reasoning
+      @meters = Meters.new(tally: tally, reasoning: reasoning)
       redraw
     end
   end
@@ -201,7 +203,7 @@ class Riffer::Rig::Terminal::Frame
   # @rbs return: void
   def idle_tick
     @mutex.synchronize do
-      redraw if idle_bar_showing?
+      redraw if idle_meters
     end
   end
 
@@ -217,7 +219,7 @@ class Riffer::Rig::Terminal::Frame
 
   # @rbs return: String?
   def reasoning
-    @mutex.synchronize { @reasoning&.call }
+    @mutex.synchronize { @meters&.then { |meters| meters.reasoning.call } }
   end
 
   # @rbs content: String
@@ -244,6 +246,11 @@ class Riffer::Rig::Terminal::Frame
   # @rbs return: [Integer, Integer]?
   def measure
     self.class.measure(@io)
+  end
+
+  # @rbs return: Integer?
+  def width
+    measure&.last
   end
 
   private
@@ -407,24 +414,23 @@ class Riffer::Rig::Terminal::Frame
   # @rbs room: Integer
   # @rbs return: String
   def status_line(room)
-    shown = idle_bar_showing? ? idle_bar([room - STATUS_INDENT.size, 0].max) : (@hint || @status)
+    meters = idle_meters
+    shown = meters ? idle_bar(meters, [room - STATUS_INDENT.size, 0].max) : (@hint || @status)
     Riffer::Rig::Terminal::Columns.head("#{STATUS_INDENT}#{shown}", room)
   end
 
-  # @rbs return: bool
-  def idle_bar_showing?
-    !@loading && @hint.nil? && @status.empty? && !@tally.nil?
+  # @rbs return: Riffer::Rig::Terminal::Frame::Meters?
+  def idle_meters
+    @meters if !@loading && @hint.nil? && @status.empty?
   end
 
+  # @rbs meters: Riffer::Rig::Terminal::Frame::Meters
   # @rbs room: Integer
   # @rbs return: String
-  def idle_bar(room)
-    tally = @tally
-    return '' unless tally
-
-    usage = tally.call
+  def idle_bar(meters, room)
+    usage = meters.tally.call
     Riffer::Rig::Terminal::StatusBar.idle(
-      reasoning: @reasoning&.call,
+      reasoning: meters.reasoning.call,
       clock: @now.call.strftime('%H:%M'),
       up_tokens: usage&.input_tokens || 0,
       down_tokens: usage&.output_tokens || 0,

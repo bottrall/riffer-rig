@@ -11,11 +11,13 @@ GEMSPEC = 'riffer-rig.gemspec'
 
 Bearings::Rake.install
 
-comma_separated_tests = ENV.delete('TEST')&.split(',')
+requested_tests = ENV.delete('TEST')&.split(',')
+whole_suite = requested_tests.nil? && !ENV.key?('TESTOPTS')
 
 Rake::TestTask.new(:test) do |t|
   t.libs << 'test' << 'lib'
-  t.test_files = FileList[*(comma_separated_tests || 'test/**/*_test.rb')]
+  t.test_files = FileList[*(requested_tests || 'test/**/*_test.rb')]
+  t.ruby_opts << '-rsupport/coverage' if whole_suite
   t.warning = false
 end
 

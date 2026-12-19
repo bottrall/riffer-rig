@@ -40,8 +40,8 @@ module Riffer::Rig::Terminal::Replay
   # @rbs width: Integer?
   # @rbs return: Riffer::Rig::Terminal::Replay::Turn?
   def turn(chunk, theme, width)
-    started = chunk.first&.recorded_time
-    ended = chunk.last&.recorded_time
+    started = chunk.first.recorded_time
+    ended = chunk.last.recorded_time
     opener, *rest = chunk.map { |entry| message(entry) }
     heading = heading(opener, theme, width)
     return nil unless started && ended && heading && rest.all?
@@ -66,9 +66,9 @@ module Riffer::Rig::Terminal::Replay
   def heading(opener, theme, width)
     case opener
     when Riffer::Rig::Runtime::JobNotification
-      exits = opener.follow_up_exits
-      notice = Riffer::Rig::Terminal::JobExitNotice.call(exits) if exits
-      "\n#{theme.grey(Riffer::Rig::Terminal::TurnReport.wrap(notice, width))}\n" if notice
+      exits = opener.follow_up_exits || raise('a replayed job notification opens a turn only with its exit count')
+      notice = Riffer::Rig::Terminal::JobExitNotice.call(exits)
+      "\n#{theme.grey(Riffer::Rig::Terminal::TurnReport.wrap(notice, width))}\n"
     when Riffer::Messages::User
       "\n#{Riffer::Rig::Terminal::Echo.call(opener.content, theme: theme, width: width)}\n"
     end

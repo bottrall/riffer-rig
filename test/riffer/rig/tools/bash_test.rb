@@ -52,6 +52,12 @@ describe Riffer::Rig::Tools::Bash do
     Riffer::Agent::Context.new(cwd: Dir.pwd, jobs: command_registry)
   end
 
+  it 'is a tool error in the background without a context' do
+    response = @tool.call(context: nil, command: 'echo hello', run_in_background: true)
+
+    assert_predicate response, :error?
+  end
+
   it 'is a tool error without a job registry in its context' do
     response = @tool.call_with_validation(context: @context, command: 'echo hello', run_in_background: true)
 

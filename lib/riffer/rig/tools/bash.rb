@@ -59,9 +59,9 @@ class Riffer::Rig::Tools::Bash < Riffer::Tool
   # @rbs return: Riffer::Tools::Response
   def spawn_job(context, command)
     jobs = context&.[](:jobs) #: Riffer::Rig::Runtime::Jobs?
-    return error('no background job registry in the context', type: :command_failed) unless jobs
+    return error('no background job registry in the context', type: :command_failed) unless context && jobs
 
-    cwd = context&.[](:cwd) #: String
+    cwd = context[:cwd] #: String
     reader, writer = IO.pipe
     pid = Process.spawn(command, chdir: cwd, pgroup: true, in: File::NULL, out: writer, err: %i[child out])
     writer.close

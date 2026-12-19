@@ -98,7 +98,7 @@ class Riffer::Rig::Terminal
       repl: repl
     )
     turns = TickerDisplay.new(frame: frame, theme: theme, peek: peek, catalog: Riffer.config.catalog, clock: clock)
-    renderer = Renderer.new(io: console, theme: theme, width: -> { frame.measure&.last })
+    renderer = Renderer.new(io: console, theme: theme, width: -> { frame.width })
     assemble(input:, renderer:, sessions:, opening:, turns:, repl:)
   end
 

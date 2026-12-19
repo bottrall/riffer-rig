@@ -199,6 +199,17 @@ module Riffer::Rig::ACP::Mapper
     answer if answer.is_a?(String)
   end
 
+  # @rbs header: Riffer::Rig::Stores::Header
+  # @rbs return: ::ACP::Types::SessionInfo
+  def session_info(header)
+    ::ACP::Types::SessionInfo.new(
+      session_id: header.id,
+      cwd: header.cwd,
+      title: header.title,
+      updated_at: header.updated&.then { |updated| updated.getutc.iso8601 }
+    )
+  end
+
   private
 
   # @rbs block: ::ACP::Types::ContentBlock::t
