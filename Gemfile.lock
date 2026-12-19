@@ -22,7 +22,7 @@ GEM
       standardwebhooks (~> 1.0)
     ast (2.4.3)
     base64 (0.3.0)
-    bearings (0.4.0)
+    bearings (0.5.0)
       kramdown (~> 2.6)
       kramdown-parser-gfm (~> 1.1)
       rouge (~> 5.1)
@@ -151,10 +151,10 @@ GEM
       parser (>= 3.3.7.2)
       prism (>= 1.7)
       racc
-    rubocop-bottrall (0.2.0)
+    rubocop-bottrall (0.3.1)
       lint_roller (~> 1.1)
       rubocop (>= 1.72, < 2)
-      rubocop-minitest (~> 0.37)
+      rubocop-minitest (~> 0.41)
       rubocop-performance (~> 1.24)
       rubocop-rake (~> 0.7)
     rubocop-minitest (0.41.0)
@@ -218,7 +218,7 @@ DEPENDENCIES
   rbs (~> 4.2)
   rbs-inline (~> 0.14)
   riffer-rig!
-  rubocop-bottrall (~> 0.1)
+  rubocop-bottrall (~> 0.3)
   steep (~> 2.1)
   webrick
 
@@ -227,7 +227,7 @@ CHECKSUMS
   anthropic (1.82.0) sha256=4226ee819e35373e18eeffd49d65fbd3cd5f1daceef0e8670254627ca3146fb0
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
-  bearings (0.4.0) sha256=f3aabbe624ef1c4695c2f12f68d195bbffecc9857090a56cc5965e17c8df8e27
+  bearings (0.5.0) sha256=b2888779a20a25c11c40a8bd7a1f87c9d88952c36f42d931bcfd1c3f91b75a78
   bigdecimal (4.1.3) sha256=61ebe1e5e559bdc3cc6f2c0ee7f427321fc838f59611c294356eb04d6e21cf66
   bundler (4.1.2) sha256=00d5414102213caaae7b4ab058d4b921a27351ac3b87acdb261817f6dccbb667
   coderay (1.1.3) sha256=dc530018a4684512f8f38143cd2a096c9f02a1fc2459edcfe534787a7fc77d4b
@@ -287,7 +287,7 @@ CHECKSUMS
   rouge (5.1.0) sha256=b77c632842ab7f5147940212f0345808cccfbce864fd5b631d7d12a35ac85452
   rubocop (1.93.0) sha256=cb675628d17fe21dfab42f84848040ca2785c22ee4df41c888bfc404f3e74684
   rubocop-ast (1.54.0) sha256=11f7cadec54e593e905b1bb78f2b28bdd4b8e13b34cb82fe49c876e3dd5008c1
-  rubocop-bottrall (0.2.0) sha256=902fb13624b9baf2d465c24dfe649a1ba72eb327ca3c7bad21ab22064bd94bf3
+  rubocop-bottrall (0.3.1) sha256=d3b4b54fa0c53676c8003fa4b123c68304a19c78963a4e6c99df2edfbf236eb3
   rubocop-minitest (0.41.0) sha256=c15bfe00134a30c8a00ce670b07ecc80440455ba277b8682cf0d515c98ee7426
   rubocop-performance (1.27.0) sha256=eeeb1374d062a368ee1c787b70eb0b0cc4b184cb1f8565f424760946146d61ce
   rubocop-rake (0.7.1) sha256=3797f2b6810c3e9df7376c26d5f44f3475eda59eb1adc38e6f62ecf027cbae4d

@@ -11,7 +11,7 @@ group :development, :test do
   gem 'anthropic', '~> 1.78'
   gem 'openai', '~> 0.103'
 
-  gem 'rubocop-bottrall', '~> 0.1', require: false
+  gem 'rubocop-bottrall', '~> 0.3', require: false
 
   gem 'rbs', '~> 4.2', require: false
   gem 'rbs-inline', '~> 0.14', require: false
