@@ -350,7 +350,7 @@ describe Riffer::Rig::Terminal::TurnReport do
     it 'leaves a user line, an answer and a stat footer in scrollback for each' do
       looked = [text('Let me look.'), reported(100, 20), *tool_run]
       answered = [text('The picker uses the registrar now.'), finish(:stop), reported(150, 30)]
-      play('refactor the picker', [*looked, *answered], seconds: 41.0, session: usage(250, 50))
+      play('refactor the picker', looked + answered, seconds: 41.0, session: usage(250, 50))
       fixed = [text('Fixed it.'), finish(:stop), reported(200, 40)]
       play('also fix the flaky test', fixed, seconds: 7.0, session: usage(450, 90))
       scrollback = [
