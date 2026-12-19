@@ -112,8 +112,7 @@ describe Riffer::Rig::Env do
     root = File.expand_path('../../..', __dir__)
 
     Dir.glob(File.join(root, '{lib,exe}', '**', '*'))
-       .select { |path| File.file?(path) && File.read(path).match?(/\bENV\b/) }
-       .map { |path| path.delete_prefix("#{root}/") }
+       .filter_map { |path| path.delete_prefix("#{root}/") if File.file?(path) && File.read(path).match?(/\bENV\b/) }
        .reject { |path| path == 'lib/riffer/rig/env.rb' }
   end
 end

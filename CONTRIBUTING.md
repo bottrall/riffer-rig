@@ -14,17 +14,18 @@ bin/setup
 
 Everything runs through `bin/`, never a tool directly.
 
-| Script                        | Does                                                                                         |
-| ----------------------------- | -------------------------------------------------------------------------------------------- |
-| `bin/setup`                   | installs dependencies on a fresh checkout                                                    |
-| `bin/test [paths]`            | runs the tests; pass files to run only those                                                 |
-| `bin/lint [--fix] [paths]`    | checks lint and formatting; `--fix` fixes what it can                                        |
-| `bin/typecheck`               | type-checks the code                                                                         |
-| `bin/generate [--watch]`      | regenerates the generated files; `--watch` keeps them current                                |
-| `bin/build`                   | builds what the repo ships                                                                   |
-| `bin/docs [--serve\|--check]` | builds the docs; `--serve` serves them, `--check` checks them                                |
-| `bin/check`                   | `bin/lint --fix`, then `bin/typecheck`, then `bin/test`: run it before calling a change done |
-| `bin/ci`                      | runs exactly what CI runs, without fixing anything: run it before you push                   |
+| Script                               | Does                                                                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `bin/setup`                          | installs dependencies on a fresh checkout                                                                                |
+| `bin/test [paths]`                   | runs the tests; pass files to run only those                                                                             |
+| `bin/lint [--fix] [paths]`           | checks lint and formatting; `--fix` fixes what it can                                                                    |
+| `bin/typecheck`                      | type-checks the code                                                                                                     |
+| `bin/generate [--watch]`             | regenerates the generated files; `--watch` keeps them current                                                            |
+| `bin/build`                          | builds what the repo ships                                                                                               |
+| `bin/docs [--serve\|--check]`        | builds the docs; `--serve` serves them, `--check` checks them                                                            |
+| `bin/suppressions [--report] [base]` | lists the lines the branch adds that suppress a lint or type check, failing if there are any; `--report` only lists them |
+| `bin/check`                          | `bin/lint --fix`, then `bin/typecheck`, then `bin/test`: run it before calling a change done                             |
+| `bin/ci`                             | runs exactly what CI runs, without fixing anything: run it before you push                                               |
 
 In a repo with both Ruby and TypeScript, each script runs the Ruby side then the TypeScript side; `--only=ruby` or `--only=ts` picks one.
 

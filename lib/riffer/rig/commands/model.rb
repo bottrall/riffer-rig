@@ -89,8 +89,7 @@ module Riffer::Rig::Commands::Model
   # @rbs settings_path: String
   # @rbs return: bool
   def credentials_ready?(ctx, model, provider, setup, env:, auth_path:, settings_path:)
-    missing = setup.fields.select(&:required)
-                   .map(&:name)
+    missing = setup.fields.filter_map { |field| field.name if field.required }
                    .reject { |name| ctx.runtime.credentials.dig(provider.to_sym, name) }
     return true if missing.empty?
 
