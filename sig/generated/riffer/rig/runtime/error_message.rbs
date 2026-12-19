@@ -10,4 +10,13 @@ module Riffer::Rig::Runtime::ErrorMessage
   # @rbs error: StandardError
   # @rbs return: String?
   def body_message: (StandardError error) -> String?
+
+  # @rbs value: top?
+  # @rbs key: Symbol
+  # @rbs return: top?
+  def field: (top? value, Symbol key) -> top?
+
+  # @rbs error: StandardError
+  # @rbs return: top?
+  def sdk_body: (StandardError error) -> top?
 end
