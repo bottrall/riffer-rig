@@ -4,8 +4,8 @@ module Riffer::Rig::Mcp::Tools
   extend self
 
   # @rbs server: String
-  # @rbs client: MCP::Client
-  # @rbs definitions: Array[MCP::Client::Tool]
+  # @rbs client: Riffer::Rig::Mcp::Tools::_ToolCaller
+  # @rbs definitions: Array[Riffer::Rig::Mcp::Tools::_ToolDefinition]
   # @rbs return: Array[singleton(Riffer::Tool)]
   def build(server, client, definitions)
     definitions.map { |definition| tool_class(server, client, definition) }
@@ -20,8 +20,8 @@ module Riffer::Rig::Mcp::Tools
   end
 
   # @rbs server: String
-  # @rbs client: MCP::Client
-  # @rbs definition: MCP::Client::Tool
+  # @rbs client: Riffer::Rig::Mcp::Tools::_ToolCaller
+  # @rbs definition: Riffer::Rig::Mcp::Tools::_ToolDefinition
   # @rbs return: singleton(Riffer::Tool)
   def tool_class(server, client, definition)
     tool = Class.new(Riffer::Tool) #: singleton(Riffer::Tool)

@@ -2,10 +2,10 @@
 
 module Riffer::Rig::Mcp::Tools
   # @rbs server: String
-  # @rbs client: MCP::Client
-  # @rbs definitions: Array[MCP::Client::Tool]
+  # @rbs client: Riffer::Rig::Mcp::Tools::_ToolCaller
+  # @rbs definitions: Array[Riffer::Rig::Mcp::Tools::_ToolDefinition]
   # @rbs return: Array[singleton(Riffer::Tool)]
-  def build: (String server, MCP::Client client, Array[MCP::Client::Tool] definitions) -> Array[singleton(Riffer::Tool)]
+  def build: (String server, Riffer::Rig::Mcp::Tools::_ToolCaller client, Array[Riffer::Rig::Mcp::Tools::_ToolDefinition] definitions) -> Array[singleton(Riffer::Tool)]
 
   private
 
@@ -14,8 +14,8 @@ module Riffer::Rig::Mcp::Tools
   def sanitize: (String component) -> String
 
   # @rbs server: String
-  # @rbs client: MCP::Client
-  # @rbs definition: MCP::Client::Tool
+  # @rbs client: Riffer::Rig::Mcp::Tools::_ToolCaller
+  # @rbs definition: Riffer::Rig::Mcp::Tools::_ToolDefinition
   # @rbs return: singleton(Riffer::Tool)
-  def tool_class: (String server, MCP::Client client, MCP::Client::Tool definition) -> singleton(Riffer::Tool)
+  def tool_class: (String server, Riffer::Rig::Mcp::Tools::_ToolCaller client, Riffer::Rig::Mcp::Tools::_ToolDefinition definition) -> singleton(Riffer::Tool)
 end
