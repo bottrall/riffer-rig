@@ -71,12 +71,10 @@ class Riffer::Rig::Terminal::Repl
   # @rbs return: String?
   def ask: (String? question, options: Array[String]?, secret: bool) -> String?
 
-  # @rbs &block: (String | :job_exit) -> void
+  # @rbs &: (String | :job_exit) -> void
   # @rbs return: void
   def run: () { (String | :job_exit) -> void } -> void
 
-  # Records a Ctrl-C for the idle prompt: the first one arms the exit hint, a
-  # second one while armed ends the session.
   # @rbs return: bool
   def arm: () -> bool
 
@@ -97,6 +95,9 @@ class Riffer::Rig::Terminal::Repl
 
   # @rbs return: void
   def wake: () -> void
+
+  # @rbs return: void
+  def press_keys_typed_behind_the_answer: () -> void
 
   # @rbs key: Riffer::Rig::Terminal::Key
   # @rbs return: void

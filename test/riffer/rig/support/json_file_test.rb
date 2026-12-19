@@ -64,7 +64,7 @@ describe Riffer::Rig::Support::JsonFile do
       end
     end
 
-    it 'leaves the text the parse stopped at out of the message' do
+    it 'leaves the text the parse stopped at out of the message, because in auth.json it can be a secret' do
       Dir.mktmpdir do |dir|
         path = json_file(dir, '{"api_key": sk-secret"}')
 

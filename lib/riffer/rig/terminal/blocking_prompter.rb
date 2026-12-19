@@ -30,7 +30,6 @@ class Riffer::Rig::Terminal::BlockingPrompter
     return @input.gets unless @input.tty?
 
     answer = @input.noecho(&:gets)
-    # noecho swallows the newline the user typed along with the secret.
     @renderer.newline
     answer
   end

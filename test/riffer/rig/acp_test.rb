@@ -190,12 +190,18 @@ describe Riffer::Rig::ACP do
     started, gate = hold_provider
     first = Thread.new { prompt(session.session_id, 'hello') }
     started.pop
-    # The client connection refuses a second stream on a session itself, so
-    # only a direct call reaches the Runtime's own refusal.
-    error = @agent.prompt(prompt_request(session.session_id, 'again'))
+    error = prompt_past_the_client_connection(session.session_id, 'again')
     gate << true
     first.join
     error
+  end
+
+  def prompt_past_the_client_connection(session_id, text)
+    @agent.prompt(prompt_request(session_id, text))
+  end
+
+  def await_earlier_notifications
+    @connection.prompt_session(prompt_request('missing', 'flush'))
   end
 
   def cancelled_prompt(session_id)
@@ -206,9 +212,7 @@ describe Riffer::Rig::ACP do
     end
     started.pop
     @connection.cancel_session(ACP::Types::CancelNotification.new(session_id: session_id))
-    # The agent handles notifications in arrival order on its reader thread,
-    # so this reply proves the cancel landed before the provider resumes.
-    @connection.prompt_session(prompt_request('missing', 'flush'))
+    await_earlier_notifications
     gate << true
     response.value
   end
@@ -264,13 +268,11 @@ describe Riffer::Rig::ACP do
   end
 
   describe '.build_runtime' do
-    it 'declares the client servers to the Runtime it builds' do
+    it 'declares the client servers to the Runtime it builds, which refuses the stdio one' do
       host = ConfirmingHost.new
       declaration = Riffer::Rig::Mcp::Declaration.new(command: File.join(@cwd, 'mcp_stub.rb'))
       Riffer::Rig::ACP.build_runtime(@cwd, host, { 'acp-build-stub' => declaration }, env: @env, home: @home).close
 
-      # riffer-rig cannot connect to a stdio server, so the Runtime's refusal is
-      # the only trace that the declaration reached it.
       assert(host.notifications.any? { |_level, message| message.include?('acp-build-stub') })
     end
   end
@@ -660,13 +662,11 @@ describe Riffer::Rig::ACP do
       assert_includes texts_of(updates), warning.content.text
     end
 
-    it 'declares the client stdio mcpServers to the Runtime it restores' do
+    it 'declares the client stdio mcpServers to the Runtime it restores, which refuses them' do
       session = save_session('first prompt')
       stub = { 'name' => 'acp-load-stub', 'command' => File.join(@cwd, 'mcp_stub.rb'), 'args' => [], 'env' => [] }
       _response, updates = load(session.session_id, mcp_servers: [stub])
 
-      # riffer-rig cannot connect to a stdio server, so the Runtime's refusal is
-      # the only trace that the declaration reached it.
       assert(texts_of(updates).any? { |text| text.include?('acp-load-stub runs over stdio') })
     end
 

@@ -1,24 +1,18 @@
 # frozen_string_literal: true
 
 module Riffer::Rig::Hosts::NonInteractive
-  # @rbs question: String?
-  # @rbs options: Array[String]?
-  # @rbs secret: bool
-  # @rbs return: String?
-  def ask(question = nil, options: nil, secret: false)
+  # @rbs (?String? _question, ?options: Array[String]?, ?secret: bool) -> String?
+  def ask(_question = nil, options: nil, secret: false)
     nil
   end
 
-  # @rbs question: String?
-  # @rbs return: bool
-  def confirm(question = nil)
+  # @rbs (?String? _question) -> bool
+  def confirm(_question = nil)
     false
   end
 
-  # @rbs label: String?
-  # @rbs &block: ? () -> void
-  # @rbs return: void
-  def progress(label = nil, &block)
+  # @rbs (?String? _label) ?{ () -> void } -> void
+  def progress(_label = nil, &block)
     block&.call
   end
 end

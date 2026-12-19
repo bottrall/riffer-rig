@@ -37,8 +37,6 @@ class Riffer::Rig::Loader::Reloader
     return runtime if !force && manual?
 
     outcome = perform(runtime)
-    # Every attempt advances the state, failed ones included, so a failure is
-    # not retried at every request.
     @file_state = file_state
     outcome
   end
@@ -72,8 +70,6 @@ class Riffer::Rig::Loader::Reloader
     runtime.rebuild(extensions: extensions, settings: settings)
     runtime
   rescue StandardError => e
-    # The automatic check runs mid-turn with nothing else to catch a raise,
-    # and a raised attempt must still advance the file state.
     notify_failure(e.message)
   end
 

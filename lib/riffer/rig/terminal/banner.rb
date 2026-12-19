@@ -99,9 +99,9 @@ module Riffer::Rig::Terminal::Banner
     room = width && (width - VALUE_COLUMN)
     session = tally && summary(tally)
     values = {
-      model: clip(model, room),
+      model: clip_front(model, room),
       reasoning: reasoning || Riffer::Rig::Runtime::DEFAULT_REASONING_LABEL,
-      cwd: clip(cwd, room),
+      cwd: clip_front(cwd, room),
       skills: skills,
       version: version,
       session: session
@@ -114,11 +114,10 @@ module Riffer::Rig::Terminal::Banner
 
   private
 
-  # The end of a path or model id is what tells it apart, so the cut takes the front.
   # @rbs value: String
   # @rbs room: Integer?
   # @rbs return: String
-  def clip(value, room)
+  def clip_front(value, room)
     return value if room.nil? || Riffer::Rig::Terminal::Columns.width(value) <= room
 
     "…#{Riffer::Rig::Terminal::Columns.tail(value, room - 1)}"

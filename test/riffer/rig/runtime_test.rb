@@ -626,7 +626,7 @@ describe Riffer::Rig::Runtime do
       assert_equal runtime.agent.session.messages.take(2), observed
     end
 
-    it 'keeps the system message of the first turn when a section changes' do
+    it 'keeps the first system message when a section changes, since providers bind signed reasoning to it' do
       calls = two_turns(branched_runtime).agent.provider.calls
 
       assert_equal calls.first[:messages].first, calls.last[:messages].first
@@ -688,7 +688,7 @@ describe Riffer::Rig::Runtime do
           required :text, String
         end
 
-        define_method(:call) { |context:, text:| text("echo: #{text}") } # rubocop:disable Lint/UnusedBlockArgument -- riffer passes context: to every call
+        define_method(:call) { |text:, **| text("echo: #{text}") }
       end
       @echo = Riffer::Rig::Extension.new('echo') { |rig| rig.tool echo }
     end
@@ -858,7 +858,7 @@ describe Riffer::Rig::Runtime do
           required :text, String
         end
 
-        define_method(:call) do |context:, text:| # rubocop:disable Lint/UnusedBlockArgument -- riffer passes context: to every call
+        define_method(:call) do |text:, **|
           ran << text
           text("echo: #{text}")
         end
@@ -1328,6 +1328,18 @@ describe Riffer::Rig::Runtime do
 
       assert_equal 'mock/test', runtime.model
     end
+
+    it 'keeps the model options when the assignment names an unknown provider' do
+      runtime = Riffer::Rig::Runtime.new('anthropic/claude-sonnet-4-6')
+      options = runtime.agent.config.model_options
+      begin
+        runtime.model = 'acme/fast'
+      rescue Riffer::ArgumentError
+        nil
+      end
+
+      assert_equal options, runtime.agent.config.model_options
+    end
   end
 
   it 're-derives its model options for the new provider on a switch' do
@@ -1389,6 +1401,17 @@ describe Riffer::Rig::Runtime do
   end
 
   describe '#reasoning=' do
+    it 'keeps the earlier level when riffer refuses the new one' do
+      runtime = Riffer::Rig::Runtime.new('openai/gpt-5', reasoning: 'low')
+      begin
+        runtime.reasoning = 'extreme'
+      rescue Riffer::ArgumentError
+        nil
+      end
+
+      assert_equal 'low', runtime.reasoning
+    end
+
     it 'carries the switched level to the agent config' do
       runtime = Riffer::Rig::Runtime.new('openai/gpt-5', reasoning: 'low')
       runtime.reasoning = 'high'
@@ -1418,25 +1441,6 @@ describe Riffer::Rig::Runtime do
       runtime.reasoning = 'high'
 
       assert_same session, runtime.agent.session
-    end
-  end
-
-  describe '#on_reasoning_change' do
-    it 'sends the switch to the subscriber' do
-      seen = []
-      runtime = Riffer::Rig::Runtime.new('mock/test')
-      runtime.on_reasoning_change { |level| seen << level }
-      runtime.reasoning = 'high'
-
-      assert_equal %w[high], seen
-    end
-
-    it 'sends nothing while no level is switched' do
-      seen = []
-      runtime = Riffer::Rig::Runtime.new('mock/test')
-      runtime.on_reasoning_change { |level| seen << level }
-
-      assert_empty seen
     end
   end
 
@@ -2032,6 +2036,25 @@ describe Riffer::Rig::Runtime do
     end
   end
 
+  describe '#on_reasoning_change' do
+    it 'sends the switch to the subscriber' do
+      seen = []
+      runtime = Riffer::Rig::Runtime.new('mock/test')
+      runtime.on_reasoning_change { |level| seen << level }
+      runtime.reasoning = 'high'
+
+      assert_equal %w[high], seen
+    end
+
+    it 'sends nothing while no level is switched' do
+      seen = []
+      runtime = Riffer::Rig::Runtime.new('mock/test')
+      runtime.on_reasoning_change { |level| seen << level }
+
+      assert_empty seen
+    end
+  end
+
   describe '#on_job_exit' do
     before do
       @runtime = Riffer::Rig::Runtime.new('mock/test')
@@ -2402,16 +2425,13 @@ describe Riffer::Rig::Runtime do
       end
 
       def request_roles(adapter, messages)
-        # Allocated because an adapter's initialize insists on its SDK, which
-        # the bundle leaves out for Bedrock and the converters never touch.
-        provider = Riffer::Providers::Repository.find(adapter).allocate
-        params = provider.send(:build_request_params, provider.send(:merge_consecutive_messages, messages), 'model', {})
+        converters_only = Riffer::Providers::Repository.find(adapter).allocate
+        params = converters_only.send(
+          :build_request_params, converters_only.send(:merge_consecutive_messages, messages), 'model', {}
+        )
         (params[:messages] || params[:contents] || params[:input]).map { |entry| entry[:role] || entry[:type] }
       end
 
-      # Bedrock and Gemini reject two turns of one role in a row, the tightest
-      # rule any adapter's API applies, so a request that alternates is valid
-      # for every one of them.
       adapters = Riffer::Providers::Repository::REPO.keys - [:mock]
       shapes = {
         'a notice on a tool result' => :exiting_mid_turn,
@@ -2419,7 +2439,7 @@ describe Riffer::Rig::Runtime do
         'a notification ahead of a prompt' => :exited_between_turns
       }
       adapters.product(shapes.to_a).each do |adapter, (shape, runtime)|
-        it "alternates roles for #{adapter} with #{shape}" do
+        it "alternates roles for #{adapter} with #{shape}, as Bedrock and Gemini require" do
           roles = request_roles(adapter, request_behind_last_reply(send(runtime)))
 
           assert_empty(roles.each_cons(2).select { |one, other| one == other })
@@ -2513,9 +2533,12 @@ describe Riffer::Rig::Runtime do
       def cancel_and_block
         lambda do |*|
           @cancelling.cancel
-          # Where an abort would land were the callback not shielded.
-          sleep(0)
+          reach_a_blocking_point
         end
+      end
+
+      def reach_a_blocking_point
+        sleep(0)
       end
 
       def cancelling_on(hook)
@@ -2570,8 +2593,8 @@ describe Riffer::Rig::Runtime do
         lambda do |yielder|
           deltas.each { |delta| yielder << Riffer::StreamEvents::TextDelta.new(delta) }
           @stalled << true
-          # Stands in for the provider's HTTP read.
-          Queue.new.pop(timeout: 5)
+          unanswered_http_read = Queue.new
+          unanswered_http_read.pop(timeout: 5)
         end
       end
 
@@ -2688,8 +2711,6 @@ describe Riffer::Rig::Runtime do
   describe '#tally' do
     before do
       @riffer_config = Riffer.config
-      # Riffer's providers price usage from the global Riffer.config, so the
-      # tests swap in a fresh one rather than leak the catalog into other tests.
       Riffer.instance_variable_set(:@config, Riffer::Config.new)
       Riffer.config.catalog_files = [catalog_file]
     end

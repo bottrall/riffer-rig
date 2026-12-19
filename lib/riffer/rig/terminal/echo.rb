@@ -19,7 +19,6 @@ module Riffer::Rig::Terminal::Echo
   # @rbs return: String
   def pictured(prompt)
     prompt.gsub("\t", Riffer::Rig::Terminal::Markdown::TAB).split(/\r?\n/).map do |line|
-      # A pasted prompt can carry control characters the terminal would act on.
       line.tr(Riffer::Rig::Terminal::LineEditor::CONTROLS, Riffer::Rig::Terminal::LineEditor::CONTROL_PICTURES)
     end.join("\n")
   end

@@ -10,14 +10,10 @@ class TerminalPty
     pty = new(columns: columns)
     runner = Thread.current
     returned = Queue.new
-    # The terminal keeps the calling thread, where a Ctrl-C's Interrupt is
-    # raised.
     typist = Thread.new do
       script.call(pty)
       returned.pop(timeout: TIMEOUT_SECONDS) || raise('the terminal was still running after its script')
     rescue StandardError => e
-      # A terminal left waiting for keys would hang the suite, and a turn in
-      # flight rescues anything that is a StandardError.
       runner.raise(Minitest::Assertion, e.message)
     end
     begin
@@ -38,18 +34,15 @@ class TerminalPty
     @slave.winsize = [rows, columns]
     @written = +''
     @mutex = Mutex.new
-    # Nothing else empties the pty, and a full one would block the writer.
-    @reader = Thread.new { read }
+    @drainer = Thread.new { keep_draining }
   end
 
   def type(bytes)
-    # The key pipeline only sees keys typed once it holds the tty in raw mode.
     wait_until('the tty never went raw') { !@slave.echo? }
     @master.write(bytes)
   end
 
-  def feed(bytes)
-    # A blocking read finds a line typed ahead of it in the tty's own buffer.
+  def type_ahead(bytes)
     @master.write(bytes)
   end
 
@@ -63,14 +56,14 @@ class TerminalPty
 
   def close
     @slave.close
-    @reader.join
+    @drainer.join
     @master.close
     written
   end
 
   private
 
-  def read
+  def keep_draining
     loop do
       chunk = @master.readpartial(65_536).force_encoding(Encoding::UTF_8)
       @mutex.synchronize { @written << chunk }

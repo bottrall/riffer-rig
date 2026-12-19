@@ -54,7 +54,6 @@ class RecordingStore
   end
 end
 
-# Proves the Loader picks by the header's `updated`, not by position.
 class ReversedStore
   def initialize(store)
     @store = store

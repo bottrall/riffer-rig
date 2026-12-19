@@ -63,7 +63,7 @@ class Riffer::Rig::Registrar
 
   # @rbs name: String
   # @rbs description: String
-  # @rbs &block: (Riffer::Rig::Command::Context) -> void
+  # @rbs &: (Riffer::Rig::Command::Context) -> void
   # @rbs return: void
   def command(name, description:, &)
     @commands[name] = Riffer::Rig::Command.new(name, description: description, extension: @extension.to_sym, &)
@@ -100,7 +100,7 @@ class Riffer::Rig::Registrar
 
   # @rbs prefix: String | Symbol
   # @rbs setup: Riffer::Rig::ProviderSetup | Hash[Symbol, untyped]?
-  # @rbs &block: () -> singleton(::Riffer::Providers::Base)
+  # @rbs &: () -> singleton(::Riffer::Providers::Base)
   # @rbs return: void
   def provider(prefix, setup: nil, &)
     Riffer::Rig::Providers.register(prefix, setup:, &)

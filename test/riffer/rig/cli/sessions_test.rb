@@ -208,9 +208,8 @@ describe Riffer::Rig::CLI::Sessions do
     end
 
     it 'breaks an mtime tie by id' do
-      # The store globs by directory, so these come back as bbb, aaa.
-      save('bbb', cwd: '/first')
-      save('aaa', cwd: '/second')
+      save('bbb', cwd: '/globbed-first')
+      save('aaa', cwd: '/globbed-second')
 
       assert_equal %w[aaa bbb], sessions.list(@host, all: true).map(&:id)
     end

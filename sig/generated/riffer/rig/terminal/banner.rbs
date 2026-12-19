@@ -55,11 +55,10 @@ module Riffer::Rig::Terminal::Banner
 
   private
 
-  # The end of a path or model id is what tells it apart, so the cut takes the front.
   # @rbs value: String
   # @rbs room: Integer?
   # @rbs return: String
-  def clip: (String value, Integer? room) -> String
+  def clip_front: (String value, Integer? room) -> String
 
   # @rbs usage: Riffer::Providers::TokenUsage
   # @rbs return: String
