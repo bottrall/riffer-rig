@@ -3,6 +3,8 @@
 module Riffer::Rig::Terminal::Help
   POINTER: String
 
+  COLUMN_GAP: String
+
   # @rbs commands: Array[Riffer::Rig::Terminal::Autocomplete::_Entry]
   # @rbs return: String
   def call: (Array[Riffer::Rig::Terminal::Autocomplete::_Entry] commands) -> String
