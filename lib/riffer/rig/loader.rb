@@ -139,10 +139,7 @@ class Riffer::Rig::Loader
   # @rbs options: Riffer::Rig::Loader::Options
   # @rbs return: Riffer::Rig::Runtime?
   def continue(options = Options.new)
-    store = @store
-    return nil unless store
-
-    latest = store.list(cwd: @cwd).max_by { |header| header.updated || Time.at(0) }
+    latest = list.first #: Riffer::Rig::Stores::Header?
     return nil unless latest
 
     resume(latest.id, options)
@@ -177,7 +174,8 @@ class Riffer::Rig::Loader
     store = @store
     return [] unless store
 
-    all ? store.list : store.list(cwd: @cwd)
+    headers = all ? store.list : store.list(cwd: @cwd)
+    headers.sort_by { |header| [-(header.updated || Time.at(0)).to_f, header.id] }
   end
 
   # @rbs id: String
