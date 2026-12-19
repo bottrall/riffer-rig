@@ -377,7 +377,7 @@ class Riffer::Rig::Terminal
   def command_help(runtime, args)
     return notice(runtime, HELP_USAGE) unless args.strip.empty?
 
-    notice(runtime, Help.call([*BUILTINS, *runtime.commands]))
+    notice(runtime, Help.call(BUILTINS + runtime.commands))
   end
 
   # @rbs runtime: Riffer::Rig::Runtime

@@ -69,16 +69,20 @@ class Riffer::Rig::Runtime::JobLog
   # @rbs file: File
   # @rbs return: void
   def copy(file)
-    loop do
-      chunk = @output.readpartial(CHUNK_BYTES)
+    while (chunk = next_chunk)
       compact(file) if file.size + chunk.bytesize > MAX_BYTES
       file.write(chunk)
     end
-  rescue IOError
-    # The output ended, or close shut the pipe under the read.
   ensure
     @output.close
     file.close
+  end
+
+  # @rbs return: String?
+  def next_chunk
+    @output.readpartial(CHUNK_BYTES)
+  rescue IOError
+    nil
   end
 
   # @rbs file: File

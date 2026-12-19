@@ -1,7 +1,5 @@
 # Generated from lib/riffer/rig/acp.rb with RBS::Inline
 
-# The ACP tier: Runtime events reach the client only through this adapter's
-# mapping, so nothing else in rig may translate an event into an ACP type.
 class Riffer::Rig::ACP
   AGENT_NAME: String
 
@@ -85,15 +83,10 @@ class Riffer::Rig::ACP
   # @rbs return: (::ACP::Types::ListSessionsResponse | ::ACP::RequestError)
   def list_sessions: (::ACP::Types::ListSessionsRequest request) -> (::ACP::Types::ListSessionsResponse | ::ACP::RequestError)
 
-  # Runs on the transport's reader thread, so it asks the turn to stop and
-  # never waits for it.
   # @rbs notification: ::ACP::Types::CancelNotification
   # @rbs return: void
   def cancel: (::ACP::Types::CancelNotification notification) -> void
 
-  # Runs after the session/new reply, so the client knows the id before any
-  # update for it arrives: the build-time notifies flush here, then the
-  # commands go out.
   # @rbs response: ::ACP::Types::NewSessionResponse
   # @rbs return: void
   def session_created: (::ACP::Types::NewSessionResponse response) -> void

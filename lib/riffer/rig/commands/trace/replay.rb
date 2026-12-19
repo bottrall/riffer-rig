@@ -8,9 +8,7 @@ module Riffer::Rig::Commands::Trace::Replay
   UNSTAMPED = ' ' * 12 #: String
   LABEL_WIDTH = 8
 
-  # Prompts, prose and tool arguments are replayed verbatim, and hosts print
-  # command output raw: anything but tabs and newlines could drive a terminal.
-  CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/ #: Regexp
+  TERMINAL_CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/ #: Regexp
 
   # @rbs entries: Array[Riffer::Rig::Stores::entry]
   # @rbs return: Array[String]
@@ -79,7 +77,7 @@ module Riffer::Rig::Commands::Trace::Replay
   # @rbs text: String
   # @rbs return: String
   def line(time, label, text)
-    "#{time ? time.strftime(TIME_FORMAT) : UNSTAMPED}  #{label.ljust(LABEL_WIDTH)}  #{text.gsub(CONTROL, '')}"
+    "#{time ? time.strftime(TIME_FORMAT) : UNSTAMPED}  #{label.ljust(LABEL_WIDTH)}  #{text.gsub(TERMINAL_CONTROL, '')}"
   end
 
   # @rbs text: String
