@@ -29,6 +29,14 @@ describe 'rakelib/public_api.rb' do
     end
   end
 
+  describe '.loader' do
+    it 'loads the signatures of each library it names' do
+      with_riffer = PublicApi.environment([sig], PublicApi.loader(libraries: %w[riffer]))
+
+      assert with_riffer.class_decls.key?(RBS::TypeName.parse('::Riffer::Tool'))
+    end
+  end
+
   describe '.environment' do
     it 'loads the declarations in every directory' do
       assert env.class_decls.key?(RBS::TypeName.parse('::Shop::Order'))

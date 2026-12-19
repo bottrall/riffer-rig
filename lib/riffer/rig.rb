@@ -2,11 +2,9 @@
 
 require 'zeitwerk'
 require 'riffer'
-require_relative 'rig/version'
 
 loader = Zeitwerk::Loader.for_gem_extension(Riffer)
-loader.ignore("#{__dir__}/rig/version.rb")
-loader.inflector.inflect('acp' => 'ACP', 'cli' => 'CLI', 'sdk' => 'SDK', 'jsonl' => 'JSONL')
+loader.inflector.inflect('acp' => 'ACP', 'cli' => 'CLI', 'sdk' => 'SDK', 'jsonl' => 'JSONL', 'version' => 'VERSION')
 loader.setup
 
 module Riffer::Rig

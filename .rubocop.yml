@@ -29,8 +29,3 @@ Bottrall/NoMocking:
   # The gem's own code, which tests fake by injection rather than patching.
   OwnedNamespaces:
     - Riffer::Rig
-
-Style/ClassAndModuleChildren:
-  Exclude:
-    # The gemspec loads version.rb before riffer, so it has to nest.
-    - "lib/riffer/rig/version.rb"
