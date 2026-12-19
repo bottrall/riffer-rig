@@ -102,7 +102,7 @@ class Riffer::Rig::Terminal::Repl
     end
   end
 
-  # @rbs &block: (String | :job_exit) -> void
+  # @rbs &: (String | :job_exit) -> void
   # @rbs return: void
   def run
     while (entry = take)
@@ -210,7 +210,7 @@ class Riffer::Rig::Terminal::Repl
       close if @completion.editor.text.empty?
       @completion
     else
-      @completion.over([*@builtins, *(@runtime&.commands || [])]).press(key)
+      @completion.over(@builtins + (@runtime&.commands || [])).press(key)
     end
   end
 

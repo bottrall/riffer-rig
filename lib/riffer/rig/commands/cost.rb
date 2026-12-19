@@ -22,7 +22,7 @@ module Riffer::Rig::Commands::Cost
     session = ctx.runtime.tally
     return ctx.say(NO_USAGE) unless session
 
-    breakdown = turns(ctx.runtime.agent.session.messages).each_with_index.map do |turn, index|
+    breakdown = turns(ctx.runtime.agent.session.messages).map.with_index do |turn, index|
       line("turn #{index + 1}", Riffer::Rig::Runtime::Usage.sum(turn))
     end
     ctx.say([line('session', session), *breakdown].join("\n"))
