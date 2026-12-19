@@ -36,15 +36,12 @@ module Riffer::Rig::Terminal::Columns
 
   private
 
-  # gsub without a block enumerates its matches as Strings, where scan types
-  # each one as String | Array.
   # @rbs text: String
   # @rbs return: Array[String]
   def tokens(text)
     text.gsub(TOKEN).to_a
   end
 
-  # Styles survive past the cut so a clipped span still reaches its reset.
   # @rbs tokens: Array[String]
   # @rbs columns: Integer
   # @rbs return: Array[String]

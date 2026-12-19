@@ -219,6 +219,14 @@ describe Riffer::Rig::Tools::Bash do
     assert_equal "#{'x' * limit}\n[output truncated to #{limit} bytes]", response.content
   end
 
+  it 'marks truncated output whose cut falls in trailing whitespace' do
+    limit = Riffer::Rig::Tools::Bash::MAX_OUTPUT_BYTES
+    command = "head -c #{limit} /dev/zero | tr '\\0' x; head -c 20000 /dev/zero | tr '\\0' '\\n'; echo skipped"
+    response = @tool.call(context: @context, command: command)
+
+    assert_equal "#{'x' * limit}\n[output truncated to #{limit} bytes]", response.content
+  end
+
   it 'keeps the timeout marker after truncated output' do
     response = @tool.call(context: @context, command: 'yes', timeout_ms: 200)
 

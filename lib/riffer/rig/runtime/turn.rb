@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class Riffer::Rig::Runtime::Turn
-  # Per turn, so a job that starts jobs cannot keep a turn alive forever.
   MAX_JOB_CONTINUATIONS = 5 #: Integer
 
   # @rbs @yielder: Enumerator::Yielder
@@ -58,8 +57,6 @@ class Riffer::Rig::Runtime::Turn
   # @rbs return: void
   def forward(event)
     @yielder << event
-    # Mid-turn notifies (a failing hook, a blocked request) reach the stream
-    # next to the event that raised them, not at the next turn.
     drain
   end
 
@@ -94,9 +91,6 @@ class Riffer::Rig::Runtime::Turn
   # @rbs return: bool
   def steps_left?(response)
     max_steps = @agent.call.config.max_steps
-    # Upstream candidate: riffer counts a run's steps from the last user-class
-    # message, so a continuation cannot be handed what the turn has left and
-    # starts on the full limit.
     max_steps.nil? || response.steps < max_steps
   end
 
@@ -120,12 +114,8 @@ class Riffer::Rig::Runtime::Turn
   # @rbs return: Riffer::Agent::Response
   def aborted
     session = @agent.call.session
-    # The abort unwinds riffer's run loop from outside, so what riffer does for
-    # an interrupt it raises itself is done here.
     session.discard_pending_tool_calls
     text = @draft.join
-    # Silent, then delivered by hand: the on_message observer interrupts a
-    # cancelled turn with a throw, and riffer's catch is gone by now.
     @deliver.call(session.add(Riffer::Messages::Assistant.new(text), silent: true)) if text.match?(/\S/)
     cancelled = Riffer::Rig::Runtime::StopReason::INTERRUPT_CANCELLED
     pass_through(Riffer::StreamEvents::Interrupt.new(reason: cancelled))

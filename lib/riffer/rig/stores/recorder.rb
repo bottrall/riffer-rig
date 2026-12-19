@@ -46,8 +46,6 @@ class Riffer::Rig::Stores::Recorder
   # @rbs message: Riffer::Messages::Base
   # @rbs return: void
   def message(message)
-    # A harness message is no prompt to title the session from, so it waits for
-    # the header like any other entry that lands before one.
     write_header(message) unless @header_written || harness?(message)
     record(Riffer::Rig::Stores::MessageEntry.new(message: message.to_h, recorded_at: stamp))
   end
@@ -64,9 +62,6 @@ class Riffer::Rig::Stores::Recorder
     record(Riffer::Rig::Stores::ReasoningEntry.new(reasoning: level, recorded_at: stamp))
   end
 
-  # The extension rides the build as its last extension, so its :stream hook
-  # sees the model's skill activations. Per build, unlike the extensions in
-  # the process registry: the hook closes over this build's recorder.
   # @rbs recorder: Riffer::Rig::Stores::Recorder
   # @rbs return: Riffer::Rig::Extension
   def self.extension(recorder)
@@ -103,7 +98,6 @@ class Riffer::Rig::Stores::Recorder
   # @rbs return: void
   def write_header(message)
     @header_written = true
-    # A resumed session appends to the file its first run wrote, header and all.
     @store.append(runtime.id, header_entry(message)) unless @resumed
     @pending.each { |entry| @store.append(runtime.id, entry) }
     @pending.clear
@@ -128,7 +122,6 @@ class Riffer::Rig::Stores::Recorder
   def stamp
     now = @clock.now
     last = @last_recorded_at
-    # A wall clock can step backwards; the entries of one session never do.
     @last_recorded_at = last && last > now ? last : now
     Riffer::Rig::Stores::Timestamp.dump(@last_recorded_at)
   end
@@ -145,8 +138,6 @@ class Riffer::Rig::Stores::Recorder
     content.lines.first.to_s.strip
   end
 
-  # The recorder is built before the Runtime it records; every entry arrives
-  # after attach, so the runtime is always there by then.
   # @rbs return: Riffer::Rig::Runtime
   def runtime
     @runtime || raise(StandardError, 'Recorder used before attach')

@@ -59,10 +59,9 @@ describe Riffer::Rig::Tools::Bash::KillGroup do
         writer.close
         reader.gets
         host.kill_group(@pid)
+        every_writer_exited = reader.wait_readable(5)
 
-        # The pipe reaches end of file only once every process holding its write
-        # end has exited, the backgrounded sleep included.
-        assert reader.wait_readable(5)
+        assert every_writer_exited
       end
     end
 

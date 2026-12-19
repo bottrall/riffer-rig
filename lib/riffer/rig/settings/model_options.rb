@@ -5,19 +5,10 @@ module Riffer::Rig::Settings::ModelOptions
 
   MODEL_STRING = %r{\A(?<provider>[^/\s]+)/\S+\z} #: Regexp
 
-  # Upstream candidate: riffer's Anthropic, OpenAI and Azure OpenAI classes read
-  # the web_search option and OpenRouter passes unknown options through to its
-  # API, but the provider seam cannot yet answer which provider takes which
-  # option, so rig keeps the mapping until it can. Mock consumes web_search, so
-  # tests and embedders can exercise the switches.
   NATIVE_TOOLS_BY_PROVIDER = {
     web_search: { anthropic: true, openai: true, azure_openai: true, mock: true }.freeze
   }.freeze #: Hash[Symbol, Hash[Symbol, bool]]
 
-  # Upstream candidate: riffer passes model_options to each provider's API
-  # unchanged, so rig names every provider's own output limit parameter until
-  # riffer accepts a provider-neutral option and translates it, as it does for
-  # reasoning.
   MAX_TOKENS_PARAMETERS = {
     anthropic: %i[max_tokens].freeze,
     openai: %i[max_output_tokens].freeze,
@@ -28,9 +19,6 @@ module Riffer::Rig::Settings::ModelOptions
     mock: %i[max_tokens].freeze
   }.freeze #: Hash[Symbol, Array[Symbol]]
 
-  # Every other provider's API falls back to the model's own limit, but riffer's
-  # Anthropic provider sends 4096 unless told otherwise, and thinking spends
-  # from that same budget.
   MAX_TOKENS_REQUIRED = %i[anthropic].freeze #: Array[Symbol]
 
   DEFAULT_MAX_TOKENS = 64_000
@@ -91,8 +79,6 @@ module Riffer::Rig::Settings::ModelOptions
   def native_options(model, switches)
     provider = provider_for(model)&.to_sym
     switches.filter_map do |tool, switch|
-      # Dropped silently: a switch is an on/off setting, so what the agent can
-      # do follows the current provider.
       next unless provider && NATIVE_TOOLS_BY_PROVIDER[tool]&.key?(provider)
 
       [tool, switch]

@@ -19,9 +19,6 @@ class Riffer::Rig::Mcp::Declaration
   # @rbs env: Hash[String, String]
   # @rbs return: void
   def initialize(url: nil, headers: {}, auth: {}, command: nil, args: [], env: {})
-    # Raised inside the extension's rig.mcp call, so a declaration without
-    # exactly one transport fails that extension alone and never reaches the
-    # Runtime.
     raise ArgumentError, 'a declaration takes a url or a command, not both' if url && command
     raise ArgumentError, 'a declaration takes a url or a command' unless url || command
 

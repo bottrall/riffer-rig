@@ -3,8 +3,6 @@
 module Riffer::Rig::Terminal::Markdown
   extend self
 
-  # Tabs and newlines are the only control characters that survive: the source
-  # is model output, and anything else here could drive the terminal.
   CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/ #: Regexp
 
   TAB = '    ' #: String
@@ -15,12 +13,8 @@ module Riffer::Rig::Terminal::Markdown
 
   FLUSH_ITEM = /\A(?<marker>#{Blocks::MARKER})(?: +|\z)/ #: Regexp
 
-  # Quotes and lists render by recursion, so without a ceiling a single line of
-  # quote marks could exhaust the stack.
   NESTING_LIMIT = 16 #: Integer
 
-  # Every row is padded to the header, so without a ceiling one wide header
-  # costs a cell per column on every row. A row's pipes bound its cells.
   COLUMN_LIMIT = 32 #: Integer
 
   # @rbs source: String
@@ -72,7 +66,6 @@ module Riffer::Rig::Terminal::Markdown
   # @rbs styles: Array[Symbol]
   # @rbs return: Array[String]
   def flow(text, theme:, width:, styles: [])
-    # The Wrapper only folds spaces when it has a width to wrap to.
     spans = Inline.parse(text.squeeze(' ').strip, plain: !theme.enabled, styles: styles)
     Flow.lines(spans, theme: theme, width: width)
   end
@@ -83,7 +76,6 @@ module Riffer::Rig::Terminal::Markdown
   # @rbs return: Array[String]
   def heading(line, theme:, width:)
     title = line[Blocks::HEADING, :title].to_s
-    # Without colour the marks are all that tells a heading from a paragraph.
     text = theme.enabled ? title : "#{line[Blocks::HEADING, :marks]} #{title}"
     flow(text, theme: theme, width: width, styles: [:heading])
   end
@@ -99,9 +91,6 @@ module Riffer::Rig::Terminal::Markdown
     closed = Blocks.closing(opening[Blocks::FENCE, :fence].to_s).match?(chunk.fetch(-1))
     code = (closed ? chunk[1...-1] : chunk.drop(1)) || []
     limit = narrow(width, 2)
-    # The Wrapper folds the runs of spaces inside a line, which would destroy
-    # code's alignment, so a long code line is cut at the width instead of
-    # wrapped through it.
     pieces = dedent(code, indent).flat_map do |row|
       limit && row.length > limit ? row.chars.each_slice(limit).map(&:join) : [row]
     end

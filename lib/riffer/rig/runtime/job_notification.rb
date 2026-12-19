@@ -19,7 +19,6 @@ class Riffer::Rig::Runtime::JobNotification < Riffer::Messages::User
   # @rbs follow_up_exits: Integer?
   # @rbs return: void
   def initialize(content, id: nil, files: [], follow_up_exits: nil)
-    # riffer's User#+ rebuilds a message of the same class with its files.
     super(content, id: id, files: files)
     @follow_up_exits = follow_up_exits
   end

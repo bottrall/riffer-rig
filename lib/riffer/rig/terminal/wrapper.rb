@@ -23,9 +23,6 @@ class Riffer::Rig::Terminal::Wrapper
     *terminated, last = "#{@line}#{text}".split(/\r?\n/, -1)
     pending = last.to_s
     *overflow, tail = wrap(pending)
-    # A cut leaves the pending line starting on a word, so the whitespace at a
-    # wrap boundary is never mistaken for the indentation of a new line.
-    # Verbatim wrap is lossless, so tail already carries that whitespace there.
     remainder = @verbatim ? tail.to_s : "#{tail}#{pending[/\s*\z/]}"
     @line = overflow.empty? ? pending : remainder
     [*terminated.map { |line| blank?(line) ? "\n" : indented(wrap(line)) }, indented(overflow)].join
