@@ -3,4 +3,17 @@
 
 module Riffer::Rig::Mcp::Tools
   extend ::Riffer::Rig::Mcp::Tools
+
+  # The parts of the mcp gem's MCP::Client and MCP::Client::Tool that Tools
+  # uses. The gem ships no signatures, and a project that installs this one
+  # doesn't load the stub in sig/_private.
+  interface _ToolCaller
+    def call_tool: (?name: String?, ?arguments: Hash[Symbol, untyped]?) -> Hash[String, untyped]
+  end
+
+  interface _ToolDefinition
+    def name: () -> String
+    def description: () -> String?
+    def input_schema: () -> Hash[String, untyped]
+  end
 end
