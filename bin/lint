@@ -56,20 +56,6 @@ ruby_surface() {
   fi
 }
 
-bottrall_includes() {
-  if [[ ! -f .rubocop.yml ]]; then return 0; fi
-  awk '
-    /^[ \t]*#/ { next }
-    /^[^ \t]/ { cop = /^Bottrall\/[A-Za-z]+:/ ? substr($0, 1, index($0, ":") - 1) : "" }
-    cop != "" && /(^|[ \t{,])Include[ \t]*:/ {
-      print ".rubocop.yml:" NR ": " cop " sets Include:, which replaces the files the cop picks itself: " \
-        "delete it, and list any file the cop must skip under its Exclude:"
-      found = 1
-    }
-    END { exit found }
-  ' .rubocop.yml
-}
-
 ts_surface() {
   local tracked linted skipped
   tracked=$(unignored_files) || return
@@ -90,10 +76,7 @@ run_ruby() {
   local cmd=(bundle exec rake lint)
   if ((${#opts[@]})); then cmd+=("RUBOCOP_OPTS=${opts[*]}"); fi
   "${cmd[@]}" || status=$?
-  if ! ((${#PATHS[@]})); then
-    ruby_surface || status=$?
-    bottrall_includes || status=$?
-  fi
+  if ! ((${#PATHS[@]})); then ruby_surface || status=$?; fi
   return "$status"
 }
 
@@ -109,4 +92,11 @@ run_ts() {
   return "$status"
 }
 
-run_stacks "${STACKS[@]}"
+lint_and_check_suppressions() {
+  local status=0
+  run_stacks "${STACKS[@]}" || status=$?
+  if ! ((${#PATHS[@]})); then bin/suppressions || status=$?; fi
+  return "$status"
+}
+
+lint_and_check_suppressions
