@@ -279,8 +279,8 @@ class Riffer::Rig::Terminal::Frame
     shown, row, column = input_rows
     above = [@height - shown.size - 3, 0].max
     palette = palette_rows([above, PALETTE_ROWS].min)
-    spacer = SPACER if @height >= shown.size + 3
-    lead = [*spacer, *peek_rows([above - palette.size, PEEK_ROWS].min), *palette]
+    spacer = @height >= shown.size + 3 ? [SPACER] : [] #: Array[String]
+    lead = spacer + peek_rows([above - palette.size, PEEK_ROWS].min) + palette
     write("#{before}#{lead.join}#{footer(shown, row, column)}")
     @rows_above = lead.size + row
   end
@@ -312,7 +312,7 @@ class Riffer::Rig::Terminal::Frame
     first = [completion.index - limit + 1, 0].max
     shown = completion.matches.drop(first).first(limit)
     width = Riffer::Rig::Terminal::Help.width(shown)
-    shown.each_with_index.map do |command, offset|
+    shown.map.with_index do |command, offset|
       palette_row(command, width, chosen: first + offset == completion.index)
     end
   end
@@ -348,7 +348,7 @@ class Riffer::Rig::Terminal::Frame
     last = shown.last
     chip = chip(typing, Riffer::Rig::Terminal::Columns.width(last))
     shown[-1] = chip.empty? ? last : "#{last}#{' ' * (typing - Riffer::Rig::Terminal::Columns.width(last) - Riffer::Rig::Terminal::Columns.width(chip))}#{chip}"
-    prompted = shown.each_with_index.map do |line, offset|
+    prompted = shown.map.with_index do |line, offset|
       if (first + offset).zero?
         "#{@theme.pink(PROMPT)} #{line}"
       else

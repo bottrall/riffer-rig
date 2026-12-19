@@ -37,7 +37,7 @@ module Riffer::Rig::Terminal::Markdown::Table
   def grid(chunk, theme)
     header, _divider, *body = chunk.map { |line| cells(line) }
     columns = header.to_a.size
-    [header.to_a, *body].each_with_index.map do |row, index|
+    [header.to_a, *body].map.with_index do |row, index|
       styles = index.zero? ? [:bold] : [] #: Array[Symbol]
       Array.new(columns) do |column|
         Riffer::Rig::Terminal::Markdown::Inline.parse(row.fetch(column, ''), plain: !theme.enabled, styles: styles)

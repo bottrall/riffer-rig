@@ -164,7 +164,7 @@ module Riffer::Rig::Terminal::Markdown
   # @rbs rest: String
   # @rbs return: Array[String]
   def gutter(rows, lead, rest = lead)
-    rows.each_with_index.map { |row, index| "#{index.zero? ? lead : rest}#{row}".rstrip }
+    rows.map.with_index { |row, index| "#{index.zero? ? lead : rest}#{row}".rstrip }
   end
 
   # @rbs width: Integer?

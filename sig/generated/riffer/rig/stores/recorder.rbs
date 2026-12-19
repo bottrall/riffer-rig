@@ -43,9 +43,6 @@ class Riffer::Rig::Stores::Recorder
   # @rbs return: void
   def switched_reasoning: (String level) -> void
 
-  # The extension rides the build as its last extension, so its :stream hook
-  # sees the model's skill activations. Per build, unlike the extensions in
-  # the process registry: the hook closes over this build's recorder.
   # @rbs recorder: Riffer::Rig::Stores::Recorder
   # @rbs return: Riffer::Rig::Extension
   def self.extension: (Riffer::Rig::Stores::Recorder recorder) -> Riffer::Rig::Extension
@@ -79,8 +76,6 @@ class Riffer::Rig::Stores::Recorder
   # @rbs return: String
   def one_line: (String content) -> String
 
-  # The recorder is built before the Runtime it records; every entry arrives
-  # after attach, so the runtime is always there by then.
   # @rbs return: Riffer::Rig::Runtime
   def runtime: () -> Riffer::Rig::Runtime
 end

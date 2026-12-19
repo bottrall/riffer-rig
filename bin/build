@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# Builds what the repo ships: the gem through `rake build`, and the Vite production bundle.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh
 source bin/lib/stack.sh
 
-parse_args no-paths -- "$@"
-select_stacks "" # no paths, so no router
+parse_args ONLY PATHS FLAGS no-paths -- "$@"
+select_stacks STACKS RUBY_PATHS TS_PATHS "$ONLY" ""
+require_one_stack_for_flags "${#STACKS[@]}" ${FLAGS[@]+"${FLAGS[@]}"}
 
 run_ruby() {
-  if ! has_rake_task build; then
+  local rake_tasks
+  rake_tasks=$(list_rake_tasks)
+  if ! has_rake_task build "$rake_tasks"; then
     skip_stack "no rake build task"
     return 0
   fi
   bundle exec rake build ${FLAGS[@]+"${FLAGS[@]}"}
 }
 
-# One vite.config builds the app; a repo with several bundles names one
-# vite.<name>.config per bundle instead, and each is built in turn.
 run_ts() {
   local config configs=()
   if has_vite_config; then

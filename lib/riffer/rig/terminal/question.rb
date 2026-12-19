@@ -15,7 +15,8 @@ module Riffer::Rig::Terminal::Question
       lead = "#{' ' * INDENT}#{theme.magenta("#{number}.")} "
       hang(lead, option, Riffer::Rig::Terminal::Columns.width(lead), width)
     end
-    [question].compact.flat_map { |text| hang('', text, INDENT, width) } + numbered
+    asked = question ? hang('', question, INDENT, width) : [] #: Array[String]
+    asked + numbered
   end
 
   private

@@ -119,7 +119,7 @@ module Riffer::Rig::Terminal::TurnReport
   def usage_segments(usage)
     return [] unless usage
 
-    [*tokens(usage), *cost(usage)]
+    tokens(usage) + cost(usage)
   end
 
   # @rbs session: Riffer::Providers::TokenUsage?

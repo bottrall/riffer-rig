@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# shellcheck source=lib/stack.sh
+source bin/lib/stack.sh
+
+MARKERS='rubocop:disable|rubocop:todo|steep:ignore|oxlint-disable|eslint-disable|@ts-expect-error|@ts-ignore'
+FILES_THAT_ONLY_NAME_MARKERS=(':(exclude)*.md' ':(exclude)bin/suppressions')
+
+status_when_found=1
+base=""
+for arg in "$@"; do
+  case $arg in
+    --report) status_when_found=0 ;;
+    -*) fail "unknown argument $arg; takes --report and a base to compare against" ;;
+    *)
+      if [[ -n $base ]]; then fail "takes one base at most to compare against"; fi
+      base=$arg
+      ;;
+  esac
+done
+
+if [[ -z $base ]]; then
+  git rev-parse --verify origin/main >/dev/null 2>&1 || not_applicable "no origin/main to compare against"
+  base=origin/main
+fi
+
+found=$(
+  git diff --no-color --no-ext-diff --no-prefix --unified=0 "$base...HEAD" -- . \
+    "${FILES_THAT_ONLY_NAME_MARKERS[@]}" |
+    awk -v markers="$MARKERS" '
+      /^diff / { in_hunk = 0; next }
+      !in_hunk && /^\+\+\+ / { path = substr($0, 5); next }
+      /^@@ / {
+        in_hunk = 1
+        match($0, /\+[0-9]+/)
+        line_number = substr($0, RSTART + 1, RLENGTH - 1)
+        next
+      }
+      in_hunk && /^\+/ {
+        if (substr($0, 2) ~ markers) print path ":" line_number ":" substr($0, 2)
+        line_number++
+      }
+    '
+)
+
+if [[ -z $found ]]; then exit 0; fi
+echo "$found"
+echo "$SCRIPT: CI fails on these until the PR carries the suppression-approved label, which only the owner applies" >&2
+exit "$status_when_found"
