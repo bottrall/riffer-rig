@@ -109,7 +109,7 @@ class Riffer::Rig::Terminal::Repl
     end
   end
 
-  # @rbs &block: (String | :job_exit) -> void
+  # @rbs &: (String | :job_exit) -> void
   # @rbs return: void
   def run
     while (entry = take)
@@ -226,7 +226,7 @@ class Riffer::Rig::Terminal::Repl
       @completion
     else
       # A /reload, /new or /resume changes the commands between keys.
-      @completion.over([*@builtins, *(@runtime&.commands || [])]).press(key)
+      @completion.over(@builtins + (@runtime&.commands || [])).press(key)
     end
   end
 

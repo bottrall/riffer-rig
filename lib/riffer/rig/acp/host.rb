@@ -26,8 +26,6 @@ class Riffer::Rig::ACP::Host
     @lock = Mutex.new
   end
 
-  # A request to the client names its session, so nothing can be relayed
-  # until the agent sets the id.
   # @rbs return: Set[Symbol]
   def capabilities
     @session_id ? CAPABILITIES : BUILDING_CAPABILITIES
@@ -39,8 +37,6 @@ class Riffer::Rig::ACP::Host
   # @rbs return: String?
   def ask(question = nil, options: nil, secret: false)
     id = @session_id
-    # ACP forbids asking for a secret in a form elicitation, and rig serves no
-    # URL for the URL mode to open.
     return super unless id && !secret
     return elicit(id, question.to_s) unless options
 
@@ -67,8 +63,6 @@ class Riffer::Rig::ACP::Host
   # @rbs update: ::ACP::Types::SessionUpdate::t
   # @rbs return: void
   def update(update)
-    # A job's exit reaches here on the job's own thread, racing session_id= for
-    # the buffer.
     @lock.synchronize do
       id = @session_id
       id ? @client.update(id, update) : @buffered << update
@@ -83,10 +77,6 @@ class Riffer::Rig::ACP::Host
     block&.call
   end
 
-  # Session updates name their session, and acp-sdk runs session_created after
-  # the session/new reply so the client knows the id before any update for it
-  # arrives — that is why the build-time notifies wait for this, not for the
-  # Runtime's construction to end.
   # @rbs id: String
   # @rbs return: void
   def session_id=(id)
@@ -104,15 +94,12 @@ class Riffer::Rig::ACP::Host
   # @rbs options: Array[::ACP::Types::PermissionOption]
   # @rbs return: String?
   def permit(id, question, options)
-    # An adopting connection can replace @client while the question is out, and
-    # only the client that was asked knows the tool call to close.
-    client = @client
-    # A permission request must name a tool call, and a host question has none.
-    call_id = SecureRandom.uuid
-    client.update(id, Riffer::Rig::ACP::Mapper.permission_call(call_id, question))
-    request = Riffer::Rig::ACP::Mapper.permission_request(id, call_id, question, options)
-    selected = Riffer::Rig::ACP::Mapper.selected_option(client.request_permission(request))
-    client.update(id, Riffer::Rig::ACP::Mapper.permission_done(call_id, selected))
+    asked_client = @client
+    question_call_id = SecureRandom.uuid
+    asked_client.update(id, Riffer::Rig::ACP::Mapper.permission_call(question_call_id, question))
+    request = Riffer::Rig::ACP::Mapper.permission_request(id, question_call_id, question, options)
+    selected = Riffer::Rig::ACP::Mapper.selected_option(asked_client.request_permission(request))
+    asked_client.update(id, Riffer::Rig::ACP::Mapper.permission_done(question_call_id, selected))
     selected
   end
 

@@ -7,8 +7,6 @@ require_relative '../../support/host_namespace'
 require_relative '../../support/overlaid_runtime'
 require_relative '../../support/terminal_pty'
 
-# Delegates to the real sessions collaborator and hands each built Runtime to
-# the block, so tests can stub the provider before the REPL reads a prompt.
 class PreparedSessions
   def initialize(sessions, overlay: nil, &prepare)
     @sessions = sessions
@@ -83,9 +81,7 @@ describe Riffer::Rig::Terminal do
     )
   end
 
-  # Sessions whose `asked?` raises: the opening consults it alone, so a raise
-  # there stands in for a Ctrl-C delivered in the banner.
-  def interrupting_sessions
+  def sessions_interrupted_in_the_banner
     sessions = cli_sessions
     sessions.define_singleton_method(:asked?) { raise Interrupt }
     sessions
@@ -134,7 +130,6 @@ describe Riffer::Rig::Terminal do
   def hold_turns(runtime, started, release)
     runtime.agent.provider.define_singleton_method(:stream_text) do |*args, **options, &block|
       started << true
-      # Stands in for the provider read a cancel aborts.
       release.pop(timeout: TerminalPty::TIMEOUT_SECONDS)
       super(*args, **options, &block)
     end
@@ -150,12 +145,12 @@ describe Riffer::Rig::Terminal do
   def run_with_interrupter(input)
     run_terminal(input) do |runtime|
       fired = false
+      unanswered_provider_read = Queue.new
       runtime.agent.provider.define_singleton_method(:stream_text) do |*args, **options, &block|
         unless fired
           fired = true
           Process.kill('INT', Process.pid)
-          # Stands in for the provider read the cancel aborts.
-          Queue.new.pop(timeout: 5)
+          unanswered_provider_read.pop(timeout: 5)
         end
         super(*args, **options, &block)
       end
@@ -183,7 +178,7 @@ describe Riffer::Rig::Terminal do
 
   def seed_session(title, cwd: @cwd, updated: Time.now)
     runtime = seed_runtime(cwd)
-    runtime.prompt(title) { |event| event } # the turn only runs when its events are consumed
+    runtime.ask(title)
     runtime.close
     path = session_file_for(title, cwd: cwd)
     File.utime(updated, updated, path)
@@ -213,7 +208,6 @@ describe Riffer::Rig::Terminal do
   end
 
   def history
-    # The seeded turns are stamped by the wall clock as they run.
     first = '› what is in notes\.txt\?\r\n\r\n  The file is empty\.\r\n\r\n  2 steps · \d\d:\d\d · ↑250 · ↓50\r\n'
     second = '› also fix the flaky test\r\n\r\n  Fixed it\.\r\n\r\n  1 step · \d\d:\d\d · ↑200 · ↓40\r\n'
     /\r\n#{first}\r\n#{second}/
@@ -263,6 +257,12 @@ describe Riffer::Rig::Terminal do
     input
   end
 
+  def cancel_and_await_the_prompt_back(pty)
+    cleared = pty.written.scan("› \r\n").size
+    pty.type("\u0003")
+    pty.await("› \r\n", count: cleared + 1)
+  end
+
   it 'references no Riffer::Rig constant outside the public host API' do
     assert_empty rig_constants_outside('Terminal') - %w[
       Command::INVOCATION
@@ -295,7 +295,7 @@ describe Riffer::Rig::Terminal do
     end
 
     it 'runs the blocking loop when the terminal reports no width' do
-      output = run_on_pty(->(pty) { pty.feed("/exit\r") }, columns: 0)
+      output = run_on_pty(->(pty) { pty.type_ahead("/exit\r") }, columns: 0)
 
       refute_includes output, Riffer::Rig::Terminal::KeyPipeline::BRACKETED_PASTE_ON
     end
@@ -437,7 +437,7 @@ describe Riffer::Rig::Terminal do
   end
 
   it 'arms the exit when a Ctrl-C lands in the opening' do
-    assert_includes run_terminal("\n", sessions: interrupting_sessions), 'Press Ctrl-C again to exit.'
+    assert_includes run_terminal("\n", sessions: sessions_interrupted_in_the_banner), 'Press Ctrl-C again to exit.'
   end
 
   it 'arms the exit when a Ctrl-C escapes a turn' do
@@ -522,7 +522,7 @@ describe Riffer::Rig::Terminal do
         pty.await(Riffer::Rig::Terminal::EXIT_HINT)
         pty.type("\u0003")
       end
-      run_on_pty(script, sessions: interrupting_sessions)
+      run_on_pty(script, sessions: sessions_interrupted_in_the_banner)
 
       assert_equal 0, @status
     end
@@ -871,9 +871,9 @@ describe Riffer::Rig::Terminal do
     end
 
     it 'exits on a second Ctrl-C at the prompt' do
+      session_up = 'type /help for commands, /exit to quit'
       script = lambda do |pty|
-        # Before the session is up, a Ctrl-C abandons its build instead.
-        pty.await('type /help for commands, /exit to quit')
+        pty.await(session_up)
         pty.type("\u0003")
         pty.await(Riffer::Rig::Terminal::EXIT_HINT)
         pty.type("\u0003")
@@ -920,10 +920,7 @@ describe Riffer::Rig::Terminal do
         pty.await(Riffer::Rig::Terminal::FramePrompter::HINT)
         pty.type('x')
         pty.await('› x')
-        cleared = pty.written.scan("› \r\n").size
-        pty.type("\u0003")
-        # Keys typed before the picker has let go of them would be its own.
-        pty.await("› \r\n", count: cleared + 1)
+        cancel_and_await_the_prompt_back(pty)
         pty.type("again\r/exit\r")
       end
       run_on_pty(script) { |driven| runtime ||= driven }
@@ -1028,7 +1025,6 @@ describe Riffer::Rig::Terminal do
         runtime.agent.provider.define_singleton_method(:execute_stream) do |_params, yielder|
           yielder << Riffer::StreamEvents::TextDelta.new('Half a sen')
           stalled << true
-          # Stands in for the provider's HTTP read.
           release.pop(timeout: TerminalPty::TIMEOUT_SECONDS)
         end
       end
@@ -1072,10 +1068,7 @@ describe Riffer::Rig::Terminal do
           pty.await('who?')
           pty.type('x')
           pty.await('› x')
-          cleared = pty.written.scan("› \r\n").size
-          pty.type("\u0003")
-          # Keys typed before the question has let go of them would be its own.
-          pty.await("› \r\n", count: cleared + 1)
+          cancel_and_await_the_prompt_back(pty)
           pty.type("jake\r/exit\r")
         end
         output = run_on_pty(script) { |driven| runtime ||= driven }
@@ -1095,15 +1088,14 @@ describe Riffer::Rig::Terminal do
           provider = runtime.agent.provider
           provider.stub_response('Reading.', tool_calls: [{ name: 'read', arguments: '{"path":"notes.txt"}' }])
           requests = 0
+          unanswered_provider_read = Queue.new
           provider.define_singleton_method(:stream_text) do |*args, **options, &block|
             requests += 1
             if requests == 1
-              # A project rig.rb that appears mid-turn is asked about before the next request.
               FileUtils.mkdir_p(File.dirname(rig))
               File.write(rig, '')
             else
-              # Stands in for the provider read the cancel aborts.
-              Queue.new.pop(timeout: TerminalPty::TIMEOUT_SECONDS)
+              unanswered_provider_read.pop(timeout: TerminalPty::TIMEOUT_SECONDS)
             end
             super(*args, **options, &block)
           end

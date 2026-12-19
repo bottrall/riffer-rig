@@ -14,8 +14,6 @@ class Riffer::Rig::Terminal::JobCounter
   # @rbs runtime: Riffer::Rig::Runtime
   # @rbs return: void
   def watch(runtime)
-    # Nothing announces a job starting; the tool result of the call that
-    # started it is the first message recorded after it.
     runtime.on_message { refresh(runtime) }
     runtime.on_job_exit { refresh(runtime) }
     refresh(runtime)
@@ -26,8 +24,6 @@ class Riffer::Rig::Terminal::JobCounter
   # @rbs runtime: Riffer::Rig::Runtime
   # @rbs return: void
   def refresh(runtime)
-    # A job exits on its own thread: without the lock, a count read before
-    # the exit could be drawn over the one read after it.
     @mutex.synchronize { @footer.jobs(runtime.running_job_count) }
   end
 end

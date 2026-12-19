@@ -462,7 +462,7 @@ class Riffer::Rig::Runtime
     assembly.unknown_tools.each { |message| @host.notify(message, level: :warning) }
     @assembly = assembly
     @system_prompt = @system_prompt.with_sections(assembly.prompt_sections)
-    @commands = assembly.commands([*@core_commands, *built_in_commands], agent.context.skills&.skills&.values || [])
+    @commands = assembly.commands(@core_commands + built_in_commands, agent.context.skills&.skills&.values || [])
     @hooks = hooks
     @agent = agent
   end
@@ -541,7 +541,7 @@ class Riffer::Rig::Runtime
   def open_head(values)
     system = [Riffer::Messages::System.new(@system_prompt.render(values)), @agent.skills_message].compact
     conversation = @agent.session.messages.drop_while { |message| message.is_a?(Riffer::Messages::System) }
-    @agent.session.set([*system, *conversation])
+    @agent.session.set(system + conversation)
     system.each { |message| deliver(message) }
   end
 

@@ -135,8 +135,7 @@ describe Riffer::Rig::Terminal::Repl do
     )
   end
 
-  # Stands in for the signal: Ruby raises it in the thread once it blocks.
-  def signalling
+  def repl_interrupted_like_a_signal
     repl(
       interrupt: lambda do
         sleep 0.001 until @session.status == 'sleep'
@@ -543,7 +542,7 @@ describe Riffer::Rig::Terminal::Repl do
     end
 
     it 'hints at the second Ctrl-C after the first while idle' do
-      signalling
+      repl_interrupted_like_a_signal
       press(:ctrl_c)
       begin_session
       await([:status, hint])
@@ -554,7 +553,7 @@ describe Riffer::Rig::Terminal::Repl do
     end
 
     it 'ends on a second Ctrl-C while idle' do
-      signalling
+      repl_interrupted_like_a_signal
       press(:ctrl_c)
       begin_session
       await([:status, hint])
@@ -591,7 +590,7 @@ describe Riffer::Rig::Terminal::Repl do
     end
 
     it 'disarms the exit for the turn it starts' do
-      signalling.watch(@runtime)
+      repl_interrupted_like_a_signal.watch(@runtime)
       press(:ctrl_c)
       begin_session
       await([:status, hint])
@@ -671,7 +670,7 @@ describe Riffer::Rig::Terminal::Repl do
 
   describe '#press' do
     it 'clears the hint on the next key' do
-      signalling
+      repl_interrupted_like_a_signal
       press(:ctrl_c)
       begin_session
       await([:status, hint])
@@ -683,7 +682,7 @@ describe Riffer::Rig::Terminal::Repl do
     end
 
     it 'disarms the exit on a key between two Ctrl-Cs' do
-      signalling
+      repl_interrupted_like_a_signal
       press(:ctrl_c)
       begin_session
       await([:status, hint])

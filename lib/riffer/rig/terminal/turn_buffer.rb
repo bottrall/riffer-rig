@@ -47,21 +47,14 @@ class Riffer::Rig::Terminal::TurnBuffer
       classify(event.finish_reason)
     when Riffer::StreamEvents::TokenUsageDone
       begin_request
-      # Gemini reports a running total on every chunk, so a request's usage is
-      # its last reading, not the sum of them.
       @request_usage = event.token_usage
     when Riffer::Rig::Events::BeforeToolCall
-      # A provider may send no FinishReasonDone, and nothing else marks the end
-      # of a request.
       settle(:tool_calls)
       @tool = event.tool
     when Riffer::Rig::Events::AfterToolCall
-      # A blocked tool call skips BeforeToolCall.
       settle(:tool_calls)
       @tool = nil
     when Riffer::Rig::Events::JobExit, Riffer::StreamEvents::Interrupt
-      # A turn the Runtime continues for a job exit, or one cut short, has no
-      # tool call or finish reason to end the open request.
       settle(:stop)
     when Riffer::Rig::Events::TurnEnd
       settle(:stop)

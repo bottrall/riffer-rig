@@ -3,14 +3,10 @@
 module Riffer::Rig::Terminal::Markdown::Inline
   extend self
 
-  # An opener with no closer is searched for one as far as its span may run,
-  # so without a ceiling a paragraph of openers costs quadratic time.
   SPAN_LIMIT = 1000 #: Integer
 
   CODE = /(?<ticks>`++)(?<code>.{1,#{SPAN_LIMIT}}?)(?<!`)\k<ticks>(?!`)/m #: Regexp
 
-  # The trailing alternative matches whatever the others don't, so the matches
-  # tile the text and a scan sees every character exactly once.
   TOKEN = %r{
     \\(?<escaped>[!-/:-@\[-`\{-~])
     | #{CODE}
@@ -24,10 +20,7 @@ module Riffer::Rig::Terminal::Markdown::Inline
     | (?<plain>[^\\`*_\[!]+|`+|.)
   }mx #: Regexp
 
-  # A target is written into an OSC 8 sequence only when every byte is
-  # printable ASCII, so it cannot terminate the sequence early, and only for
-  # schemes that are safe to hand to the system opener.
-  HYPERLINK = %r{\A(?:https?://|mailto:)[\x21-\x7e]+\z} #: Regexp
+  SAFE_HYPERLINK = %r{\A(?:https?://|mailto:)[\x21-\x7e]+\z} #: Regexp
 
   # @rbs text: String
   # @rbs plain: bool
@@ -75,7 +68,7 @@ module Riffer::Rig::Terminal::Markdown::Inline
   # @rbs styles: Array[Symbol]
   # @rbs return: Array[Riffer::Rig::Terminal::Markdown::Span]
   def link(label, target, plain:, styles:)
-    return parse(label, plain: plain, styles: styles, url: target) if !plain && target.match?(HYPERLINK)
+    return parse(label, plain: plain, styles: styles, url: target) if !plain && target.match?(SAFE_HYPERLINK)
 
     spans = parse(label, plain: plain, styles: styles)
     return spans if label == target
