@@ -54,8 +54,8 @@ module SigCheck
   end
 
   def shipped?(error, shipped)
-    name = error.location&.buffer&.name
-    name && shipped.any? { |root| File.expand_path(name.to_s).start_with?(root) }
+    path = File.expand_path(error.location.buffer.name.to_s)
+    shipped.any? { |root| path.start_with?(root) }
   end
 
   def parse(path, content)
@@ -96,6 +96,7 @@ module SigCheck
       name = tag[:name].to_sym
       prefix = untyped[tag[:prefix] == '&' || (tag[:prefix].empty? && !names.include?(name)) ? :& : name]
       next unless prefix
+      next if prefix == '&' && block_as_tagged?(method, tag)
 
       "#{location(method)}: #{owner}#{method.kind == :instance ? '#' : '.'}#{method.name} has " \
         "`# @rbs #{tag[:prefix]}#{tag[:name]}: #{tag[:type]}`, but rbs-inline generated `#{tag[:name]}` as " \
@@ -106,7 +107,15 @@ module SigCheck
   def typed_tags(comment)
     return [] unless comment
 
-    comment.string.each_line(chomp: true).filter_map { |line| TAG.match(line) }.reject { |tag| tag[:type] == 'untyped' }
+    tags = comment.string.each_line(chomp: true).filter_map { |line| TAG.match(line) }
+    tags.reject { |tag| tag[:type] == 'untyped' || tag[:name] == 'return' }
+  end
+
+  def block_as_tagged?(method, tag)
+    tagged = RBS::Parser.parse_method_type(tag[:type].delete_prefix('?')).type
+    method.overloads.filter_map { |overload| overload.method_type.block }.any? { |block| block.type == tagged }
+  rescue RBS::ParsingError
+    false
   end
 
   def untyped_parameters(method_type)
