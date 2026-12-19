@@ -28,7 +28,7 @@ class Riffer::Rig::Tools::Read < Riffer::Tool
     lines = File.readlines(resolved, chomp: true, encoding: Encoding::UTF_8)
     slice = (lines[start, limit] || []).map(&:scrub)
 
-    numbered = slice.each_with_index.map do |line, i|
+    numbered = slice.map.with_index do |line, i|
       format("%<lineno>6d\t%<text>s", lineno: start + i + 1, text: line)
     end
 
