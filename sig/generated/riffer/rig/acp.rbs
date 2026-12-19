@@ -63,7 +63,7 @@ class Riffer::Rig::ACP
   # @rbs return: void
   def initialize: (input: IO, output: IO, env: Riffer::Rig::Env | Riffer::Rig::Env::Invalid, home: String, cwd: String, ?build: (^(String, Riffer::Rig::Hosts::_Host, Hash[String, Riffer::Rig::Mcp::Declaration]) -> Riffer::Rig::Runtime)?, ?adopt: (^(String) -> Riffer::Rig::Runtime?)?) -> void
 
-  # @rbs &block: ? (::ACP::AgentConnection) -> void
+  # @rbs &: ? (::ACP::AgentConnection) -> void
   # @rbs return: Integer
   def run: () ?{ (::ACP::AgentConnection) -> void } -> Integer
 

@@ -220,7 +220,7 @@ class Riffer::Rig::Terminal
     @renderer.notify(@sessions.missing(session&.id), :info) if session || @sessions.asked?
   end
 
-  # @rbs &build: () -> Riffer::Rig::Runtime?
+  # @rbs &: () -> Riffer::Rig::Runtime?
   # @rbs return: Riffer::Rig::Runtime?
   def build(&)
     yield
@@ -232,14 +232,14 @@ class Riffer::Rig::Terminal
     nil
   end
 
-  # @rbs &block: (String | :job_exit) -> void
+  # @rbs &: (String | :job_exit) -> void
   # @rbs return: void
   def each_entry(&)
     queued = @repl
     queued ? drain(queued, &) : repl(&)
   end
 
-  # @rbs &block: (String) -> void
+  # @rbs &: (String) -> void
   # @rbs return: void
   def repl
     loop do
@@ -280,7 +280,7 @@ class Riffer::Rig::Terminal
   end
 
   # @rbs queued: Riffer::Rig::Terminal::Repl
-  # @rbs &block: (String | :job_exit) -> void
+  # @rbs &: (String | :job_exit) -> void
   # @rbs return: void
   def drain(queued)
     queued.run do |entry|
@@ -406,7 +406,7 @@ class Riffer::Rig::Terminal
   end
 
   # @rbs runtime: Riffer::Rig::Runtime
-  # @rbs &block: (^(::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void) -> void
+  # @rbs &: (^(::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void) -> void
   # @rbs return: void
   def turn(runtime, &)
     # Runtime#cancel takes a Mutex, which Ruby refuses inside a trap handler,
