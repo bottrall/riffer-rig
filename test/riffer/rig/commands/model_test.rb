@@ -9,7 +9,7 @@ require_relative '../../../support/sdk_fake'
 class AnsweringModelHost
   extend Forwardable
 
-  def_delegators :@null, :confirm, :notify, :progress
+  def_delegators :@null, :confirm?, :notify, :progress
 
   attr_reader :asked #: Array[{ question: String?, secret: bool }]
 

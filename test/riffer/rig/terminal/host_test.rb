@@ -83,29 +83,29 @@ describe Riffer::Rig::Terminal::Host do
   end
 
   it 'confirms on yes' do
-    assert host("y\n").confirm('Trust this project?')
+    assert host("y\n").confirm?('Trust this project?')
   end
 
   it 'declines on anything else' do
-    refute host("\n").confirm('Trust this project?')
+    refute host("\n").confirm?('Trust this project?')
   end
 
   it 'leaves the confirmation unanswered at the end of input' do
-    assert_nil host.confirm('Trust this project?')
+    assert_nil host.confirm?('Trust this project?')
   end
 
   it 'shows the confirmation above the footer' do
-    at_the_footer("y\r") { |host| host.confirm('Trust this project?') }
+    at_the_footer("y\r") { |host| host.confirm?('Trust this project?') }
 
     assert_equal ['', 'Trust this project? [y/N]', '› y', '', '›', '', ''], @pty.screen.rows
   end
 
   it 'confirms on a yes typed at the footer' do
-    assert(at_the_footer("y\r") { |host| host.confirm('Trust this project?') })
+    assert(at_the_footer("y\r") { |host| host.confirm?('Trust this project?') })
   end
 
   it 'declines on a bare Enter at the footer' do
-    refute(at_the_footer("\r") { |host| host.confirm('Trust this project?') })
+    refute(at_the_footer("\r") { |host| host.confirm?('Trust this project?') })
   end
 
   it 'prints the notification' do

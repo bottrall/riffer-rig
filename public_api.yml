@@ -29,7 +29,7 @@ Riffer::Rig::Command::Context:
   - emit
   - prompt
   - ask
-  - confirm
+  - confirm?
 
 Riffer::Rig::Command::INVOCATION:
 
@@ -139,7 +139,7 @@ Riffer::Rig::Hosts::Mirror:
   - host
   - capabilities
   - ask
-  - confirm
+  - confirm?
   - notify
   - progress
 

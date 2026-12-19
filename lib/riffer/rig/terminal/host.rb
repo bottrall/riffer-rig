@@ -32,7 +32,7 @@ class Riffer::Rig::Terminal::Host
 
   # @rbs question: String?
   # @rbs return: bool?
-  def confirm(question = nil)
+  def confirm?(question = nil)
     ask("#{question} [y/N]")&.downcase&.start_with?('y')
   end
 

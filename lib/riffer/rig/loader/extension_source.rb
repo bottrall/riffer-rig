@@ -132,7 +132,7 @@ class Riffer::Rig::Loader::ExtensionSource
     stored = decisions[path]
     return stored.trusted if stored && stored.sha256 == sha256
 
-    answer = @host.confirm("Trust #{path}?") if @host.capabilities.include?(:confirm)
+    answer = @host.confirm?("Trust #{path}?") if @host.capabilities.include?(:confirm)
     return false if answer.nil?
 
     decision = Riffer::Rig::Trust::Decision.new(sha256: sha256, trusted: answer)

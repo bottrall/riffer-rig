@@ -123,7 +123,7 @@ class Riffer::Rig::Terminal::Picker
 
     choice = number(line, shown)
     return rows unless choice
-    return rows unless @host.confirm("Delete \"#{choice.title}\"?")
+    return rows unless @host.confirm?("Delete \"#{choice.title}\"?")
 
     @sessions.delete(@host, choice.id)
     @renderer.notice(DELETED)
