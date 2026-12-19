@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Runs the tests (Minitest through `rake test`, vitest), or only the given test files.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh
 source bin/lib/stack.sh
 
-# Minitest and vitest flags that take the next argument as their value.
-VALUE_FLAGS=(-n --name -s --seed -e --exclude -S --skip -t --testNamePattern)
+MINITEST_VALUE_FLAGS=(-n --name -s --seed -e --exclude -S --skip)
+VITEST_VALUE_FLAGS=(-t --testNamePattern)
 
 stack_of() {
   case $1 in
@@ -26,38 +25,34 @@ for arg in "$@"; do
   esac
 done
 
-parse_args paths "${VALUE_FLAGS[@]}" -- ${args[@]+"${args[@]}"}
+parse_args ONLY PATHS FLAGS paths "${MINITEST_VALUE_FLAGS[@]}" "${VITEST_VALUE_FLAGS[@]}" -- ${args[@]+"${args[@]}"}
 if $watch; then
   if [[ $ONLY == ruby ]]; then fail "--watch runs vitest, so it can't go with --only=ruby"; fi
   if ! has_ts; then fail "--watch runs vitest, and there's no package.json"; fi
   ONLY=ts
 fi
-select_stacks stack_of
+select_stacks STACKS RUBY_PATHS TS_PATHS "$ONLY" stack_of ${PATHS[@]+"${PATHS[@]}"}
+require_one_stack_for_flags "${#STACKS[@]}" ${FLAGS[@]+"${FLAGS[@]}"}
 
-# Rake's test loader treats every argument that doesn't start with `-` as a
-# file, so a flag's value (`--seed 1`, `-n /pattern/`) is joined onto the flag
-# (`--seed=1`, `-n/pattern/`), which Minitest's option parser accepts. A
-# directory becomes a glob of its tests, since TEST only takes files and globs.
 run_ruby() {
-  local files=() opts=() pending="" arg path
+  local files=() opts=() flag_awaiting_value="" arg path
   for path in ${RUBY_PATHS[@]+"${RUBY_PATHS[@]}"}; do
     if [[ -d $path ]]; then files+=("${path%/}/**/*_test.rb"); else files+=("$path"); fi
   done
   for arg in ${FLAGS[@]+"${FLAGS[@]}"}; do
-    if [[ -n $pending ]]; then
-      case $pending in
-        --*) opts+=("$pending=$arg") ;;
-        *) opts+=("$pending$arg") ;;
+    if [[ -n $flag_awaiting_value ]]; then
+      case $flag_awaiting_value in
+        --*) opts+=("$flag_awaiting_value=$arg") ;;
+        *) opts+=("$flag_awaiting_value$arg") ;;
       esac
-      pending=""
+      flag_awaiting_value=""
+    elif [[ " ${MINITEST_VALUE_FLAGS[*]} " == *" $arg "* ]]; then
+      flag_awaiting_value=$arg
     else
-      case $arg in
-        --name | -n | --seed | -s | --exclude | -e | --skip | -S) pending=$arg ;;
-        *) opts+=("$arg") ;;
-      esac
+      opts+=("$arg")
     fi
   done
-  if [[ -n $pending ]]; then opts+=("$pending"); fi
+  if [[ -n $flag_awaiting_value ]]; then opts+=("$flag_awaiting_value"); fi
 
   local cmd=(bundle exec rake test)
   if ((${#files[@]})); then cmd+=("TEST=$(IFS=,; echo "${files[*]}")"); fi
@@ -65,8 +60,6 @@ run_ruby() {
   "${cmd[@]}"
 }
 
-# Coverage is enforced per file, so it's measured only on a whole, unfiltered
-# run: a run of some files would fail every file it didn't reach.
 run_ts() {
   local cmd=(pnpm exec vitest)
   if $watch; then

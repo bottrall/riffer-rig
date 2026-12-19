@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# Installs dependencies on a fresh checkout: the bundle then `rake setup`, and the pnpm packages
-# plus Playwright's browser when the repo has e2e tests.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh
 source bin/lib/stack.sh
 
-parse_args no-paths -- "$@"
-select_stacks "" # no paths, so no router
+parse_args ONLY PATHS FLAGS no-paths -- "$@"
+select_stacks STACKS RUBY_PATHS TS_PATHS "$ONLY" ""
+require_one_stack_for_flags "${#STACKS[@]}" ${FLAGS[@]+"${FLAGS[@]}"}
 
-# Runner flags go to `bundle install`; rake isn't installed until it has run.
 run_ruby() {
   bundle install ${FLAGS[@]+"${FLAGS[@]}"}
   bundle exec rake setup

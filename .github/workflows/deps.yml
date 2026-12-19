@@ -1,6 +1,3 @@
-# Fixes and merges Renovate's branches when CI finishes on them; the logic
-# lives in bottrall/deps.
-
 name: deps
 
 on:
