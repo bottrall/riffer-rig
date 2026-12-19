@@ -5,6 +5,8 @@ class Riffer::Rig::Terminal::FramePrompter
 
   HINT: String
 
+  ANSWER_KEYS: Array[Symbol]
+
   @frame: Riffer::Rig::Terminal::Frame
 
   @keys: Thread::Queue[Riffer::Rig::Terminal::Key]

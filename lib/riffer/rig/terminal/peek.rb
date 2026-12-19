@@ -39,8 +39,6 @@ class Riffer::Rig::Terminal::Peek
 
   # @rbs return: void
   def refresh
-    # A key is pressed off the thread the turn runs on: without the lock, a
-    # peek read before it was toggled off could be drawn after it was hidden.
     @mutex.synchronize do
       buffer = @buffer
       @frame.peek(content(buffer)) if buffer && @open
@@ -63,8 +61,6 @@ class Riffer::Rig::Terminal::Peek
   def content(buffer)
     prose = buffer.prose.strip
     tool = buffer.tool
-    # Running a tool closes the request that called it, so the prose that led
-    # to a tool in flight is only ever the ghost.
     [prose.empty? ? buffer.ghost : prose, ("#{TOOL} #{tool}" if tool)]
       .compact
       .join("\n")
