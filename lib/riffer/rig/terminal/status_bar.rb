@@ -17,9 +17,9 @@ module Riffer::Rig::Terminal::StatusBar
 
   TOKEN_WIDTH = 6 #: Integer
 
-  # The unit rides in the down slot's box, so the constant `tok` never shifts
-  # what follows it.
-  DOWN_WIDTH = 10 #: Integer
+  TOKEN_UNIT = ' tok' #: String
+
+  DOWN_WIDTH = TOKEN_WIDTH + TOKEN_UNIT.size #: Integer
 
   COST_WIDTH = 8 #: Integer
 
@@ -29,10 +29,6 @@ module Riffer::Rig::Terminal::StatusBar
 
   SLOTS = %i[glyph state reasoning clock up down cost jobs].freeze #: Array[Symbol]
 
-  # A narrow terminal sheds whole slots from the left in this order — the
-  # reasoning level first, since it is static and recoverable via /reasoning,
-  # then the clock, then the cost, then the tokens, then the state — so the
-  # dynamic slots and the jobs count at the right edge survive longest.
   KEEP_SETS = [
     SLOTS,
     SLOTS - %i[reasoning],
@@ -90,7 +86,7 @@ module Riffer::Rig::Terminal::StatusBar
       reasoning: field(reasoning || Riffer::Rig::Runtime::DEFAULT_REASONING_LABEL, REASONING_WIDTH),
       clock: field(clock, CLOCK_WIDTH),
       up: field("↑#{Riffer::Rig::Terminal::Count.call(up_tokens)}", TOKEN_WIDTH),
-      down: field("↓#{Riffer::Rig::Terminal::Count.call(down_tokens)} tok", DOWN_WIDTH),
+      down: field("↓#{Riffer::Rig::Terminal::Count.call(down_tokens)}#{TOKEN_UNIT}", DOWN_WIDTH),
       cost: field(Riffer::Rig::Terminal::Count.cost(cost), COST_WIDTH),
       jobs: field("#{jobs} #{jobs == 1 ? 'job' : 'jobs'}", JOBS_WIDTH)
     }

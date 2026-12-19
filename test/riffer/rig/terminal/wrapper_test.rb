@@ -126,6 +126,12 @@ describe Riffer::Rig::Terminal::Wrapper do
     assert_equal "  a b\n", wrapper << "a    b \n"
   end
 
+  it 'keeps every visible character in order, because the painters colour its output by position' do
+    text = "  one  two\tthree fourfivesix seven\n"
+
+    assert_equal text.scan(/\S/), (wrapper(width: 8) << text).scan(/\S/)
+  end
+
   it 'keeps the leading whitespace of a line' do
     assert_equal "      bar(1)\n", wrapper(width: 20) << "    bar(1)\n"
   end
