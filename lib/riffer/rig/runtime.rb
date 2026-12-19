@@ -93,7 +93,6 @@ class Riffer::Rig::Runtime
   # @rbs auth_path: String
   # @rbs settings_path: String
   # @rbs reasoning: String?
-  # @rbs riffer_config: Riffer::Config
   # @rbs mcp_client: Riffer::Rig::Mcp::_Client
   # @rbs max_steps: Integer?
   # @rbs model_options: Hash[Symbol, untyped]
@@ -116,7 +115,6 @@ class Riffer::Rig::Runtime
     auth_path: Riffer::Rig::Credentials::PATH,
     settings_path: Riffer::Rig::Settings::File::PATH,
     reasoning: nil,
-    riffer_config: Riffer.config,
     mcp_client: Riffer::Rig::Mcp::Client,
     max_steps: DEFAULT_MAX_STEPS,
     model_options: {},
