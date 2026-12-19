@@ -29,8 +29,6 @@ if ! ((${#commands[@]})); then
   exit 1
 fi
 
-if [[ -x bin/suppressions ]]; then commands+=("bin/suppressions --report"); fi
-
 export TEST_ORDER_REPORT=1
 
 failed=()
