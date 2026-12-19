@@ -6,17 +6,20 @@ Terminal coding agent built on the riffer framework.
 
 Everything runs through its `bin/` script, never a tool directly (`rake`, `rubocop`, `steep`, `vitest`, `oxlint`, `tsc`, `vite`, `playwright`).
 
-| Script                        | What it does                                                                    |
-| ----------------------------- | ------------------------------------------------------------------------------- |
-| `bin/setup`                   | Install dependencies on a fresh checkout                                        |
-| `bin/test [paths]`            | Run the tests; pass files to run only those                                     |
-| `bin/lint [--fix] [paths]`    | Check lint and formatting; `--fix` fixes what it can                            |
-| `bin/typecheck`               | Type-check the code                                                             |
-| `bin/generate [--watch]`      | Regenerate the generated files; `--watch` keeps them current                    |
-| `bin/build`                   | Build what the repo ships                                                       |
-| `bin/docs [--serve\|--check]` | Build the docs; `--serve` serves them, `--check` checks them                    |
-| `bin/check`                   | `bin/lint --fix`, `bin/typecheck`, `bin/test`: run before calling a change done |
-| `bin/ci`                      | Run exactly what CI runs, without fixes: run before pushing                     |
+Don't edit AGENTS.md unless the task asks for it. Its shared sections come from blueprint and change only there.
+
+| Script                               | What it does                                                                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `bin/setup`                          | Install dependencies on a fresh checkout                                                                                |
+| `bin/test [paths]`                   | Run the tests; pass files to run only those                                                                             |
+| `bin/lint [--fix] [paths]`           | Check lint and formatting; `--fix` fixes what it can                                                                    |
+| `bin/typecheck`                      | Type-check the code                                                                                                     |
+| `bin/generate [--watch]`             | Regenerate the generated files; `--watch` keeps them current                                                            |
+| `bin/build`                          | Build what the repo ships                                                                                               |
+| `bin/docs [--serve\|--check]`        | Build the docs; `--serve` serves them, `--check` checks them                                                            |
+| `bin/suppressions [--report] [base]` | List the lines the branch adds that suppress a lint or type check, failing if there are any; `--report` only lists them |
+| `bin/check`                          | `bin/lint --fix`, `bin/typecheck`, `bin/test`: run before calling a change done                                         |
+| `bin/ci`                             | Run exactly what CI runs, without fixes: run before pushing                                                             |
 
 ## Layout
 
@@ -84,45 +87,77 @@ Deliberate, so leave them unless the reason goes away:
 ## Code style
 
 - Prefer functional style: enumerable / array methods (`map`, `filter`, `reduce`) over manual loops.
-- Favor immutability — return new values rather than mutating arguments.
+- Favor immutability — return new values rather than mutating arguments. `Bottrall/NoArgumentMutation` and `bottrall/no-argument-mutation` flag the mutating calls they can see.
 - Write pure functions where possible; isolate side effects (I/O, DB, network) behind clear boundaries.
-- Use a class only when an instance has identity, lifecycle, or mutable state. Otherwise use a module of pure functions. A class whose methods are all static (`self.foo`) is a module wearing pants.
+- Use a class only when an instance has identity, lifecycle, or mutable state. Otherwise use a module of pure functions. A class whose methods are all static (`self.foo`) is a module wearing pants (`Style/StaticClass` flags it).
 - Default to composition — pass collaborators ("has-a") rather than inheriting from a parent ("is-a"). For shared _shape_, use an interface, structural type, or duck typing. Reserve inheritance for genuine "is-a" with shared _implementation_, or framework-mandated parents (`ApplicationRecord`, `Sidekiq::Worker`, custom `Error` subclasses).
 - Don't use thrown exceptions for control flow — return an explicit result type, or follow the pattern this repo already uses. Reserve `throw` / `raise` for truly exceptional circumstances: programmer errors, unrecoverable state, framework-level boundaries.
+- Never add a lint or type suppression (`rubocop:disable`, `steep:ignore`, `oxlint-disable`, `@ts-expect-error`) without the owner's approval: restructure the code, or stop and ask. CI fails on a new one until the PR carries `suppression-approved`.
+- Ruby idioms: use `partition` rather than `any?` plus `reject`. `Bottrall/EnumeratorShapes` flags `each_with_index.map`, `[*a, *b]` and `[x].compact`. Inline a single-use constant unless its name explains something. Extract a `let` once it has two users.
 
 ### Dependency injection
 
 Don't construct or reach for collaborators inside a function or class — accept them as constructor or function parameters, typed as the **smallest interface** that captures what the function actually uses (`Emailer` with a `send` method, not `SendgridEmailService` with its 40-method API). Wire concrete implementations at the **application edge** — `main`, the entry point, a composition root.
 
-**Smell:** a function or class taking 8+ dependencies is doing too much — split it.
+Process-wide state (the clock, randomness, `ENV`, globals, `$LOADED_FEATURES`, `ObjectSpace`) is a collaborator: read it at the entry point and pass it in; a parameter's default value may read it. The same goes for data: take the field you read, not the record that holds it. `Bottrall/AmbientState` and `bottrall/ambient-state` flag reads of it outside entry points.
+
+**Smell:** a long parameter list is a sign the unit does too much. Treat it as a question, not a limit: when you add a parameter to a list that's already long, or meet one, work out why it grew. Usually some parameters are only passed through to another call, different parts of the body use different groups of them, or callers always pass some together. Fix the cause: split the unit by responsibility, pass the collaborator that owns the passed-through values, or, if callers already treat a group as one thing, name it as a real concept. Never hide the count in a hash, a `Data` bag or `**options` that exists only to carry the parameters.
 
 **Exempt:** framework globals that ship first-class test seams — Rails `ActiveRecord` (`User.find`, `user.save`), `ActionMailer` (`UserMailer.welcome(user).deliver_later`), `ActiveJob`. The test database, `ActionMailer::TestHelper`, and `perform_enqueued_jobs` already provide the seam DI exists to create, so calling them in place costs none of the testability or swappability the rule protects. The rule still binds collaborators that lack such a seam: third-party clients (`Stripe::Client`, an HTTP or S3 SDK) and this repo's own service objects — inject those.
 
 ## Testing
 
-- Every module of behaviour gets a test file, even if it's only a smoke test. A unit with no behaviour — pure constants, data definitions, types — needs no test file, and neither do `docs-site/`'s scripts and stylesheets, which ship only on the docs site and have no test runner.
+- Every module of behaviour gets a test file, even if it's only a smoke test. A unit needs no test file if it has no behaviour (pure constants, data definitions, types), is a script that doesn't ship, or is a wrapper over stdlib. `Bottrall/RequireTestFile` and `bottrall/require-colocated-test` check that a file defining behaviour has one.
 - Only test what can change. Static code — generated files, constants, trivial accessors — gets at most a smoke test. Generated code is pinned at its generator: test the generator, not each generated output.
+- A test that pins a why is a last resort, for when a better name and a better design can't make the code obvious. It's for a fact outside the code that a change could break unseen, such as a caller that relies on the behaviour or another tool's quirk, and its name states that fact ("keeps in-flight handlers running after the input ends, because embedders rely on it"). Every other test name states the behaviour only.
 - A test file tests only the concerns of the unit it's mapped to. If testing X requires driving Y's entry point, either the behaviour belongs in X's own file with collaborators injected, or Y's file is covering for a missing X test. A behaviour belongs to the unit whose contract it is, even when observing it means calling through an object that unit returns. A composer's tests assert the composer's outcomes only — never a collaborator's branches, which are pinned in the collaborator's own file.
-- Order tests the way the code is ordered: they follow the source's structure, and within a routine they follow execution order (validation behaviour first).
+- Order tests the way the code is ordered: `describe` blocks follow the order of the methods in the source. `Bottrall/TestOrder` and `bottrall/test-order` check this. Inside one, refusals and early returns come first, in the order the code checks them, then the main path, then whole-result tests. In Ruby, `bin/ci` prints the order a `describe`'s tests should follow, by how far into its method each one runs, when they differ. Put a new test where its branch sits, not at the end.
 - Test all branches in reason: every early return, conditional, and error path gets a test — unless the branch is dead or a programmer-error tripwire.
+- Branch coverage is gated at 100%; a tripwire branch takes `# simplecov:disable branch -- <reason>`.
+- A test must fail when you delete the branch it covers: build the input so every earlier guard passes, and give each operand of `a && b` a test where it alone decides.
+- When you move behaviour into a new unit, move its tests in the same commit; the old caller keeps one test showing it's wired up.
 - One assertion per test: each `it` makes exactly one `assert_*` or `expect`. A test that wants two is two tests.
+- In Ruby, to check an error's message, use `assert_raises_with_message`; capturing the error and asserting on it is two assertions.
 - Never mock code you own. Don't patch a module, method or import to change what it does (`vi.mock`, `vi.spyOn`, `Minitest::Mock`, `stub`); pass the unit a fake through the parameters it already takes its collaborators by.
 
 ## Ruby typing
 
-- Steep runs `D::Ruby.all_error`: every diagnostic is an error. Fix the annotation or the code; never disable a diagnostic in the Steepfile. The only escape is a targeted inline suppression with a comment saying why.
-- Annotate every method in `lib/` with rbs-inline doc style: one `# @rbs name: Type` per param plus `# @rbs return: Type`, never the one-line method-type or `#:` method form. The exceptions take the whole-method form: a generic method (`# @rbs [T] (T value) -> Array[T]`), which the per-parameter tags can't express, and a method with a parameter whose name starts with `_` (`# @rbs (String _prompt) -> void`), since rbs-inline ignores a `# @rbs _prompt:` tag and leaves the parameter untyped. Constants and `attr_reader`s rbs-inline can't infer take a trailing `#: Type` on the same line; one on the line above is ignored.
-- An `attr_reader`/`attr_writer` needs a `# @dynamic name` line directly above it, or Steep reports `MethodDefinitionMissing`.
-- Declare an interface only when different objects satisfy it — two or more implementers, or a contract a consumer implements — or when a boundary forbids naming the one class. When only one class is ever passed, annotate that class; a test fake is not a second implementer.
-- A record with fields and no behaviour is a `Data.define` when its fields don't change after it's built. Assign it to a bare constant inside its owner's body (`module Shop::Orders; Line = Data.define(...)`), each member with a trailing `#: Type` on its line: rbs-inline emits no signature for the compact `Owner::Name = Data.define(...)` form. Once it needs a method, a default or a field that changes, it's a class with typed accessors and a typed `initialize`, frozen when nothing changes: Steep can't see methods defined in a `Data.define` block, and `Data` has no keyword defaults. Mutation is fine where it fits, just never in a `Struct`: rbs-inline marks every `Struct.new` argument optional while typing each member as non-nil, so Steep accepts `Point.new(1).y + 1`, which raises at runtime.
+- Steep runs `D::Ruby.all_error`: every diagnostic is an error. Fix the annotation or the code; never disable a diagnostic in the Steepfile. Suppressions follow the rule in Code style. A missing stdlib or gem signature goes in `sig/_private`, or in `sig/manual` when a shipped signature names it, never in a `steep:ignore`.
+- Annotate every method in `lib/` with rbs-inline doc style: one `# @rbs name: Type` per param plus `# @rbs return: Type`, never the one-line method-type or `#:` method form. The exceptions take the whole-method form: a generic method (`# @rbs [T] (T value) -> Array[T]`), which the per-parameter tags can't express, and a method with a parameter whose name starts with `_` (`# @rbs (String _prompt) -> void`), since rbs-inline ignores a `# @rbs _prompt:` tag and leaves the parameter untyped. Constants and `attr_reader`s rbs-inline can't infer take a trailing `#: Type` on the same line; one on the line above is ignored. Don't name a parameter `as`, `in`, `out`, `return`, `self`, `unchecked` or `yields`: rbs-inline reads those words in a `# @rbs` tag as RBS keywords and types the parameter `untyped`, and `bin/typecheck` fails when a tagged parameter comes out `untyped`. `Bottrall/RbsInlineForm` checks the form.
+- An `attr_reader`/`attr_writer`, or an `alias`, needs a `# @dynamic name` line directly above it, or Steep reports `MethodDefinitionMissing`.
+- Declare an interface only when different objects satisfy it — two or more implementers, or a contract a consumer implements — or when a boundary forbids naming the one class. When only one class is ever passed, annotate that class; a test fake is not a second implementer. In Ruby, the "smallest interface" from code-style is the concrete class until this two-implementer test passes.
+- A record that other code only reads, compares or destructures is a `Data.define` of typed fields, and nothing else; `Bottrall/DataDefine` checks the shape, and `bin/typecheck` fails when `sig/` declares the record's class again. Anything that needs a method, a default or a changing field, or that other code calls to do work, is a plain class: frozen when nothing changes, with typed readers and a typed `initialize`. Never `Struct`. A `Data` record is never a namespace: put a record and the records it holds under a module, each a bare constant in its body (`module Shop::Orders; Order = Data.define(...); Line = Data.define(...); end`), never `Order::Line` under the `Order` record. A record keeps its own file when its owner has no methods to hold it.
 - `sig/generated/` is written by `bin/generate` from the inline annotations: never hand-edit it, and commit it with the `lib/` change that moved it.
-- `sig/manual/` mirrors `lib/` for hand-written signatures rbs-inline can't generate: interfaces, and the `extend self` re-declaration every `extend self` module needs (rbs-inline drops `extend self`). A type alias may instead be declared inline with `# @rbs!` beside the code that uses it.
-- `sig/_private/` holds stubs for gaps in stdlib and third-party signatures, one file per gem or library (`open3.rbs`). Check the gem's own RBS and gem_rbs_collection before writing one, and delete the stub once real signatures exist. RBS skips `_`-prefixed directories in library mode, so the stubs never reach projects that install this one.
+- `sig/manual/` mirrors `lib/` for hand-written signatures rbs-inline can't generate: interfaces, and the `extend self` re-declaration every `extend self` module needs (rbs-inline drops `extend self`). A type alias may instead be declared inline with `# @rbs!` beside the code that uses it. It also declares any stdlib or other gem's type that a signature in `sig/generated` or `sig/manual` names and the stdlib and collection signatures don't declare under that name, since a project that installs the gem loads `sig/manual` but not `sig/_private`: an interface of the methods used, or an empty module when the signature `extend`s or `include`s that module, in the file of the namespace whose code uses it. `bin/typecheck` fails when a shipped signature names a type only `sig/_private` declares.
+- `sig/_private/` holds stubs for the other gaps in stdlib and third-party signatures, the ones only method bodies use, one file per gem or library (`open3.rbs`). Check the gem's own RBS and gem_rbs_collection before writing one, and delete the stub once real signatures exist. RBS skips `_`-prefixed directories in library mode, so the stubs never reach projects that install this one.
 
 ## Comments and documentation
 
-**The default is no comment.** Names, types, and structure carry the meaning; when they don't, fix them rather than explain them. Delete the comment and read the code cold: if the intent is still recoverable, it stays deleted. Keep only a _why_ the code can't show — a non-local constraint, an external quirk, a deliberate tradeoff, a safety invariant — and put it at the line it explains, not in a header.
-
-Never: a restatement of the code (appending "so that…" doesn't rescue it), types the type system already states, or history ("was X, now Y").
+No comments (`Bottrall/NoComments`, `bottrall/no-comments`) except machine annotations, directives with their reasons and license notices. Code should be obvious on its own. When it isn't, fix the code: first a better name, so it says what a thing is or does; then a better design, because code that needs explaining is often a design smell, such as a fact kept in two places, a hidden dependency, or a function doing two things. Only when neither can carry it is a why pinned in a test (see testing.md).
 
 Documentation lives in the guides, not in comments. What a signature can't express — what a method raises, ordering guarantees, what an implementer must honour — is documented there.
+
+## Making a change
+
+These are mistakes no check can decide. Read them before you write and again before you hand back.
+
+Before writing:
+
+- Before adding a constant, regex, formula or helper, grep for one that already exists and call it, making it public if you must, rather than writing a second copy that can drift.
+- Before writing a loop, format string or helper over a core type or a gem's objects, check that type's methods and use the built-in when one does the job.
+- Before adding a new type, entry kind or file, check whether an existing one can carry the change. Write only what this change uses: a hook, ignore or config entry for something that doesn't exist yet belongs to the change that adds it.
+
+While writing:
+
+- When you branch on a value a library defines (an RBS type, a parser node, a Rack callable), list every variant, including wrappers, aliases and bare generics, and handle each one or send it to the documented "unsupported" result.
+- A method that promises a domain error or result converts only the failures it expects into that result, by naming their classes. Anything unexpected propagates: never `rescue StandardError` or a bare `rescue` to keep a contract. Code in `rescue` and `ensure` must not raise. A loop that must survive a user's edit (a dev server, a watcher) rescues only the errors that edit can cause, reports them, and lets anything else crash.
+- A size limit on input doesn't limit the work. For each parser of untrusted input, name what grows with it (error count, copied strings, digits, retries) and cap each one before doing the work.
+- When one side writes a value and another reads it back, test the awkward values round-trip, and run any generator or diff twice to show the second run changes nothing.
+- Don't add a fallback (`|| {}`, `&.`, a default) for a case no real input reaches; use `fetch` so a broken assumption fails loudly.
+
+After a change:
+
+- When behaviour changes, find every sentence in the README and guides about it and make each one match what the code checks.
+- Docs describe the code as it is. What changed, since which version and how to upgrade go in the PR title and body, which become the changelog, never in a README, guide or comment. A breaking change gets a `!` in its title and a `BREAKING CHANGE:` footer saying what users must do.
+- When a review finds a bug, fix its class: search the diff for the same shape and test each instance.
+- A follow-up you mention in a PR body is an issue you file before merging.

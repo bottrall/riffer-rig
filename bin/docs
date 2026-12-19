@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Builds the docs through `rake docs`; --serve serves them, --check checks them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh
@@ -19,6 +18,7 @@ for arg in "$@"; do
 done
 
 if ! has_ruby; then not_applicable "no Gemfile, so no rake $task task"; fi
-if ! has_rake_task "$task"; then not_applicable "no rake $task task"; fi
+rake_tasks=$(list_rake_tasks)
+if ! has_rake_task "$task" "$rake_tasks"; then not_applicable "no rake $task task"; fi
 
 exec bundle exec rake "$task"

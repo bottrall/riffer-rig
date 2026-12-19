@@ -63,7 +63,7 @@ class Riffer::Rig::Registrar
 
   # @rbs name: String
   # @rbs description: String
-  # @rbs &block: (Riffer::Rig::Command::Context) -> void
+  # @rbs &: (Riffer::Rig::Command::Context) -> void
   # @rbs return: void
   def command(name, description:, &)
     @commands[name] = Riffer::Rig::Command.new(name, description: description, extension: @extension.to_sym, &)
@@ -100,7 +100,7 @@ class Riffer::Rig::Registrar
 
   # @rbs prefix: String | Symbol
   # @rbs setup: Riffer::Rig::ProviderSetup | Hash[Symbol, untyped]?
-  # @rbs &block: () -> singleton(::Riffer::Providers::Base)
+  # @rbs &: () -> singleton(::Riffer::Providers::Base)
   # @rbs return: void
   def provider(prefix, setup: nil, &)
     Riffer::Rig::Providers.register(prefix, setup:, &)
@@ -153,12 +153,10 @@ class Riffer::Rig::Registrar
 
   # @rbs return: Array[String]
   def registrations
-    [
-      *@tools.keys.map { |identifier| "tool #{identifier}" },
-      *@prompts.keys.map { |name| "prompt section #{name}" },
-      *@commands.keys.map { |name| "command #{name}" },
-      *@mcp_servers.keys.map { |name| "MCP server #{name}" }
-    ]
+    @tools.keys.map { |identifier| "tool #{identifier}" } +
+      @prompts.keys.map { |name| "prompt section #{name}" } +
+      @commands.keys.map { |name| "command #{name}" } +
+      @mcp_servers.keys.map { |name| "MCP server #{name}" }
   end
 
   # @rbs return: Hash[Symbol, Array[^(Riffer::Rig::Events::_Event | ::Riffer::StreamEvents::Base) -> untyped]]

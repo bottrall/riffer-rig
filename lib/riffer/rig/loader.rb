@@ -163,8 +163,6 @@ class Riffer::Rig::Loader
     runtime(options, extra_extensions: extra_extensions, snapshot: Riffer::Rig::Stores::Entries.snapshot(entries, id))
   end
 
-  # A host tier may not name the store, so the messages it replays come from
-  # here, in the order they were recorded.
   # @rbs id: String
   # @rbs return: Array[Hash[Symbol, untyped]]
   def messages(id)
@@ -300,8 +298,6 @@ class Riffer::Rig::Loader
   # @rbs options: Riffer::Rig::Loader::Options
   # @rbs return: Riffer::Rig::Runtime::Snapshot?
   def snapshot_without_forced(snapshot, options)
-    # The flags beat the session's recorded switches, which the Runtime would
-    # otherwise restore over them.
     snapshot = snapshot&.without_model if options.model
     snapshot = snapshot&.without_reasoning if options.reasoning
     snapshot

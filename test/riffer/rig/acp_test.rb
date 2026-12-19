@@ -637,7 +637,7 @@ describe Riffer::Rig::ACP do
       assert_equal %w[hello], prompts_seen_by(@built_runtimes.first)
     end
 
-    it 'sends the client no permission request while a loaded session builds' do
+    it 'asks no permission while a loaded session builds, because a client need not answer during its session/load' do
       session = save_session('first prompt')
       write_project_rig
       load(session.session_id)

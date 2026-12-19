@@ -9,9 +9,7 @@ module Riffer::Rig::Commands::Trace::Replay
 
   LABEL_WIDTH: ::Integer
 
-  # Prompts, prose and tool arguments are replayed verbatim, and hosts print
-  # command output raw: anything but tabs and newlines could drive a terminal.
-  CONTROL: Regexp
+  TERMINAL_CONTROL: Regexp
 
   # @rbs entries: Array[Riffer::Rig::Stores::entry]
   # @rbs return: Array[String]

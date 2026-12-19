@@ -46,7 +46,7 @@ class Riffer::Rig::Registrar
 
   # @rbs name: String
   # @rbs description: String
-  # @rbs &block: (Riffer::Rig::Command::Context) -> void
+  # @rbs &: (Riffer::Rig::Command::Context) -> void
   # @rbs return: void
   def command: (String name, description: String) { (Riffer::Rig::Command::Context) -> void } -> void
 
@@ -71,7 +71,7 @@ class Riffer::Rig::Registrar
 
   # @rbs prefix: String | Symbol
   # @rbs setup: Riffer::Rig::ProviderSetup | Hash[Symbol, untyped]?
-  # @rbs &block: () -> singleton(::Riffer::Providers::Base)
+  # @rbs &: () -> singleton(::Riffer::Providers::Base)
   # @rbs return: void
   def provider: (String | Symbol prefix, ?setup: Riffer::Rig::ProviderSetup | Hash[Symbol, untyped]?) { () -> singleton(::Riffer::Providers::Base) } -> void
 

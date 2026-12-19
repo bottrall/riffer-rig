@@ -21,6 +21,10 @@ module Riffer::Rig::Terminal::TurnReport
 
   VISIBLE = /\S/ #: Regexp
 
+  SEPARATOR = ' · ' #: String
+
+  SEPARATOR_ROLE = :dim #: Symbol
+
   # @rbs turn: Riffer::Rig::Terminal::TurnReport::_Turn
   # @rbs session: Riffer::Providers::TokenUsage?
   # @rbs theme: Riffer::Rig::Terminal::Theme
@@ -49,8 +53,6 @@ module Riffer::Rig::Terminal::TurnReport
     elsif width.nil? || Riffer::Rig::Terminal::Columns.width(line) <= width - INDENT
       "#{' ' * INDENT}#{line}"
     else
-      # Wrapping packs words with single spaces, so the columns of a line laid
-      # out as a table survive only in a head kept out of the wrap.
       head = column_head(line, width - INDENT)
       indent = INDENT + Riffer::Rig::Terminal::Columns.width(head)
       rows = (Riffer::Rig::Terminal::Wrapper.new(width: width, indent: indent) << "#{line.delete_prefix(head)}\n").chomp
@@ -62,9 +64,6 @@ module Riffer::Rig::Terminal::TurnReport
   # @rbs limit: Integer
   # @rbs return: String
   def column_head(line, limit)
-    # Only the first half of the row is searched: a wider head would squeeze
-    # the text hung under it to a sliver, and the double spaces of a long
-    # detail (indented code in tool arguments) would pass for its columns.
     Riffer::Rig::Terminal::Columns.head(line, (limit / 2) + 1)[COLUMN_HEAD].to_s
   end
 
@@ -98,7 +97,7 @@ module Riffer::Rig::Terminal::TurnReport
   # @rbs return: String
   def footer(stats, session, theme:, width:)
     parts = segments(stats, session)
-    paint(wrap(parts.map(&:first).join(' · '), width), owners(parts), theme)
+    paint(wrap(parts.map(&:first).join(SEPARATOR), width), owners(parts), theme)
   end
 
   # @rbs stats: Riffer::Rig::Terminal::TurnBuffer::Stats
@@ -120,7 +119,7 @@ module Riffer::Rig::Terminal::TurnReport
   def usage_segments(usage)
     return [] unless usage
 
-    [*tokens(usage), *cost(usage)]
+    tokens(usage) + cost(usage)
   end
 
   # @rbs session: Riffer::Providers::TokenUsage?
@@ -151,22 +150,16 @@ module Riffer::Rig::Terminal::TurnReport
     amount ? [[Riffer::Rig::Terminal::Count.cost(amount), :cyan]] : []
   end
 
-  # A separator's dot is dim, so a colour run carries across it into the next
-  # segment.
   # @rbs parts: Array[[String, Symbol]]
   # @rbs return: Array[Symbol]
   def owners(parts)
     parts.flat_map.with_index do |(text, role), index|
       owned = [role] * text.scan(VISIBLE).size
-      owned << :dim unless index == parts.length - 1
+      owned << SEPARATOR_ROLE unless index == parts.length - 1
       owned
     end
   end
 
-  # The Wrapper moves, drops and rewrites whitespace but never a visible
-  # character, so the nth visible character of a wrapped line is the nth one
-  # the segments supplied — which is why the colours are painted after the
-  # wrap, where a span can never be cut in two.
   # @rbs line: String
   # @rbs owners: Array[Symbol]
   # @rbs theme: Riffer::Rig::Terminal::Theme

@@ -25,9 +25,6 @@ class Riffer::Rig::Stores::Header
   attr_reader :riffer_rig_version #: String
   attr_reader :riffer_version #: String
   attr_reader :title #: String
-  # Store-derived metadata, not entry data: stamped by the store while it
-  # holds the physical artifact (the JSONL file's mtime), so it is excluded
-  # from to_h.
   attr_reader :updated #: Time?
 
   # @rbs hash: Hash[Symbol, untyped]
