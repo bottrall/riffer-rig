@@ -25,7 +25,7 @@ Everything runs through its `bin/` script, never a tool directly (`rake`, `ruboc
 - **Tests.** Minitest with the spec DSL (`describe` / `it`, `assert_*`). `test/riffer/rig/` mirrors `lib/riffer/rig/`, shared fakes and helpers live in `test/support/`, fixtures in `test/fixtures/<topic>/`, and `test/rakelib/` covers the Rakefile's helpers in `rakelib/`.
 - **Signatures.** `sig/generated/`, `sig/manual/` and `sig/_private/`, as in [Ruby typing](#ruby-typing). Other gems' signatures come from `rbs collection` (`rbs_collection.yaml` plus the committed lockfile). `bin/setup` installs them, and `bin/typecheck` fails if the lockfile is stale. Bump the pinned collection revision deliberately, with `bundle exec rbs collection update`.
 - **Public API.** `public_api.yml` lists the public constants and methods, so changing the public surface means editing it. `bin/generate` renders it, with the signatures in `sig/`, into `docs/PUBLIC_API.md`, and `bin/typecheck` fails when that file is stale or a guide names a `Riffer::Rig` constant the list leaves out.
-- **Docs.** The guides are `docs/*.md`. [bearings](https://github.com/bottrall/bearings) builds them into `_site/` from `docs-site/`: the manifest that lists every guide, the layout, the landing and 404 templates, and the files it copies into the site as they are. `bin/docs` writes `_site/`, `bin/docs --check` also runs bearings' checks, and the `docs` workflow deploys the site to GitHub Pages.
+- **Docs.** The guides are `docs/*.md`. [bearings](https://github.com/bottrall/bearings) builds them into `_site/` from `docs-site/`: the manifest that lists every guide, the layout, the landing and 404 templates, and the files it copies into the site as they are. `bin/docs` writes `_site/`, and `bin/docs --check`, which CI runs, also runs bearings' checks. The `docs` workflow (run by `release.yml` after a release, or by hand) builds the site without a write token and deploys it to the `gh-pages` branch from a job that runs none of the bundle.
 - **Build.** `bin/build` fails before building if the gemspec depends on a provider SDK (`anthropic`, `openai`, `aws-sdk-bedrockruntime`) at runtime. Those gems are development dependencies only.
 
 ### Where code goes
@@ -71,13 +71,6 @@ How much to say, and where:
 - **Structured data**: never pass fixed-key hashes between methods (an RBS record type such as `{ url: String, headers: Hash[String, String] }`, inline or aliased, is the tell; parsed JSON and settings stay `Hash` until the boundary turns them into objects). For a class whose fields don't change, `Mcp::Declaration` is the template: `attr_reader`s with `#: Type`, an `initialize` that assigns and freezes, plus `to_h`/`==`/`hash` when the object is compared or serialized.
 - **Hand-written sigs**: `sig/manual/` also holds `Hosts::_Host`, `Events::_Event` and Zeitwerk-autovivified namespace modules; `sig/_private/` stubs are named by gem or library (`open3.rbs`, `thread.rbs`). Nothing checks `sig/_private`, so delete a stub by hand once the gem or stdlib ships the signature, and re-check the collection when updating such a gem.
 
-## Differences from blueprint
-
-Deliberate, so leave them unless the reason goes away:
-
-- **The docs site.** `bin/docs` builds `_site/`, and CI runs `bin/docs --check`. The `docs` workflow (run by `release.yml` after a release, or by hand) builds the site without a write token and deploys it to the `gh-pages` branch from a job that runs none of the bundle. Blueprint has no docs deploy.
-- **The public API document.** `public_api.yml`, the generated `docs/PUBLIC_API.md`, and `api:check` in `bin/typecheck` pin which constants and methods embedders and extension authors can rely on. Blueprint has none.
-
 ## Code style
 
 - Prefer functional style: enumerable / array methods (`map`, `filter`, `reduce`) over manual loops.
@@ -85,7 +78,7 @@ Deliberate, so leave them unless the reason goes away:
 - Write pure functions where possible; isolate side effects (I/O, DB, network) behind clear boundaries.
 - Use a class only when an instance has identity, lifecycle, or mutable state. Otherwise use a module of pure functions.
 - Don't use thrown exceptions for control flow: return an explicit result type, or follow the pattern this repo already uses. Reserve `throw` / `raise` for truly exceptional circumstances: programmer errors, unrecoverable state, framework-level boundaries.
-- Fit the code to the rule. When a lint rule or type check fails, restructure the code until it passes. A config exemption is only for code the rule is genuinely wrong about: keep it narrow and rare, and put a comment beside it saying why. If a rule is wrong for every repo, stop and ask: it gets fixed in blueprint.
+- Fit the code to the rule. When a lint rule or type check fails, restructure the code until it passes. A config exemption is only for code the rule is genuinely wrong about: keep it narrow and rare, and put a comment beside it saying why.
 - Ruby idioms: use `partition` rather than `any?` plus `reject`. Inline a single-use constant unless its name explains something. Extract a `let` once it has two users.
 
 ### Dependency injection
