@@ -13,5 +13,5 @@ permissions:
 
 jobs:
   deps:
-    uses: bottrall/deps/.github/workflows/fix.yml@main
+    uses: bottrall/workshop/.github/workflows/fix.yml@main
     secrets: inherit
