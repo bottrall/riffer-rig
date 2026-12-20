@@ -759,7 +759,7 @@ type Riffer::Rig::Stores::entry = ::Riffer::Rig::Stores::Header | ::Riffer::Rig:
 
 ```rbs
 class Riffer::Rig::Tools::McpSearch < ::Riffer::Tool
-  def call: (context: ::Riffer::Agent::Context?, query: String) -> ::Riffer::Tools::Response
+  def call: (context: ::Riffer::Agent::Context?, query: String, ?limit: Integer) -> ::Riffer::Tools::Response
 end
 ```
 

@@ -1,23 +1,34 @@
 # frozen_string_literal: true
 
 class Riffer::Rig::Tools::McpSearch < Riffer::Tool
-  LIMIT = 5 #: Integer
+  DEFAULT_LIMIT = 5 #: Integer
 
   identifier 'mcp_search'
-  description 'Search the tools of the connected MCP servers and load the best matches, at most ' \
-              "#{LIMIT}. MCP tools are not in your tool list until this loads them: " \
-              'search with words for what you need done or the server it belongs to, then call the tools it loads.'
+  description 'Search the tools of the connected MCP servers and load the best matches. MCP tools are not in your ' \
+              'tool list until this loads them: search with words for what you need done or the server it ' \
+              'belongs to, then call the tools it loads. Results are capped at limit, best first, so if the ' \
+              'tool you need is not among them, search more narrowly or raise limit. A tool named exactly in the ' \
+              'query always loads.'
 
   params do
-    required :query, :string, description: 'Words for what the tool does, or its server, such as "create issue"'
+    required :query,
+             :string,
+             description: 'Words for what the tool does or its server, such as "create issue", or exact tool names'
+    optional :limit, :integer, description: 'Most tools to load', default: DEFAULT_LIMIT
   end
 
   # @rbs context: Riffer::Agent::Context?
   # @rbs query: String
+  # @rbs limit: Integer
   # @rbs return: Riffer::Tools::Response
-  def call(context:, query:)
+  def call(context:, query:, limit: DEFAULT_LIMIT)
+    return error('limit must be >= 1', type: :invalid_argument) if limit < 1
+
+    deferred = context&.deferred_tools || []
+    words = query.split(/[\s,]+/)
+    named = deferred.select { |tool| words.include?(tool.name) }
     terms = query.downcase.scan(/[[:alnum:]]+/) #: Array[String]
-    matches = ranked(context&.deferred_tools || [], terms).first(LIMIT)
+    matches = named + ranked(deferred - named, terms).first([limit - named.size, 0].max)
     matches.empty? ? text("No MCP tool matches \"#{query}\". Try other words.") : load_tools(matches)
   end
 

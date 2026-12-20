@@ -1,12 +1,13 @@
 # Generated from lib/riffer/rig/tools/mcp_search.rb with RBS::Inline
 
 class Riffer::Rig::Tools::McpSearch < Riffer::Tool
-  LIMIT: Integer
+  DEFAULT_LIMIT: Integer
 
   # @rbs context: Riffer::Agent::Context?
   # @rbs query: String
+  # @rbs limit: Integer
   # @rbs return: Riffer::Tools::Response
-  def call: (context: Riffer::Agent::Context?, query: String) -> Riffer::Tools::Response
+  def call: (context: Riffer::Agent::Context?, query: String, ?limit: Integer) -> Riffer::Tools::Response
 
   private
 

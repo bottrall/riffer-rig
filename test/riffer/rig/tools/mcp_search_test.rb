@@ -10,15 +10,21 @@ describe Riffer::Rig::Tools::McpSearch do
     end
   end
 
-  def search(query, deferred)
+  def search(query, deferred, **)
     context = Riffer::Agent::Context.new({})
     context.deferred_tools = deferred
-    Riffer::Rig::Tools::McpSearch.new.call(context: context, query: query)
+    Riffer::Rig::Tools::McpSearch.new.call(context: context, query: query, **)
   end
 
   let(:create_issue) { tool('tracker__create_issue', 'Opens a new issue.') }
   let(:list_issues) { tool('tracker__list_issues', 'Lists the open issues.') }
   let(:search_docs) { tool('docs__search', 'Finds pages in the docs.') }
+  let(:ping) { tool('web__ping', 'Pings the server.') }
+  let(:web_pages) { tool('search__web_pages', 'Searches web pages.') }
+
+  it 'refuses a limit below 1' do
+    assert_equal 'limit must be >= 1', search('issue', [create_issue], limit: 0).content
+  end
 
   it 'finds no tool without a context' do
     assert_empty Riffer::Rig::Tools::McpSearch.new.call(context: nil, query: 'issue').loaded_tools
@@ -55,9 +61,30 @@ describe Riffer::Rig::Tools::McpSearch do
     assert_equal [create_issue, list_issues], search('tracker', [create_issue, list_issues]).loaded_tools
   end
 
-  it 'loads at most the limit' do
-    deferred = Array.new(Riffer::Rig::Tools::McpSearch::LIMIT + 1) { |index| tool("web__t#{index}", 'A web tool.') }
+  it 'loads at most the default limit' do
+    deferred = Array.new(Riffer::Rig::Tools::McpSearch::DEFAULT_LIMIT + 1) { |index| tool("web__t#{index}", 'A web tool.') }
 
-    assert_equal deferred.first(Riffer::Rig::Tools::McpSearch::LIMIT), search('web', deferred).loaded_tools
+    assert_equal deferred.first(Riffer::Rig::Tools::McpSearch::DEFAULT_LIMIT), search('web', deferred).loaded_tools
+  end
+
+  it 'loads at most the limit it is given' do
+    assert_equal [create_issue], search('tracker', [create_issue, list_issues], limit: 1).loaded_tools
+  end
+
+  it 'loads a tool named exactly in the query ahead of better matches' do
+    assert_equal [ping], search('web__ping search web pages', [web_pages, ping], limit: 1).loaded_tools
+  end
+
+  it 'fills the rest of the limit with the best matches after the named tools' do
+    assert_equal [ping, web_pages], search('web__ping search web pages', [web_pages, ping], limit: 2).loaded_tools
+  end
+
+  it 'loads every named tool even past the limit' do
+    assert_equal [create_issue, list_issues],
+                 search(
+                   'tracker__create_issue, tracker__list_issues',
+                   [create_issue, list_issues],
+                   limit: 1
+                 ).loaded_tools
   end
 end
