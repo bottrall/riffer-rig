@@ -32,8 +32,13 @@ module PublicApi
     list.map { |name, method_names| Entry.new(name: name, method_names: method_names) }
   end
 
-  def environment(dirs)
-    loader = RBS::EnvironmentLoader.new(core_root: nil)
+  def loader(libraries: [])
+    RBS::EnvironmentLoader.new(core_root: nil).tap do |loader|
+      libraries.each { |library| loader.add(library: library, version: nil) }
+    end
+  end
+
+  def environment(dirs, loader = loader())
     dirs.each { |dir| loader.add(path: Pathname(dir)) }
     RBS::Environment.from_loader(loader).resolve_type_names
   end
@@ -94,10 +99,10 @@ module PublicApi
     case declaration
     when RBS::Environment::ClassEntry, RBS::Environment::ModuleEntry
       mixins = public_mixins(declaration, listed)
-      members = (mixins + chosen(entry, declaration, env)).map { |member| bare(member) }
+      members = (mixins + chosen(entry, declaration, env)).map { |member| detached_from_source(member) }
       declaration.primary_decl.update(name: name, members: members, annotations: [], location: nil, comment: nil)
     when RBS::Environment::InterfaceEntry
-      methods = chosen(entry, declaration, env).map { |member| bare(member) }
+      methods = chosen(entry, declaration, env).map { |member| detached_from_source(member) }
       declaration.decl.update(name: name, members: methods, annotations: [], location: nil, comment: nil)
     when RBS::Environment::TypeAliasEntry
       alias_decl = declaration.decl
@@ -135,28 +140,25 @@ module PublicApi
   end
 
   def method?(member)
-    METHOD.any? { |kind| member.is_a?(kind) } && !forwarding?(member)
+    METHOD.any? { |kind| member.is_a?(kind) } && !signatureless_reopening?(member)
   end
 
-  # A `def name: ...` reopening adds no signature of its own.
-  def forwarding?(member)
+  def signatureless_reopening?(member)
     member.is_a?(RBS::AST::Members::MethodDefinition) && member.overloading? && member.overloads.empty?
   end
 
   def public_methods_of(members)
-    members.reduce([[], :public]) do |(kept, default), member|
+    members.reduce([[], :public]) do |(kept, instance_default), member|
       case member
       when RBS::AST::Members::Public then [kept, :public]
       when RBS::AST::Members::Private then [kept, :private]
-      else [method?(member) && !private?(member, default) ? [*kept, member] : kept, default]
+      else [method?(member) && !private?(member, instance_default) ? [*kept, member] : kept, instance_default]
       end
     end.first
   end
 
-  # A bare `private` or `public` line sets the default for instance members
-  # only, as RBS itself reads it.
-  def private?(member, default)
-    (member.visibility || (member.kind == :instance ? default : :public)) == :private
+  def private?(member, instance_default)
+    (member.visibility || (member.kind == :instance ? instance_default : :public)) == :private
   end
 
   def mixins(declaration)
@@ -190,9 +192,7 @@ module PublicApi
     member.kind == :singleton ? ".#{name}" : name
   end
 
-  # The Writer spaces members by their source lines, which mean nothing once
-  # members from different files share a declaration, so locations go too.
-  def bare(member)
+  def detached_from_source(member)
     if member.is_a?(MIXIN)
       member.class.new(
         name: member.name,

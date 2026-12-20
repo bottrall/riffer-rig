@@ -69,6 +69,9 @@ class Riffer::Rig::Runtime::Jobs
   # @rbs return: void
   def kill_outstanding: (String signal) -> void
 
+  # @rbs return: void
+  def release_watchers: () -> void
+
   # @rbs pgid: Integer
   # @rbs return: bool
   def retain: (Integer pgid) -> bool

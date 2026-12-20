@@ -3,7 +3,6 @@
 require 'test_helper'
 require 'forwardable'
 require 'fileutils'
-class AcmeAuthProvider < Riffer::Providers::Mock; end # rubocop:disable Bottrall/NoInheritance -- riffer builds providers through Riffer::Providers::Base subclasses
 
 class AnsweringAuthHost
   extend Forwardable
@@ -209,7 +208,7 @@ describe Riffer::Rig::Commands::Auth do
     before do
       @saved = ENV.fetch('ACME_API_KEY', nil)
       ENV['ACME_API_KEY'] = nil
-      Riffer::Rig::Registrar.new('acme').provider(:acme) { AcmeAuthProvider }
+      Riffer::Rig::Registrar.new('acme').provider(:acme) { Riffer::Providers::Mock }
     end
 
     after do

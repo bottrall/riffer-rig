@@ -19,8 +19,6 @@ module Riffer::Rig::ACP::Mapper
   ].freeze #: Array[::ACP::Types::PermissionOption]
   ANSWER_FIELD = 'answer' #: String
 
-  # Text and resource links are ACP's must-support prompt blocks; the client
-  # cannot send the others unless the agent advertised them.
   # @rbs blocks: Array[::ACP::Types::ContentBlock::t]
   # @rbs return: String
   def prompt_text(blocks)
@@ -48,15 +46,11 @@ module Riffer::Rig::ACP::Mapper
   # @rbs text: String
   # @rbs return: ::ACP::Types::SessionUpdate::AgentMessageChunk
   def notice(text)
-    # ACP has no update for a notice, and without blank lines around it a
-    # notice runs into the reply and into the next notice.
     message_chunk("\n\n#{text}\n\n")
   end
 
   # @rbs return: ::ACP::Types::SessionUpdate::AgentMessageChunk
   def job_exit
-    # ACP has no update for a job exit notice, and without a break the replies
-    # either side of one read as a single message.
     message_chunk("\n\n")
   end
 
@@ -102,8 +96,6 @@ module Riffer::Rig::ACP::Mapper
     )
   end
 
-  # riffer's failure reasons (:error, :other, :guardrail_blocked) have no ACP
-  # counterpart; refusal is the closest signal that the turn did not complete.
   # @rbs stop_reason: Symbol
   # @rbs return: String
   def stop_reason_of(stop_reason)
@@ -207,6 +199,17 @@ module Riffer::Rig::ACP::Mapper
     answer if answer.is_a?(String)
   end
 
+  # @rbs header: Riffer::Rig::Stores::Header
+  # @rbs return: ::ACP::Types::SessionInfo
+  def session_info(header)
+    ::ACP::Types::SessionInfo.new(
+      session_id: header.id,
+      cwd: header.cwd,
+      title: header.title,
+      updated_at: header.updated&.then { |updated| updated.getutc.iso8601 }
+    )
+  end
+
   private
 
   # @rbs block: ::ACP::Types::ContentBlock::t
@@ -231,7 +234,6 @@ module Riffer::Rig::ACP::Mapper
     exit_status ? "exited with status #{exit_status}" : "was killed by SIG#{completion.signal}"
   end
 
-  # riffer stores an assistant turn's text in its parts, not under content.
   # @rbs message: Hash[Symbol, untyped]
   # @rbs return: ::ACP::Types::SessionUpdate::AgentMessageChunk?
   def replayed_reply(message)
@@ -239,8 +241,6 @@ module Riffer::Rig::ACP::Mapper
     message_chunk(text) unless text.strip.empty?
   end
 
-  # The stored result is all a replayed call has: the arguments live in the
-  # assistant message's tool_calls, so the title is the name alone.
   # @rbs message: Hash[Symbol, untyped]
   # @rbs return: ::ACP::Types::SessionUpdate::ToolCall
   def replayed_tool_call(message)

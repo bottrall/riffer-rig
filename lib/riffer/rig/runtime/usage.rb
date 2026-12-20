@@ -12,8 +12,7 @@ module Riffer::Rig::Runtime::Usage
   # @rbs usages: Array[Riffer::Providers::TokenUsage?]
   # @rbs return: Riffer::Providers::TokenUsage?
   def total(usages)
-    # Upstream candidate: a nil-aware TokenUsage.sum, which riffer's own
-    # Agent::Run and evals also hand-roll.
-    usages.compact.reduce { |running, usage| running + usage } # rubocop:disable Performance/Sum -- TokenUsage has no zero, and no usage must stay nil
+    first, *rest = usages.compact
+    first && rest.sum(first)
   end
 end

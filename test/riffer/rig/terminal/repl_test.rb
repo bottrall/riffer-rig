@@ -135,8 +135,7 @@ describe Riffer::Rig::Terminal::Repl do
     )
   end
 
-  # Stands in for the signal: Ruby raises it in the thread once it blocks.
-  def signalling
+  def repl_interrupted_like_a_signal
     repl(
       interrupt: lambda do
         sleep 0.001 until @session.status == 'sleep'
@@ -205,6 +204,12 @@ describe Riffer::Rig::Terminal::Repl do
   end
 
   describe '#stop' do
+    it 'stops the console of a REPL that never started' do
+      repl.stop
+
+      assert_equal [:stop], logged
+    end
+
     it 'reads no key once it has stopped' do
       press(:ctrl_d)
       session
@@ -358,18 +363,6 @@ describe Riffer::Rig::Terminal::Repl do
       finish
 
       refute_includes @frame.lines, 'j'
-    end
-
-    it 'returns the keys typed behind the answer to the input line' do
-      @prompter.hold_for(2)
-      type("one\r")
-      begin_session { repl.ask('who?', options: nil, secret: false) }
-      await([:asked, 'who?', nil, false])
-      type("y\rab")
-      @keys.close
-      finish
-
-      assert_equal 'ab', @frame.lines.last
     end
 
     it 'redraws the draft once the ask has answered' do
@@ -543,7 +536,7 @@ describe Riffer::Rig::Terminal::Repl do
     end
 
     it 'hints at the second Ctrl-C after the first while idle' do
-      signalling
+      repl_interrupted_like_a_signal
       press(:ctrl_c)
       begin_session
       await([:status, hint])
@@ -554,7 +547,7 @@ describe Riffer::Rig::Terminal::Repl do
     end
 
     it 'ends on a second Ctrl-C while idle' do
-      signalling
+      repl_interrupted_like_a_signal
       press(:ctrl_c)
       begin_session
       await([:status, hint])
@@ -570,13 +563,6 @@ describe Riffer::Rig::Terminal::Repl do
       @runtime = WatchedRuntime.new
     end
 
-    it 'takes exits that landed together as one' do
-      repl.watch(@runtime)
-      2.times { @runtime.exit_job }
-
-      assert_equal([:job_exit], session { @keys.close })
-    end
-
     it 'drops an exit once the input has ended' do
       repl.watch(@runtime)
       type("one\r")
@@ -590,8 +576,15 @@ describe Riffer::Rig::Terminal::Repl do
       assert_equal ['one'], turns
     end
 
+    it 'takes exits that landed together as one' do
+      repl.watch(@runtime)
+      2.times { @runtime.exit_job }
+
+      assert_equal([:job_exit], session { @keys.close })
+    end
+
     it 'disarms the exit for the turn it starts' do
-      signalling.watch(@runtime)
+      repl_interrupted_like_a_signal.watch(@runtime)
       press(:ctrl_c)
       begin_session
       await([:status, hint])
@@ -630,17 +623,6 @@ describe Riffer::Rig::Terminal::Repl do
   end
 
   describe '#hand_on' do
-    it 'hands Ctrl-C to an ask in flight' do
-      type("one\r")
-      begin_session { repl.ask('who?', options: nil, secret: false) }
-      await([:asked, 'who?', nil, false])
-      press(:ctrl_c)
-      @keys.close
-      finish
-
-      assert_includes logged, [:interrupted, 'who?']
-    end
-
     it 'sends Ctrl-C on as an interrupt' do
       press(:ctrl_c)
       @keys.close
@@ -659,6 +641,17 @@ describe Riffer::Rig::Terminal::Repl do
       assert_empty @frame.lines
     end
 
+    it 'hands Ctrl-C to an ask in flight' do
+      type("one\r")
+      begin_session { repl.ask('who?', options: nil, secret: false) }
+      await([:asked, 'who?', nil, false])
+      press(:ctrl_c)
+      @keys.close
+      finish
+
+      assert_includes logged, [:interrupted, 'who?']
+    end
+
     it 'draws the edited line in the footer' do
       type('hi')
       @keys.close
@@ -669,9 +662,23 @@ describe Riffer::Rig::Terminal::Repl do
     end
   end
 
+  describe '#press_keys_typed_behind_the_answer' do
+    it 'returns the keys typed behind the answer to the input line' do
+      @prompter.hold_for(2)
+      type("one\r")
+      begin_session { repl.ask('who?', options: nil, secret: false) }
+      await([:asked, 'who?', nil, false])
+      type("y\rab")
+      @keys.close
+      finish
+
+      assert_equal 'ab', @frame.lines.last
+    end
+  end
+
   describe '#press' do
     it 'clears the hint on the next key' do
-      signalling
+      repl_interrupted_like_a_signal
       press(:ctrl_c)
       begin_session
       await([:status, hint])
@@ -683,7 +690,7 @@ describe Riffer::Rig::Terminal::Repl do
     end
 
     it 'disarms the exit on a key between two Ctrl-Cs' do
-      signalling
+      repl_interrupted_like_a_signal
       press(:ctrl_c)
       begin_session
       await([:status, hint])

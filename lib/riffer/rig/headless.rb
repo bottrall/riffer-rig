@@ -176,9 +176,7 @@ class Riffer::Rig::Headless
   def turn(runtime)
     # @type var stop_reason: Symbol?
     stop_reason = nil
-    # Runtime#cancel takes a Mutex, which Ruby refuses inside a trap handler,
-    # so the handler hands the cancel to a thread.
-    previous = Signal.trap('INT') { Thread.new { runtime.cancel } }
+    previous = Signal.trap('INT') { cancel_outside_trap(runtime) }
     begin
       yield(lambda do |event|
         case event
@@ -197,6 +195,12 @@ class Riffer::Rig::Headless
     finish(stop_reason)
   end
 
+  # @rbs runtime: Riffer::Rig::Runtime
+  # @rbs return: Thread
+  def cancel_outside_trap(runtime)
+    Thread.new { runtime.cancel }
+  end
+
   # @rbs event: ::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event
   # @rbs return: void
   def handle(event)
@@ -210,8 +214,6 @@ class Riffer::Rig::Headless
       write_text(event.content)
       @streamed_text = true
     when Riffer::StreamEvents::TextDone
-      # A provider that streams nothing hands over the whole text here; one
-      # that streamed deltas has already written it.
       write_text(event.content) if !@streamed_text && !event.content.empty?
       @output.puts if @streamed_text || !event.content.empty?
       @streamed_text = false

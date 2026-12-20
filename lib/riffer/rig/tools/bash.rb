@@ -59,9 +59,9 @@ class Riffer::Rig::Tools::Bash < Riffer::Tool
   # @rbs return: Riffer::Tools::Response
   def spawn_job(context, command)
     jobs = context&.[](:jobs) #: Riffer::Rig::Runtime::Jobs?
-    return error('no background job registry in the context', type: :command_failed) unless jobs
+    return error('no background job registry in the context', type: :command_failed) unless context && jobs
 
-    cwd = context&.[](:cwd) #: String
+    cwd = context[:cwd] #: String
     reader, writer = IO.pipe
     pid = Process.spawn(command, chdir: cwd, pgroup: true, in: File::NULL, out: writer, err: %i[child out])
     writer.close
@@ -88,8 +88,6 @@ class Riffer::Rig::Tools::Bash < Riffer::Tool
     kill_group(wait_thread.pid) unless ending == :exited
     capture.drain
     stdout_and_stderr.close
-    # Cut before stripping: the capture stops just past the limit, so
-    # whitespace at its end may be followed by output it dropped.
     output = truncate(capture.to_s).rstrip
 
     case ending
@@ -105,8 +103,6 @@ class Riffer::Rig::Tools::Bash < Riffer::Tool
   # @rbs cancel_flag: Riffer::Rig::Runtime::CancelFlag?
   # @rbs return: Symbol
   def await(wait_thread, capture, deadline, cancel_flag)
-    # Upstream candidate: a cancel token on riffer's run loop would reach a
-    # running tool directly; until then the flag is polled from the context.
     while wait_thread.alive?
       return :cancelled if cancel_flag&.set?
       return :timed_out if Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline

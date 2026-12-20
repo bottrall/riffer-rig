@@ -111,7 +111,6 @@ class Riffer::Rig::Loader
       auth_path: home_auth_path,
       settings_path: home_settings_path,
       reasoning: Riffer::Rig::Loader::Reasoning.forced(options.reasoning, @env.reasoning),
-      riffer_config: @riffer_config,
       model_options: Riffer::Rig::Settings::ModelOptions.model_options(selected),
       native_tools: document.native_tools,
       max_tokens: document.max_tokens,
@@ -140,10 +139,7 @@ class Riffer::Rig::Loader
   # @rbs options: Riffer::Rig::Loader::Options
   # @rbs return: Riffer::Rig::Runtime?
   def continue(options = Options.new)
-    store = @store
-    return nil unless store
-
-    latest = store.list(cwd: @cwd).max_by { |header| header.updated || Time.at(0) }
+    latest = list.first #: Riffer::Rig::Stores::Header?
     return nil unless latest
 
     resume(latest.id, options)
@@ -163,8 +159,6 @@ class Riffer::Rig::Loader
     runtime(options, extra_extensions: extra_extensions, snapshot: Riffer::Rig::Stores::Entries.snapshot(entries, id))
   end
 
-  # A host tier may not name the store, so the messages it replays come from
-  # here, in the order they were recorded.
   # @rbs id: String
   # @rbs return: Array[Hash[Symbol, untyped]]
   def messages(id)
@@ -180,7 +174,8 @@ class Riffer::Rig::Loader
     store = @store
     return [] unless store
 
-    all ? store.list : store.list(cwd: @cwd)
+    headers = all ? store.list : store.list(cwd: @cwd)
+    headers.sort_by { |header| [-(header.updated || Time.at(0)).to_f, header.id] }
   end
 
   # @rbs id: String
@@ -300,8 +295,6 @@ class Riffer::Rig::Loader
   # @rbs options: Riffer::Rig::Loader::Options
   # @rbs return: Riffer::Rig::Runtime::Snapshot?
   def snapshot_without_forced(snapshot, options)
-    # The flags beat the session's recorded switches, which the Runtime would
-    # otherwise restore over them.
     snapshot = snapshot&.without_model if options.model
     snapshot = snapshot&.without_reasoning if options.reasoning
     snapshot

@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# Isolate the suite from the developer's real home: anything under ~/.riffer
-# or ~/.agents (settings, auth, AGENTS.md, skills directories) must not change
-# what the tests assert. Created before riffer is required, so every Dir.home
-# and ~ expansion in lib resolves here.
 require 'fileutils'
 require 'tmpdir'
 
@@ -14,3 +10,8 @@ at_exit { FileUtils.remove_entry(TEST_HOME) }
 require 'minitest/autorun'
 require 'minitest/spec'
 require 'riffer/rig'
+require 'support/assert_raises_with_message'
+require 'support/test_order'
+require 'support/test_order_reporter'
+
+Minitest.register_plugin(TestOrder) if ENV.key?('TEST_ORDER_REPORT')

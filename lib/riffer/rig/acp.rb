@@ -3,8 +3,6 @@
 require 'acp/sdk'
 require 'time'
 
-# The ACP tier: Runtime events reach the client only through this adapter's
-# mapping, so nothing else in rig may translate an event into an ACP type.
 class Riffer::Rig::ACP
   AGENT_NAME = 'riffer' #: String
   AGENT_TITLE = 'Riffer' #: String
@@ -53,8 +51,6 @@ class Riffer::Rig::ACP
   def self.session_extensions(servers)
     return [] if servers.empty?
 
-    # A synthetic extension, so a reload rebuild re-declares the servers and an
-    # extension's same-name declaration replaces them with the usual notify.
     extension = Riffer::Rig::Extension.new(SESSION_EXTENSION) do |rig|
       servers.each { |name, server| rig.mcp(name, command: server.command, args: server.args, env: server.env) }
     end
@@ -86,7 +82,7 @@ class Riffer::Rig::ACP
     @lock = Mutex.new
   end
 
-  # @rbs &block: ? (::ACP::AgentConnection) -> void
+  # @rbs &: ? (::ACP::AgentConnection) -> void
   # @rbs return: Integer
   def run
     connection = ::ACP::AgentConnection.new(
@@ -104,9 +100,6 @@ class Riffer::Rig::ACP
     yield connection if block_given?
     0
   ensure
-    # Background jobs run in process groups of their own, so only closing
-    # their Runtime stops them outliving this process. A turn still running is
-    # not waited for, so it is cancelled first to stop it starting another.
     @lock.synchronize { @owned.dup }.each do |runtime|
       runtime.cancel
       runtime.close
@@ -134,8 +127,7 @@ class Riffer::Rig::ACP
     runtime = session(request.session_id)
     return ::ACP::RequestError.resource_not_found unless runtime
 
-    commands = available_commands(runtime).to_set(&:to_h)
-    # A command that runs no turn sends no turn_end.
+    commands_before = available_commands(runtime).to_set(&:to_h)
     stop_reason = :completed
     dispatch(runtime, Riffer::Rig::ACP::Mapper.prompt_text(request.prompt)) do |event|
       case event
@@ -144,10 +136,8 @@ class Riffer::Rig::ACP
       update = Riffer::Rig::ACP::Mapper.update_for(event)
       client.update(request.session_id, update) if update
     end
-    # A reload in the dispatch, by /reload or the automatic check, can change
-    # the commands; its rebuild also reorders them, which is no change.
     reloaded = available_commands(runtime)
-    client.available_commands(request.session_id, reloaded) unless reloaded.to_set(&:to_h) == commands
+    client.available_commands(request.session_id, reloaded) unless reloaded.to_set(&:to_h) == commands_before
     ::ACP::Types::PromptResponse.new(stop_reason: Riffer::Rig::ACP::Mapper.stop_reason_of(stop_reason))
   rescue Riffer::Rig::Runtime::BusyError
     ::ACP::RequestError.new(
@@ -166,9 +156,6 @@ class Riffer::Rig::ACP
     runtime = adopted(request.session_id) || resumed(loader, request, host)
     return ::ACP::RequestError.resource_not_found unless runtime
 
-    # A client need not answer a question while its own session/load is
-    # pending, and acp-sdk never times a request out, so the host takes the
-    # session id only once the build can no longer ask one.
     host.session_id = request.session_id
     @lock.synchronize { @sessions[request.session_id] = runtime }
     loader.messages(request.session_id)
@@ -190,30 +177,18 @@ class Riffer::Rig::ACP
       home: @home
     )
     headers = request.cwd ? loader.list : loader.list(all: true)
-    sessions = headers.map do |header|
-      ::ACP::Types::SessionInfo.new(
-        session_id: header.id,
-        cwd: header.cwd,
-        title: header.title,
-        updated_at: header.updated&.utc&.iso8601
-      )
-    end
+    sessions = headers.map { |header| Riffer::Rig::ACP::Mapper.session_info(header) }
     ::ACP::Types::ListSessionsResponse.new(sessions: sessions)
   rescue StandardError => e
     internal_error(e)
   end
 
-  # Runs on the transport's reader thread, so it asks the turn to stop and
-  # never waits for it.
   # @rbs notification: ::ACP::Types::CancelNotification
   # @rbs return: void
   def cancel(notification)
     session(notification.session_id)&.cancel
   end
 
-  # Runs after the session/new reply, so the client knows the id before any
-  # update for it arrives: the build-time notifies flush here, then the
-  # commands go out.
   # @rbs response: ::ACP::Types::NewSessionResponse
   # @rbs return: void
   def session_created(response)
@@ -259,8 +234,6 @@ class Riffer::Rig::ACP
   # @rbs return: Riffer::Rig::Runtime?
   def adopted(id)
     runtime = @adopt&.call(id)
-    # The Loader that built the Runtime holds this same host, so it is
-    # re-pointed in place rather than replaced.
     case (host = runtime&.host&.host)
     when Riffer::Rig::ACP::Host then host.client = client
     end
@@ -290,9 +263,6 @@ class Riffer::Rig::ACP
   # @rbs host: Riffer::Rig::ACP::Host
   # @rbs return: Riffer::Rig::Runtime
   def announcing_job_exits(runtime, host)
-    # A prompt in flight marks the exit on its own stream when it tells the
-    # model. One starting meanwhile collects the exit from the inbox whose
-    # lock this subscriber holds, so it cannot stream ahead of this update.
     runtime.on_job_exit do |completion|
       host.update(Riffer::Rig::ACP::Mapper.job_completion(completion)) unless runtime.busy?
     end

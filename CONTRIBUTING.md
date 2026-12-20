@@ -4,7 +4,7 @@
 
 ## Setup
 
-You need the Ruby in `.ruby-version` and the Node in `.nvmrc` (with pnpm through `corepack enable`), for whichever of the two the repo has. Then, on a fresh checkout:
+You need the Ruby in `.ruby-version`. Then, on a fresh checkout:
 
 ```sh
 bin/setup
@@ -25,8 +25,6 @@ Everything runs through `bin/`, never a tool directly.
 | `bin/docs [--serve\|--check]` | builds the docs; `--serve` serves them, `--check` checks them                                |
 | `bin/check`                   | `bin/lint --fix`, then `bin/typecheck`, then `bin/test`: run it before calling a change done |
 | `bin/ci`                      | runs exactly what CI runs, without fixing anything: run it before you push                   |
-
-In a repo with both Ruby and TypeScript, each script runs the Ruby side then the TypeScript side; `--only=ruby` or `--only=ts` picks one.
 
 ## Pull requests
 

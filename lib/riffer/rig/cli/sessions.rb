@@ -60,11 +60,7 @@ class Riffer::Rig::CLI::Sessions
   # @rbs all: bool
   # @rbs return: Array[::Riffer::Rig::Terminal::Session]
   def list(host, all: false)
-    loader(host)
-      .list(all: all)
-      # The id breaks mtime ties so the rows never shuffle under sort_by.
-      .sort_by { |header| [header.updated ? -header.updated.to_f : 0.0, header.id] }
-      .map { |header| row(header) }
+    loader(host).list(all: all).map { |header| row(header) }
   end
 
   # @rbs host: Riffer::Rig::Hosts::_Host
@@ -125,7 +121,10 @@ class Riffer::Rig::CLI::Sessions
   # @rbs id: String
   # @rbs return: String?
   def saved_cwd(id)
-    header = @store&.read(id)&.first
+    store = @store
+    return unless store
+
+    header = store.read(id).first
     header.cwd if header.is_a?(Riffer::Rig::Stores::Header)
   end
 

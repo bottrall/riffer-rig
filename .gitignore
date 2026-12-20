@@ -4,3 +4,5 @@
 /.gem_rbs_collection/
 /_site/
 /.claude/worktrees/
+/coverage/
+/vendor/

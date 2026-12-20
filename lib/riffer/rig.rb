@@ -2,11 +2,9 @@
 
 require 'zeitwerk'
 require 'riffer'
-require_relative 'rig/version'
 
 loader = Zeitwerk::Loader.for_gem_extension(Riffer)
-loader.ignore("#{__dir__}/rig/version.rb")
-loader.inflector.inflect('acp' => 'ACP', 'cli' => 'CLI', 'sdk' => 'SDK', 'jsonl' => 'JSONL')
+loader.inflector.inflect('acp' => 'ACP', 'cli' => 'CLI', 'sdk' => 'SDK', 'jsonl' => 'JSONL', 'version' => 'VERSION')
 loader.setup
 
 module Riffer::Rig
@@ -15,11 +13,9 @@ module Riffer::Rig
 
   # @rbs name: String
   # @rbs requires: String?
-  # @rbs &block: (::Riffer::Rig::Registrar) -> void
+  # @rbs &: (::Riffer::Rig::Registrar) -> void
   # @rbs return: Riffer::Rig::Extension
   def self.extension(name, requires: nil, &)
-    # Keyed by name so reloading a file replaces its block rather than
-    # duplicating it.
     @extensions[name] = Extension.new(name, requires: requires, &)
   end
 

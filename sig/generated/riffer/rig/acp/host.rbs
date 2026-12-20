@@ -22,8 +22,6 @@ class Riffer::Rig::ACP::Host
   # @rbs return: void
   def initialize: (client: ::ACP::AgentConnection::Client) -> void
 
-  # A request to the client names its session, so nothing can be relayed
-  # until the agent sets the id.
   # @rbs return: Set[Symbol]
   def capabilities: () -> Set[Symbol]
 
@@ -51,10 +49,6 @@ class Riffer::Rig::ACP::Host
   # @rbs return: void
   def progress: (?String? label) ?{ () -> void } -> void
 
-  # Session updates name their session, and acp-sdk runs session_created after
-  # the session/new reply so the client knows the id before any update for it
-  # arrives — that is why the build-time notifies wait for this, not for the
-  # Runtime's construction to end.
   # @rbs id: String
   # @rbs return: void
   def session_id=: (String id) -> void

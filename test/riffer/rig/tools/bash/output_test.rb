@@ -33,6 +33,10 @@ describe Riffer::Rig::Tools::Bash::Output do
     )
   end
 
+  it 'is a tool error without a context' do
+    assert_predicate @tool.call(context: nil, job_id: 'missing1'), :error?
+  end
+
   it 'is a tool error without a job registry in its context' do
     response = @tool.call(context: Riffer::Agent::Context.new(cwd: Dir.pwd), job_id: 'missing1')
 

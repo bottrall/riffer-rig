@@ -5,7 +5,6 @@ require 'forwardable'
 require 'fileutils'
 require 'json'
 require_relative '../../../support/sdk_fake'
-class AcmeModelProvider < Riffer::Providers::Mock; end # rubocop:disable Bottrall/NoInheritance -- riffer builds providers through Riffer::Providers::Base subclasses
 
 class AnsweringModelHost
   extend Forwardable
@@ -330,7 +329,7 @@ describe Riffer::Rig::Commands::Model do
   describe 'with a registered extension provider' do
     before do
       @saved = ENV.fetch('ACME_API_KEY', nil)
-      Riffer::Rig::Registrar.new('acme').provider(:acme) { AcmeModelProvider }
+      Riffer::Rig::Registrar.new('acme').provider(:acme) { Riffer::Providers::Mock }
     end
 
     after do
@@ -343,7 +342,7 @@ describe Riffer::Rig::Commands::Model do
       Riffer::Rig::Registrar.new('acme').provider(
         :acme,
         setup: { fields: [{ name: :api_key, env: ['ACME_API_KEY'], secret: true, required: true }] }
-      ) { AcmeModelProvider }
+      ) { Riffer::Providers::Mock }
       runtime = new_runtime
 
       command_events(runtime, 'acme/foo')

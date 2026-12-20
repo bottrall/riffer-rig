@@ -69,7 +69,7 @@ describe Riffer::Rig::ACP::Host do
     describe 'once it knows the session id' do
       before { @host.session_id = 'session-1' }
 
-      it 'declines a secret ask without eliciting it' do
+      it 'declines a secret ask without eliciting it, because ACP forbids a secret in a form elicitation' do
         @host.ask('API key?', secret: true)
 
         assert_empty @elicitations

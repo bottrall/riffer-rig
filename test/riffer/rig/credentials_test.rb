@@ -3,7 +3,6 @@
 require 'test_helper'
 require 'forwardable'
 require 'json'
-class AcmeCredentialProvider < Riffer::Providers::Mock; end # rubocop:disable Bottrall/NoInheritance -- riffer builds providers through Riffer::Providers::Base subclasses
 
 class AnsweringHost
   extend Forwardable
@@ -83,6 +82,17 @@ describe Riffer::Rig::Credentials do
         assert_equal(
           malformed(paths[:settings_path]),
           Riffer::Rig::Credentials.install(:anthropic, host: null_host, env:, config: nil, **paths)
+        )
+      end
+    end
+
+    it 'reports an auth.json that turned malformed while the host was asked' do
+      in_tmp_home do |paths|
+        host = AnsweringHost.new('sk-asked') { malform(paths[:auth_path]) }
+
+        assert_equal(
+          malformed(paths[:auth_path]),
+          Riffer::Rig::Credentials.install(:anthropic, host: host, env:, config: nil, **paths)
         )
       end
     end
@@ -349,17 +359,6 @@ describe Riffer::Rig::Credentials do
       end
     end
 
-    it 'reports an auth.json that turned malformed while the host was asked' do
-      in_tmp_home do |paths|
-        host = AnsweringHost.new('sk-asked') { malform(paths[:auth_path]) }
-
-        assert_equal(
-          malformed(paths[:auth_path]),
-          Riffer::Rig::Credentials.install(:anthropic, host: host, env:, config: nil, **paths)
-        )
-      end
-    end
-
     it 'does not ask again once the answer is stored' do
       in_tmp_home do |paths|
         Riffer::Rig::Credentials.install(:anthropic, host: AnsweringHost.new('sk-asked'), env:, config: nil, **paths)
@@ -537,16 +536,6 @@ describe Riffer::Rig::Credentials do
       end
     end
 
-    it 'names the missing fields and where to create them' do
-      in_tmp_home do |paths|
-        assert_equal(
-          'gemini has no api_key (GEMINI_API_KEY); set it in the environment or run riffer interactively ' \
-          'to paste it (create one at https://aistudio.google.com/app/apikey)',
-          Riffer::Rig::Credentials.install_values(:gemini, host: null_host, env:, config: Riffer::Config.new, **paths)
-        )
-      end
-    end
-
     it 'names the missing fields under the label it is given, without a link when the setup has none' do
       in_tmp_home do |paths|
         assert_equal(
@@ -555,6 +544,16 @@ describe Riffer::Rig::Credentials do
           Riffer::Rig::Credentials.install_values(
             'docs', host: null_host, env:, label: 'MCP server docs', setup: region_setup, config: nil, **paths
           )
+        )
+      end
+    end
+
+    it 'names the missing fields and where to create them' do
+      in_tmp_home do |paths|
+        assert_equal(
+          'gemini has no api_key (GEMINI_API_KEY); set it in the environment or run riffer interactively ' \
+          'to paste it (create one at https://aistudio.google.com/app/apikey)',
+          Riffer::Rig::Credentials.install_values(:gemini, host: null_host, env:, config: Riffer::Config.new, **paths)
         )
       end
     end
@@ -568,7 +567,7 @@ describe Riffer::Rig::Credentials do
         Riffer::Rig::Providers.register(
           :acme,
           setup: { fields: [{ name: :api_key, env: ['ACME_API_KEY'], secret: true, required: true }] }
-        ) { AcmeCredentialProvider }
+        ) { Riffer::Providers::Mock }
       end
 
       after do

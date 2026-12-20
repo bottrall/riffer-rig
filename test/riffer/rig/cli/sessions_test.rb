@@ -64,6 +64,12 @@ describe Riffer::Rig::CLI::Sessions do
   end
 
   describe '#find' do
+    it 'resumes nothing under --no-save' do
+      save('aaa')
+
+      assert_nil sessions('--no-save', '-r', 'aaa').find(@host)
+    end
+
     it 'resumes the --resume id' do
       save('aaa')
 
@@ -87,17 +93,6 @@ describe Riffer::Rig::CLI::Sessions do
       assert_nil sessions('-r', 'nope').find(@host)
     end
 
-    it 'continues the most recent session for --continue' do
-      save('aaa', updated: 2_000)
-      save('bbb', updated: 1_000)
-
-      assert_equal 'aaa', sessions('-c').find(@host).id
-    end
-
-    it 'finds nothing for --continue with no saved session' do
-      assert_nil sessions('-c').find(@host)
-    end
-
     it 'finds nothing for a bare --resume' do
       save('aaa')
 
@@ -108,6 +103,17 @@ describe Riffer::Rig::CLI::Sessions do
       save('aaa')
 
       assert_nil sessions.find(@host)
+    end
+
+    it 'continues the most recent session for --continue' do
+      save('aaa', updated: 2_000)
+      save('bbb', updated: 1_000)
+
+      assert_equal 'aaa', sessions('-c').find(@host).id
+    end
+
+    it 'finds nothing for --continue with no saved session' do
+      assert_nil sessions('-c').find(@host)
     end
   end
 
@@ -208,9 +214,8 @@ describe Riffer::Rig::CLI::Sessions do
     end
 
     it 'breaks an mtime tie by id' do
-      # The store globs by directory, so these come back as bbb, aaa.
-      save('bbb', cwd: '/first')
-      save('aaa', cwd: '/second')
+      save('bbb', cwd: '/globbed-first')
+      save('aaa', cwd: '/globbed-second')
 
       assert_equal %w[aaa bbb], sessions.list(@host, all: true).map(&:id)
     end

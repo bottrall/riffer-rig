@@ -7,7 +7,7 @@ class Riffer::Rig::Terminal::QuietDisplay
 
   @clock: ^() -> Float
 
-  @buffer: Riffer::Rig::Terminal::TurnBuffer?
+  @buffer: Riffer::Rig::Terminal::TurnBuffer
 
   # @rbs io: IO
   # @rbs theme: Riffer::Rig::Terminal::Theme
@@ -15,9 +15,8 @@ class Riffer::Rig::Terminal::QuietDisplay
   # @rbs return: void
   def initialize: (io: IO, theme: Riffer::Rig::Terminal::Theme, clock: ^() -> Float) -> void
 
-  # @rbs runtime: Riffer::Rig::Runtime
-  # @rbs return: void
-  def start: (Riffer::Rig::Runtime runtime) -> void
+  # @rbs (Riffer::Rig::Runtime _runtime) -> void
+  def start: (Riffer::Rig::Runtime _runtime) -> void
 
   # @rbs event: ::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event
   # @rbs return: void

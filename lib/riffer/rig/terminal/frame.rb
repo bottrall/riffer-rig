@@ -3,6 +3,11 @@
 require 'io/console'
 
 class Riffer::Rig::Terminal::Frame
+  Meters = Data.define(
+    :tally, #: ^() -> Riffer::Providers::TokenUsage?
+    :reasoning #: ^() -> String?
+  )
+
   PROMPT = '›' #: String
 
   PROMPT_COLUMNS = 2 #: Integer
@@ -11,9 +16,9 @@ class Riffer::Rig::Terminal::Frame
 
   STATUS_INDENT = '  ' #: String
 
-  # The first column is the cursor's own cell when it rests at the end of the
-  # text.
-  QUEUED_GAP = '   ' #: String
+  CURSOR_CELL = ' ' #: String
+
+  QUEUED_GAP = "#{CURSOR_CELL}  ".freeze #: String
 
   INPUT_ROWS = 8 #: Integer
 
@@ -25,16 +30,12 @@ class Riffer::Rig::Terminal::Frame
 
   DESCRIPTION_GAP = '  ' #: String
 
-  # Sent from the top row the frame drew, so this wipes all of it.
-  ERASE = "\r\e[J" #: String
+  ERASE_BELOW = "\r\e[J" #: String
 
   LOADING = 'loading…' #: String
 
   SPACER = "\r\n" #: String
 
-  # Marks the cursor's cell in the text handed to the wrapper, so the wrapped
-  # row and column can be read back off it: a private-use code point, which no
-  # terminal draws.
   CURSOR = "\uE000" #: String
 
   # @rbs @io: IO
@@ -52,15 +53,11 @@ class Riffer::Rig::Terminal::Frame
   # @rbs @active: bool
   # @rbs @loading: bool
   # @rbs @loading_line: String
-  # @rbs @tally: (^() -> Riffer::Providers::TokenUsage?)?
-  # @rbs @reasoning: (^() -> String?)?
+  # @rbs @meters: Riffer::Rig::Terminal::Frame::Meters?
   # @rbs @now: ^() -> Time
   # @rbs @mutex: Mutex
   # @rbs @previous_resize: Signal::trap_command
 
-  # winsize raises on ttys with no queryable window size and some pty
-  # wrappers report zero columns; output that cannot be fitted to the width
-  # would wrap mid-line (and strand a footer's cursor), so neither gets one.
   # @rbs io: IO
   # @rbs return: [Integer, Integer]?
   def self.measure(io)
@@ -94,8 +91,7 @@ class Riffer::Rig::Terminal::Frame
     @active = false
     @loading = loading
     @loading_line = LOADING
-    @tally = nil
-    @reasoning = nil
+    @meters = nil
     @now = now
     @mutex = Mutex.new
     @previous_resize = nil
@@ -111,8 +107,7 @@ class Riffer::Rig::Terminal::Frame
       @active = true
       draw
     end
-    # A trap handler may not take the mutex, so it hands the resize to a thread.
-    @previous_resize = Signal.trap('WINCH') { Thread.new { resize } }
+    @previous_resize = Signal.trap('WINCH') { resize_outside_trap_context }
   end
 
   # @rbs content: String
@@ -120,11 +115,7 @@ class Riffer::Rig::Terminal::Frame
   def append(content)
     lines = content.end_with?("\n") ? content : "#{content}\n"
     @mutex.synchronize do
-      # The first content and the footer it draws go out in this one write, so
-      # this is where the loading screen ends.
       @loading = false
-      # The key pipeline's raw mode turns off output post-processing, so a
-      # bare line feed would not return the carriage.
       @active ? draw("#{erase}#{lines.gsub(/\r?\n/, "\r\n")}") : write(lines)
     end
   end
@@ -163,8 +154,6 @@ class Riffer::Rig::Terminal::Frame
   def loading(line)
     @mutex.synchronize do
       @loading_line = line
-      # A tick still in flight once the banner drew would otherwise redraw the
-      # footer under it.
       redraw if @loading
     end
   end
@@ -206,8 +195,7 @@ class Riffer::Rig::Terminal::Frame
   # @rbs return: void
   def session(tally:, reasoning:)
     @mutex.synchronize do
-      @tally = tally
-      @reasoning = reasoning
+      @meters = Meters.new(tally: tally, reasoning: reasoning)
       redraw
     end
   end
@@ -215,7 +203,7 @@ class Riffer::Rig::Terminal::Frame
   # @rbs return: void
   def idle_tick
     @mutex.synchronize do
-      redraw if idle_bar_showing?
+      redraw if idle_meters
     end
   end
 
@@ -231,7 +219,7 @@ class Riffer::Rig::Terminal::Frame
 
   # @rbs return: String?
   def reasoning
-    @mutex.synchronize { @reasoning&.call }
+    @mutex.synchronize { @meters&.then { |meters| meters.reasoning.call } }
   end
 
   # @rbs content: String
@@ -249,8 +237,6 @@ class Riffer::Rig::Terminal::Frame
       return unless @active
 
       @active = false
-      # Ends the loading animation's thread, which stops itself from its next
-      # tick once the row it draws is gone.
       @loading = false
       write(erase)
     end
@@ -262,7 +248,17 @@ class Riffer::Rig::Terminal::Frame
     self.class.measure(@io)
   end
 
+  # @rbs return: Integer?
+  def width
+    measure&.last
+  end
+
   private
+
+  # @rbs return: Thread
+  def resize_outside_trap_context
+    Thread.new { resize }
+  end
 
   # @rbs return: void
   def resize
@@ -279,7 +275,7 @@ class Riffer::Rig::Terminal::Frame
 
   # @rbs return: String
   def erase
-    @rows_above.zero? ? ERASE : "\e[#{@rows_above}A#{ERASE}"
+    @rows_above.zero? ? ERASE_BELOW : "\e[#{@rows_above}A#{ERASE_BELOW}"
   end
 
   # @rbs before: String
@@ -288,18 +284,14 @@ class Riffer::Rig::Terminal::Frame
     return draw_loading(before) if @loading
 
     shown, row, column = input_rows
-    # A row scrolled off the top of the screen could never be erased again.
-    # The status sits under the input and the spacer above everything drawn.
     above = [@height - shown.size - 3, 0].max
     palette = palette_rows([above, PALETTE_ROWS].min)
-    spacer = SPACER if @height >= shown.size + 3
-    lead = [*spacer, *peek_rows([above - palette.size, PEEK_ROWS].min), *palette]
+    spacer = @height >= shown.size + 3 ? [SPACER] : [] #: Array[String]
+    lead = spacer + peek_rows([above - palette.size, PEEK_ROWS].min) + palette
     write("#{before}#{lead.join}#{footer(shown, row, column)}")
     @rows_above = lead.size + row
   end
 
-  # The cursor stays on the row the loading line was written to, so the erase
-  # that replaces it wipes it like the footer's own row.
   # @rbs before: String
   # @rbs return: void
   def draw_loading(before)
@@ -312,10 +304,8 @@ class Riffer::Rig::Terminal::Frame
   def peek_rows(limit)
     room = @width - 1
     wrapper = Riffer::Rig::Terminal::Wrapper.new(width: room, indent: STATUS_INDENT.size)
-    # Every line fills at least one row, so the rows shown come from the last
-    # few lines; wrapping only those keeps a redraw from growing with the peek.
-    tail = @peek.lines.last(limit).join
-    "#{wrapper << tail}#{wrapper.flush}".lines(chomp: true).last(limit).map do |row|
+    lines_that_can_show = @peek.lines.last(limit).join
+    "#{wrapper << lines_that_can_show}#{wrapper.flush}".lines(chomp: true).last(limit).map do |row|
       "#{@theme.dim(Riffer::Rig::Terminal::Columns.head(row, room))}\r\n"
     end
   end
@@ -329,7 +319,7 @@ class Riffer::Rig::Terminal::Frame
     first = [completion.index - limit + 1, 0].max
     shown = completion.matches.drop(first).first(limit)
     width = Riffer::Rig::Terminal::Help.width(shown)
-    shown.each_with_index.map do |command, offset|
+    shown.map.with_index do |command, offset|
       palette_row(command, width, chosen: first + offset == completion.index)
     end
   end
@@ -347,11 +337,8 @@ class Riffer::Rig::Terminal::Frame
 
   # @rbs return: [Array[String], Integer, Integer]
   def input_rows
-    return viewport if typing < 1
+    return cut_prompt if typing < 1
 
-    # The last column stays empty: a glyph written there leaves the cursor
-    # in a pending wrap, which terminals resolve differently.
-    # The echo shows the text Enter will send, so its spaces are never folded.
     wrapper = Riffer::Rig::Terminal::Wrapper.new(width: @width - 1, indent: PROMPT_COLUMNS, verbatim: true)
     wrapped = "#{wrapper << "#{@editor.printable_before}#{CURSOR}#{@editor.printable_after}"}#{wrapper.flush}"
     rows = wrapped.lines(chomp: true)
@@ -367,10 +354,8 @@ class Riffer::Rig::Terminal::Frame
     shown[row] = ghosted(shown.fetch(row))
     last = shown.last
     chip = chip(typing, Riffer::Rig::Terminal::Columns.width(last))
-    # The chip rides flush right, so a chip appearing pads the row out to it
-    # rather than moving the prompt or the text.
     shown[-1] = chip.empty? ? last : "#{last}#{' ' * (typing - Riffer::Rig::Terminal::Columns.width(last) - Riffer::Rig::Terminal::Columns.width(chip))}#{chip}"
-    prompted = shown.each_with_index.map do |line, offset|
+    prompted = shown.map.with_index do |line, offset|
       if (first + offset).zero?
         "#{@theme.pink(PROMPT)} #{line}"
       else
@@ -400,10 +385,8 @@ class Riffer::Rig::Terminal::Frame
     @width - 1 - PROMPT_COLUMNS
   end
 
-  # The wrapped rows need a column for the prompt and one of text; on a
-  # narrower terminal the input stays the one-row viewport, cut to fit.
   # @rbs return: [Array[String], Integer, Integer]
-  def viewport
+  def cut_prompt
     room = @width - 1
     [[Riffer::Rig::Terminal::Columns.head("#{@theme.pink(PROMPT)} ", room)], 0, room]
   end
@@ -423,8 +406,6 @@ class Riffer::Rig::Terminal::Frame
     return '' if @queued.zero?
 
     label = "· #{@queued} queued"
-    # A count cut short would read as a smaller queue, so the chip is drawn
-    # whole or not at all — and only where it leaves the text alone.
     return '' if QUEUED_GAP.size + label.size + text > typing
 
     "#{QUEUED_GAP}#{@theme.dim(label)}"
@@ -433,26 +414,23 @@ class Riffer::Rig::Terminal::Frame
   # @rbs room: Integer
   # @rbs return: String
   def status_line(room)
-    # A running ticker sets the status on every tick, so a hint outranks it
-    # rather than being drawn over.
-    shown = idle_bar_showing? ? idle_bar([room - STATUS_INDENT.size, 0].max) : (@hint || @status)
+    meters = idle_meters
+    shown = meters ? idle_bar(meters, [room - STATUS_INDENT.size, 0].max) : (@hint || @status)
     Riffer::Rig::Terminal::Columns.head("#{STATUS_INDENT}#{shown}", room)
   end
 
-  # @rbs return: bool
-  def idle_bar_showing?
-    !@loading && @hint.nil? && @status.empty? && !@tally.nil?
+  # @rbs return: Riffer::Rig::Terminal::Frame::Meters?
+  def idle_meters
+    @meters if !@loading && @hint.nil? && @status.empty?
   end
 
+  # @rbs meters: Riffer::Rig::Terminal::Frame::Meters
   # @rbs room: Integer
   # @rbs return: String
-  def idle_bar(room)
-    tally = @tally
-    return '' unless tally
-
-    usage = tally.call
+  def idle_bar(meters, room)
+    usage = meters.tally.call
     Riffer::Rig::Terminal::StatusBar.idle(
-      reasoning: @reasoning&.call,
+      reasoning: meters.reasoning.call,
       clock: @now.call.strftime('%H:%M'),
       up_tokens: usage&.input_tokens || 0,
       down_tokens: usage&.output_tokens || 0,

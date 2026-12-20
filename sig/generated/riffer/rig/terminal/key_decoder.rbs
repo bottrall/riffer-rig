@@ -17,11 +17,15 @@ class Riffer::Rig::Terminal::KeyDecoder
 
   CSI_U_ESCAPE: Integer
 
-  # The flag's exception list keeps Enter, Tab, and Backspace legacy but not
-  # the letters sharing their C0 bytes, so Ctrl-J arrives as CSI-u while its
-  # legacy byte "\n" decodes as :newline. The table's second number is the
-  # modifier bitfield: 4 = Ctrl, 2 = Alt.
-  CSI_U_LEGACY_KEYS: Hash[String, Symbol]
+  CSI_U_BACKSPACE: Integer
+
+  CSI_U_SHIFT: Integer
+
+  CSI_U_ALT: Integer
+
+  CSI_U_CTRL: Integer
+
+  CSI_U_LEGACY_KEYS: Hash[[ Integer, Integer ], Symbol]
 
   CSI_U_LETTERS: Range[Integer]
 
@@ -30,6 +34,8 @@ class Riffer::Rig::Terminal::KeyDecoder
   PASTE_END: String
 
   MAX_CHARACTER_BYTES: Integer
+
+  PASTED_LINE_BREAK: Regexp
 
   @sequence: String
 
@@ -71,7 +77,7 @@ class Riffer::Rig::Terminal::KeyDecoder
   def character: (String char) -> Array[Riffer::Rig::Terminal::Key]
 
   # @rbs return: Array[Riffer::Rig::Terminal::Key]
-  def stray: () -> Array[Riffer::Rig::Terminal::Key]
+  def eight_bit_meta: () -> Array[Riffer::Rig::Terminal::Key]
 
   # @rbs char: String
   # @rbs return: Array[Riffer::Rig::Terminal::Key]
@@ -85,8 +91,6 @@ class Riffer::Rig::Terminal::KeyDecoder
   # @rbs return: Array[Riffer::Rig::Terminal::Key]
   def finish_csi: (String final) -> Array[Riffer::Rig::Terminal::Key]
 
-  # The protocol is enabled by KeyPipeline, not here; its keys must land on the
-  # names the legacy encodings produce so no chord changes when it turns on.
   # @rbs codepoint: String?
   # @rbs modifiers: String?
   # @rbs return: Symbol?

@@ -11,20 +11,17 @@ GEMSPEC = 'riffer-rig.gemspec'
 
 Bearings::Rake.install
 
-# bin/test passes TEST as a comma-separated list of files and globs, and
-# Rake::TestTask would read it as one glob, so it's taken out of ENV and split.
 requested_tests = ENV.delete('TEST')&.split(',')
+whole_suite = requested_tests.nil? && !ENV.key?('TESTOPTS')
 
 Rake::TestTask.new(:test) do |t|
   t.libs << 'test' << 'lib'
   t.test_files = FileList[*(requested_tests || 'test/**/*_test.rb')]
+  t.ruby_opts << '-rsupport/coverage' if whole_suite
   t.warning = false
 end
 
 RuboCop::RakeTask.new(:lint) do |t|
-  # RuboCop also applies AllCops/Exclude from every .rubocop.yml above the
-  # project, so a checkout inside another one (a worktree under .claude/)
-  # would otherwise inspect nothing and pass.
   t.options = ['--ignore-parent-exclusion', *ENV.fetch('RUBOCOP_OPTS', '').split]
 end
 
@@ -33,7 +30,6 @@ task :setup do
   sh 'rbs collection install'
 end
 
-# Starting empty drops a deleted file's signatures.
 def write_signatures(output)
   FileUtils.rm_rf(output)
   FileUtils.mkdir_p(output)
@@ -60,7 +56,7 @@ def public_api_entries
 end
 
 def write_public_api(output, entries)
-  env = PublicApi.environment(%w[sig/generated sig/manual])
+  env = PublicApi.environment(%w[sig/generated sig/manual], PublicApi.loader(libraries: %w[riffer]))
   errors = PublicApi.errors(entries, env)
   abort errors.join("\n") unless errors.empty?
   File.write(output, PublicApi.render(entries, env))
@@ -69,7 +65,6 @@ end
 desc "Regenerate sig/generated from the inline annotations in lib/, then #{PUBLIC_API} from public_api.yml"
 task :generate do
   write_signatures('sig/generated')
-  # The page reads sig/generated, so it comes second.
   write_public_api(PUBLIC_API, public_api_entries)
 end
 
@@ -81,6 +76,10 @@ namespace :generate do
 
     Guard.start(no_interactions: true)
   end
+end
+
+def signature_files(pattern)
+  Dir[pattern].to_h { |path| [path, File.read(path)] }
 end
 
 namespace :rbs do
@@ -108,6 +107,41 @@ namespace :rbs do
     end
     abort "sig/manual files without a lib/ counterpart: #{stale.join(', ')}" unless stale.empty?
   end
+
+  desc 'Fail if a class sig/ declares `< Data` is declared again anywhere in sig/'
+  task :lint_data do
+    require_relative 'rakelib/sig_check'
+
+    offences = SigCheck.reopened_data_classes(signature_files('sig/**/*.rbs'))
+    abort offences.join("\n") unless offences.empty?
+  end
+
+  desc 'Fail if sig/generated has a parameter `untyped` although its # @rbs tag gives it a type'
+  task :lint_tags do
+    require_relative 'rakelib/sig_check'
+
+    offences = SigCheck.untyped_tagged_parameters(signature_files('sig/generated/**/*.rbs'))
+    abort offences.join("\n") unless offences.empty?
+  end
+
+  desc 'Fail if a signature the gem ships names a type that only sig/_private declares'
+  task :validate_shipped do
+    require 'steep'
+    require_relative 'rakelib/sig_check'
+
+    steepfile = Pathname('Steepfile').expand_path
+    project = Steep::Project.new(steepfile_path: steepfile)
+    Steep::Project::DSL.parse(project, steepfile.read, filename: steepfile.to_s)
+    errors = SigCheck.shipped_errors(project.targets.fetch(0).new_env_loader, %w[sig/generated sig/manual])
+    next if errors.empty?
+
+    abort [
+      *errors,
+      'A project that installs the gem loads sig/generated and sig/manual, not sig/_private: declare the type ' \
+      'in sig/manual, as an interface of the methods used, an empty module when a signature extends or ' \
+      'includes it, or an empty class when one inherits from it'
+    ].join("\n")
+  end
 end
 
 namespace :api do
@@ -125,15 +159,14 @@ end
 namespace :steep do
   desc 'Type-check lib/ with Steep'
   task :check do
-    # --no-daemon: Steep otherwise routes the check through whatever language
-    # server holds the project socket, including orphaned ones, which can hang
-    # or report stale results.
     sh "steep check --no-daemon #{ENV.fetch('STEEP_OPTS', '')}".strip
   end
 end
 
-desc 'Check the signatures, the public API document and the RBS collection are current, then type-check'
-task typecheck: %w[rbs:check api:check rbs:collection_check rbs:lint_manual steep:check]
+desc 'Check the signatures, the public API document and the RBS collection are current, lint them, then type-check'
+task typecheck: %w[
+  rbs:check api:check rbs:collection_check rbs:lint_manual rbs:lint_data rbs:lint_tags rbs:validate_shipped steep:check
+]
 
 namespace :gemspec do
   desc 'Fail if the gemspec depends on a provider SDK at runtime'
@@ -156,11 +189,9 @@ task build: 'gemspec:check' do
 
   Dir.mktmpdir('install', 'tmp') do |dir|
     gem_home = File.expand_path(dir)
-    # The empty GEM_HOME receives only the built gem; its dependencies resolve
-    # from the bundle's gem path, so --local never reaches the network.
-    env = { 'GEM_HOME' => gem_home, 'GEM_PATH' => [gem_home, *Gem.path].join(File::PATH_SEPARATOR) }
-    # Eager loading fails on a file that needs one the gem doesn't ship.
-    check = <<~RUBY
+    gem_path_with_bundled_dependencies = [gem_home, *Gem.path].join(File::PATH_SEPARATOR)
+    env = { 'GEM_HOME' => gem_home, 'GEM_PATH' => gem_path_with_bundled_dependencies }
+    load_every_shipped_file = <<~RUBY
       require 'riffer/rig'
       spec = Gem.loaded_specs.fetch('riffer-rig')
       abort "loaded \#{spec.full_gem_path}, not the built gem" unless spec.full_gem_path.start_with?(ENV['GEM_HOME'])
@@ -169,7 +200,7 @@ task build: 'gemspec:check' do
     RUBY
     Bundler.with_unbundled_env do
       sh env, 'gem', 'install', '--local', '--no-document', gem_file
-      sh env, RbConfig.ruby, '-e', check, verbose: false
+      sh env, RbConfig.ruby, '-e', load_every_shipped_file, verbose: false
     end
   end
 end

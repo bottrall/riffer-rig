@@ -74,8 +74,6 @@ class Riffer::Rig::Runtime::Jobs
       return unless job
 
       output, written = @logs.fetch(id).read(job.offset, limit)
-      # Output past the read limit is dropped rather than queued, so a job writing
-      # faster than it is read cannot build a backlog.
       advanced = job.advance(written - job.offset)
       @jobs[id] = advanced
       [advanced, output]
@@ -87,11 +85,9 @@ class Riffer::Rig::Runtime::Jobs
   def kill(id)
     @mutex.synchronize do
       @jobs.fetch(id, nil)&.tap do |job|
-        # A completed job's pid is already reaped and may belong to another process.
         next unless job.active?
 
         signal_group(job.pid, 'TERM')
-        # A stopped process holds TERM pending until it is continued.
         signal_group(job.pid, 'CONT')
       end
     end
@@ -108,19 +104,13 @@ class Riffer::Rig::Runtime::Jobs
   # @rbs return: void
   def shutdown(grace = SHUTDOWN_GRACE_SECONDS)
     kill_outstanding('TERM')
-    # A stopped process holds TERM pending until it is continued.
     kill_outstanding('CONT')
     deadline = @clock.call + grace
     @watchers.list.each { |watcher| watcher.join([deadline - @clock.call, 0.0].max) }
-    # A job that ignores TERM would otherwise hold its watcher, and this join, forever.
     kill_outstanding('KILL')
-    # A killed process stays in its group until its parent reaps it. Once the
-    # leader is gone that parent is not this process and may never do so, so
-    # the watchers are released rather than left polling.
-    @mutex.synchronize { @groups.clear }
+    release_watchers
     @watchers.list.each(&:join)
     logs, directory = @mutex.synchronize { [@logs.values, @directory] }
-    # A process that left its job's group can hold the pipe open indefinitely.
     logs.each(&:close)
     FileUtils.rm_rf(directory) if directory
   end
@@ -131,7 +121,6 @@ class Riffer::Rig::Runtime::Jobs
   def directory
     @mutex.synchronize do
       current = @directory
-      # A tmp cleaner or a job can remove the directory between two jobs.
       next current if current && File.directory?(current)
 
       @directory = Dir.mktmpdir('riffer-rig-jobs-')
@@ -142,16 +131,9 @@ class Riffer::Rig::Runtime::Jobs
   # @rbs log: Riffer::Rig::Runtime::JobLog
   # @rbs return: void
   def watch(job, log)
-    # The only reap of a job: a second reaper would take the exit status and
-    # leave this wait with ECHILD.
     _pid, status = Process.wait2(job.pid)
-    # Once reaped, the leader's pid is reserved only while its group has
-    # members. An emptied group is forgotten before the number can name one
-    # that is not ours: here, ahead of the subscribers, and by the poll below.
     retain(job.pid)
     finished = @mutex.synchronize { @jobs[job.id] = @jobs.fetch(job.id).finish(@clock.call) }
-    # Bounded because a process the job left behind can hold the pipe open
-    # long after the job itself has exited.
     log.drain(DRAIN_SECONDS)
     @inbox.push(completion(finished, log, status))
     sleep(POLL_SECONDS) while retain(job.pid)
@@ -166,6 +148,11 @@ class Riffer::Rig::Runtime::Jobs
   # @rbs return: void
   def kill_outstanding(signal)
     @mutex.synchronize { @groups.each { |pgid| signal_group(pgid, signal) } }
+  end
+
+  # @rbs return: void
+  def release_watchers
+    @mutex.synchronize { @groups.clear }
   end
 
   # @rbs pgid: Integer
@@ -199,7 +186,6 @@ class Riffer::Rig::Runtime::Jobs
       signal: status.termsig&.then { |number| Signal.signame(number) },
       duration: job.elapsed(@clock.call),
       output_path: job.output_path,
-      # Scrubbed because the cut can split a multibyte character.
       tail: log.tail(TAIL_BYTES).scrub
     )
   end

@@ -54,7 +54,16 @@ class RecordingStore
   end
 end
 
-# Proves the Loader picks by the header's `updated`, not by position.
+class ListedStore
+  def initialize(headers)
+    @headers = headers
+  end
+
+  def list(cwd: nil)
+    @headers.select { |header| cwd.nil? || header.cwd == cwd }
+  end
+end
+
 class ReversedStore
   def initialize(store)
     @store = store
@@ -108,11 +117,18 @@ describe Riffer::Rig::Loader do
     JSON.parse(File.read(File.join(@home, '.riffer', 'settings.json')))
   end
 
+  def settings_path(dir)
+    File.join(dir, '.riffer', 'settings.json')
+  end
+
+  def malformed_message(dir)
+    "#{settings_path(dir)} is not valid JSON at line 1 column 20"
+  end
+
   def malform_settings(dir)
-    path = File.join(dir, '.riffer', 'settings.json')
-    FileUtils.mkdir_p(File.dirname(path))
-    File.write(path, '{"reasoning":"low",}')
-    "#{path} is not valid JSON at line 1 column 20"
+    FileUtils.mkdir_p(File.dirname(settings_path(dir)))
+    File.write(settings_path(dir), '{"reasoning":"low",}')
+    malformed_message(dir)
   end
 
   def build(host: Riffer::Rig::Hosts::Null.new, env: { 'MOCK_API_KEY' => 'mock-key' }, **keywords)
@@ -127,11 +143,10 @@ describe Riffer::Rig::Loader do
     )
   end
 
-  def refusal
+  def after_refusal
     yield
+  rescue Riffer::Rig::Loader::ConfigurationError
     nil
-  rescue Riffer::Rig::Loader::ConfigurationError => e
-    e.message
   end
 
   def tool_names(runtime)
@@ -197,7 +212,7 @@ describe Riffer::Rig::Loader do
     entries.each { |entry| store.append(id, entry) }
   end
 
-  def header(id, model = 'mock/test', cwd: @cwd)
+  def header(id, model = 'mock/test', cwd: @cwd, updated: nil)
     Riffer::Rig::Stores::Header.new(
       schema_version: 1,
       id: id,
@@ -206,7 +221,8 @@ describe Riffer::Rig::Loader do
       model: model,
       riffer_rig_version: '0.9.0',
       riffer_version: '0.49.0',
-      title: 'hello'
+      title: 'hello',
+      updated: updated
     )
   end
 
@@ -227,15 +243,16 @@ describe Riffer::Rig::Loader do
 
   describe '#initialize' do
     it 'rejects a bare RIFFER_MODEL' do
-      message = refusal do
+      assert_raises_with_message(
+        Riffer::Rig::Loader::ConfigurationError,
+        "RIFFER_MODEL: sonnet is not a provider/name model string; the provider is one of: #{Riffer::Rig::Providers.list}"
+      ) do
         Riffer::Rig::Loader.new(
           cwd: @cwd,
           host: Riffer::Rig::Hosts::Null.new,
           env: Riffer::Rig::Env.load('RIFFER_MODEL' => 'sonnet')
         )
       end
-
-      assert_match(%r{\ARIFFER_MODEL: sonnet is not a provider/name model string}, message)
     end
 
     it 'roots the default store at home' do
@@ -250,26 +267,41 @@ describe Riffer::Rig::Loader do
       it 'raises the configuration error naming the home file' do
         malformed = malform_settings(@home)
 
-        assert_equal(malformed, refusal { build(model: 'mock/test') })
+        assert_raises_with_message(Riffer::Rig::Loader::ConfigurationError, malformed) { build(model: 'mock/test') }
       end
 
       it 'raises the configuration error naming the project file' do
         malformed = malform_settings(@cwd)
 
-        assert_equal(malformed, refusal { build(model: 'mock/test') })
+        assert_raises_with_message(Riffer::Rig::Loader::ConfigurationError, malformed) { build(model: 'mock/test') }
       end
 
       it 'raises the configuration error naming a file whose model is not a string' do
         write_settings(@cwd, { model: 5 })
 
-        assert_equal(
-          "#{File.join(@cwd, '.riffer', 'settings.json')} sets \"model\" to a value that is not a string",
-          refusal { build(model: 'mock/test') }
-        )
+        assert_raises_with_message(
+          Riffer::Rig::Loader::ConfigurationError,
+          "#{File.join(@cwd, '.riffer', 'settings.json')} sets \"model\" to a value that is not a string"
+        ) { build(model: 'mock/test') }
       end
     end
 
     describe 'model selection' do
+      it 'rejects a bare model keyword' do
+        assert_raises_with_message(
+          Riffer::Rig::Loader::ConfigurationError,
+          "sonnet is not a provider/name model string; the provider is one of: #{Riffer::Rig::Providers.list}"
+        ) do
+          build(model: 'sonnet')
+        end
+      end
+
+      it 'rejects a bare settings model' do
+        write_settings(@home, { model: 'sonnet' })
+
+        assert_raises(Riffer::Rig::Loader::ConfigurationError) { build }
+      end
+
       it 'takes the model from home settings' do
         write_settings(@home, { model: 'mock/home' })
 
@@ -306,24 +338,28 @@ describe Riffer::Rig::Loader do
 
         assert_equal 'mock/flag', build(snapshot: snapshot, model: 'mock/flag').model
       end
-
-      it 'rejects a bare model keyword' do
-        assert_match(
-          %r{\Asonnet is not a provider/name model string; the provider is one of: },
-          refusal do
-            build(model: 'sonnet')
-          end
-        )
-      end
-
-      it 'rejects a bare settings model' do
-        write_settings(@home, { model: 'sonnet' })
-
-        assert_raises(Riffer::Rig::Loader::ConfigurationError) { build }
-      end
     end
 
     describe 'reasoning selection' do
+      it 'rejects a reasoning keyword riffer does not accept' do
+        assert_raises_with_message(
+          Riffer::Rig::Loader::ConfigurationError,
+          'turbo is not a reasoning level; riffer accepts: off low medium high xhigh max'
+        ) { build(model: 'openai/o3', reasoning: 'turbo', env: { 'OPENAI_API_KEY' => 'sk' }) }
+      end
+
+      it 'rejects RIFFER_REASONING even when the settings also set a level' do
+        write_settings(@home, { reasoning: 'high' })
+
+        assert_raises(Riffer::Rig::Loader::ConfigurationError) do
+          build(model: 'openai/o3', env: { 'OPENAI_API_KEY' => 'sk', 'RIFFER_REASONING' => 'turbo' })
+        end
+      end
+
+      it 'takes the reasoning keyword for a new session' do
+        assert_equal 'high', build(model: 'openai/o3', reasoning: 'high', env: { 'OPENAI_API_KEY' => 'sk' }).reasoning
+      end
+
       it 'takes the reasoning level from the settings' do
         write_settings(@home, { reasoning: 'high' })
 
@@ -337,21 +373,6 @@ describe Riffer::Rig::Loader do
           'high',
           build(model: 'openai/o3', env: { 'OPENAI_API_KEY' => 'sk', 'RIFFER_REASONING' => 'high' }).reasoning
         )
-      end
-
-      it 'rejects a reasoning keyword riffer does not accept' do
-        assert_equal(
-          'turbo is not a reasoning level; riffer accepts: off low medium high xhigh max',
-          refusal { build(model: 'openai/o3', reasoning: 'turbo', env: { 'OPENAI_API_KEY' => 'sk' }) }
-        )
-      end
-
-      it 'rejects RIFFER_REASONING even when the settings also set a level' do
-        write_settings(@home, { reasoning: 'high' })
-
-        assert_raises(Riffer::Rig::Loader::ConfigurationError) do
-          build(model: 'openai/o3', env: { 'OPENAI_API_KEY' => 'sk', 'RIFFER_REASONING' => 'turbo' })
-        end
       end
 
       it 'restores the snapshot reasoning over RIFFER_REASONING' do
@@ -383,7 +404,40 @@ describe Riffer::Rig::Loader do
       end
 
       it 'says how to set a model when the host declines' do
-        assert_match(/RIFFER_MODEL/, refusal { build })
+        assert_raises_with_message(
+          Riffer::Rig::Loader::ConfigurationError,
+          'No model is set: pass --model provider/name, set RIFFER_MODEL, or set "model" in ~/.riffer/settings.json, ' \
+          "with a provider from: #{Riffer::Rig::Providers.list}"
+        ) { build }
+      end
+
+      it 'does not ask a host that cannot ask' do
+        host = ScriptedHost.new('mock/chosen')
+        host.define_singleton_method(:capabilities) { Set[:confirm] }
+        after_refusal { build(host: host) }
+
+        assert_empty host.questions
+      end
+
+      it 'raises the configuration error when home settings turn malformed while the host is asked' do
+        host = ScriptedHost.new
+        malform = -> { malform_settings(@home) }
+        host.define_singleton_method(:ask) do |_question = nil, **|
+          malform.call
+          'mock/chosen'
+        end
+
+        assert_raises_with_message(Riffer::Rig::Loader::ConfigurationError, malformed_message(@home)) { build(host: host) }
+      end
+
+      it 'rejects a bare answer' do
+        assert_raises(Riffer::Rig::Loader::ConfigurationError) { build(host: ScriptedHost.new('sonnet')) }
+      end
+
+      it 'writes nothing for a bare answer' do
+        after_refusal { build(host: ScriptedHost.new('sonnet')) }
+
+        refute_path_exists File.join(@home, '.riffer', 'settings.json')
       end
 
       it 'asks the host for a model string listing the providers' do
@@ -396,14 +450,6 @@ describe Riffer::Rig::Loader do
                      host.questions.first
       end
 
-      it 'does not ask a host that cannot ask' do
-        host = ScriptedHost.new('mock/chosen')
-        host.define_singleton_method(:capabilities) { Set[:confirm] }
-        refusal { build(host: host) }
-
-        assert_empty host.questions
-      end
-
       it 'builds the Runtime with the answer' do
         assert_equal 'mock/chosen', build(host: ScriptedHost.new('mock/chosen')).model
       end
@@ -412,29 +458,6 @@ describe Riffer::Rig::Loader do
         build(host: ScriptedHost.new('mock/chosen'))
 
         assert_equal 'mock/chosen', home_settings['model']
-      end
-
-      it 'raises the configuration error when home settings turn malformed while the host is asked' do
-        host = ScriptedHost.new
-        malformed = nil
-        malform = -> { malformed = malform_settings(@home) }
-        host.define_singleton_method(:ask) do |_question = nil, **|
-          malform.call
-          'mock/chosen'
-        end
-        refused = refusal { build(host: host) }
-
-        assert_equal malformed, refused
-      end
-
-      it 'rejects a bare answer' do
-        assert_raises(Riffer::Rig::Loader::ConfigurationError) { build(host: ScriptedHost.new('sonnet')) }
-      end
-
-      it 'writes nothing for a bare answer' do
-        refusal { build(host: ScriptedHost.new('sonnet')) }
-
-        refute_path_exists File.join(@home, '.riffer', 'settings.json')
       end
 
       it 'does not ask when a model is set' do
@@ -457,6 +480,12 @@ describe Riffer::Rig::Loader do
         ).runtime(Riffer::Rig::Loader::Options.new(model: model))
       end
 
+      it 'raises the SDK refusal instead of building the Runtime' do
+        assert_raises_with_message(Riffer::Rig::Loader::ConfigurationError, 'openai is not installed') do
+          build_with(SdkFake.new('openai is not installed'), 'openai/o3', { 'OPENAI_API_KEY' => 'sk' })
+        end
+      end
+
       it 'ensures no SDK gem for a provider that needs none' do
         sdk = SdkFake.new
         build_with(sdk, 'gemini/gem-2.5-pro', { 'GEMINI_API_KEY' => 'k' })
@@ -471,19 +500,20 @@ describe Riffer::Rig::Loader do
         assert_equal [['openai', '~> 1.0']], sdk.ensured
       end
 
-      it 'raises the SDK refusal instead of building the Runtime' do
-        assert_equal(
-          'openai is not installed',
-          refusal { build_with(SdkFake.new('openai is not installed'), 'openai/o3', { 'OPENAI_API_KEY' => 'sk' }) }
-        )
-      end
-
       it 'builds the Runtime once the SDK gem is present' do
         assert_equal 'openai/o3', build(model: 'openai/o3', env: { 'OPENAI_API_KEY' => 'sk' }).model
       end
     end
 
     describe 'credentials' do
+      it 'raises the configuration error naming a key the null host cannot supply' do
+        assert_raises_with_message(
+          Riffer::Rig::Loader::ConfigurationError,
+          'gemini has no api_key (GEMINI_API_KEY); set it in the environment or run riffer interactively to paste it ' \
+          '(create one at https://aistudio.google.com/app/apikey)'
+        ) { build(model: 'gemini/gem-2.5-pro', env: {}) }
+      end
+
       it 'hands the resolved values to the Runtime' do
         assert_equal(
           { gemini: { api_key: 'sk-gem-env' } },
@@ -502,13 +532,6 @@ describe Riffer::Rig::Loader do
         build(model: 'gemini/gem-2.5-pro', env: {}, host: ScriptedHost.new('sk-gem-pasted'))
 
         assert_path_exists File.join(@home, '.riffer', 'auth.json')
-      end
-
-      it 'raises the configuration error naming a key the null host cannot supply' do
-        assert_match(
-          /\Agemini has no api_key \(GEMINI_API_KEY\)/,
-          refusal { build(model: 'gemini/gem-2.5-pro', env: {}) }
-        )
       end
     end
 
@@ -869,6 +892,29 @@ describe Riffer::Rig::Loader do
       save_entries('elsewhere', [header('elsewhere', cwd: '/elsewhere')])
 
       assert_equal ['/elsewhere', @cwd], loader.list(all: true).map(&:cwd).sort
+    end
+
+    it 'lists the most recently updated session first' do
+      older = save_session('older')
+      newer = save_session('newer')
+      age(session_path(older.id), 1000)
+
+      unordered = ReversedStore.new(Riffer::Rig::Stores::JSONL.new(home: @home))
+
+      assert_equal [newer.id, older.id], loader(store: unordered).list.map(&:id)
+    end
+
+    it 'lists sessions updated at the same time by id' do
+      updated = Time.at(1_000)
+      store = ListedStore.new([header('bbb', updated: updated), header('aaa', updated: updated)])
+
+      assert_equal %w[aaa bbb], loader(store: store).list.map(&:id)
+    end
+
+    it 'lists a header a store left without an updated time last' do
+      store = ListedStore.new([header('aaa'), header('bbb', updated: Time.at(1_000))])
+
+      assert_equal %w[bbb aaa], loader(store: store).list.map(&:id)
     end
   end
 

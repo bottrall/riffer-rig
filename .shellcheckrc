@@ -1,2 +1,0 @@
-# Resolve `source` paths relative to the script that sources them.
-source-path=SCRIPTDIR

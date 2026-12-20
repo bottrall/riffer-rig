@@ -8,10 +8,8 @@ class Riffer::Rig::Hosts::Null
     Set.new.freeze
   end
 
-  # @rbs message: String?
-  # @rbs level: Symbol
-  # @rbs return: void
-  def notify(message = nil, level: :info)
+  # @rbs (?String? _message, ?level: Symbol) -> void
+  def notify(_message = nil, level: :info)
     nil
   end
 end

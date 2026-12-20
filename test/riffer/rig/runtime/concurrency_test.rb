@@ -21,13 +21,6 @@ describe Riffer::Rig::Runtime::Concurrency do
     end
   end
 
-  def refusal
-    yield
-    nil
-  rescue Riffer::Rig::Runtime::BusyError, Riffer::Rig::Runtime::ClosedError => e
-    e.message
-  end
-
   def elsewhere
     Thread.new do
       Thread.current.report_on_exception = false
@@ -48,6 +41,18 @@ describe Riffer::Rig::Runtime::Concurrency do
   end
 
   describe '#claim' do
+    it 'refuses once closed' do
+      @concurrency.close
+
+      assert_raises(Riffer::Rig::Runtime::ClosedError) { @concurrency.claim }
+    end
+
+    it 'names the closed Runtime in the refusal' do
+      @concurrency.close
+
+      assert_raises_with_message(Riffer::Rig::Runtime::ClosedError, 'this Runtime is closed') { @concurrency.claim }
+    end
+
     it 'refuses a second claim from the thread that holds it' do
       @concurrency.claim
 
@@ -63,7 +68,7 @@ describe Riffer::Rig::Runtime::Concurrency do
     it 'names the running prompt in the refusal' do
       @concurrency.claim
 
-      assert_equal('a prompt is already running on this Runtime', refusal { @concurrency.claim })
+      assert_raises_with_message(Riffer::Rig::Runtime::BusyError, 'a prompt is already running on this Runtime') { @concurrency.claim }
     end
 
     it 'leaves the depth alone when it refuses' do
@@ -76,18 +81,6 @@ describe Riffer::Rig::Runtime::Concurrency do
       @concurrency.release
 
       refute_predicate self, :held?
-    end
-
-    it 'refuses once closed' do
-      @concurrency.close
-
-      assert_raises(Riffer::Rig::Runtime::ClosedError) { @concurrency.claim }
-    end
-
-    it 'names the closed Runtime in the refusal' do
-      @concurrency.close
-
-      assert_equal('this Runtime is closed', refusal { @concurrency.claim })
     end
 
     it 'reports busy ahead of closed' do
@@ -114,7 +107,16 @@ describe Riffer::Rig::Runtime::Concurrency do
     it 'names the running prompt in the refusal' do
       @concurrency.claim
 
-      assert_equal('a prompt is already running on this Runtime', elsewhere { refusal { @concurrency.claim_rebuild } })
+      elsewhere do
+        assert_raises_with_message(Riffer::Rig::Runtime::BusyError, 'a prompt is already running on this Runtime') { @concurrency.claim_rebuild }
+      end
+    end
+
+    it 'reports busy ahead of closed to another thread' do
+      @concurrency.claim
+      @concurrency.close
+
+      assert_predicate self, :rebuild_refused_elsewhere?
     end
 
     it 'refuses once closed' do
@@ -128,13 +130,6 @@ describe Riffer::Rig::Runtime::Concurrency do
       @concurrency.close
 
       assert_raises(Riffer::Rig::Runtime::ClosedError) { @concurrency.claim_rebuild }
-    end
-
-    it 'reports busy ahead of closed to another thread' do
-      @concurrency.claim
-      @concurrency.close
-
-      assert_predicate self, :rebuild_refused_elsewhere?
     end
 
     it 'holds a free Runtime' do

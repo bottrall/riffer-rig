@@ -15,13 +15,28 @@ module Riffer::Rig::Runtime::ErrorMessage
   # @rbs error: StandardError
   # @rbs return: String?
   def body_message(error)
-    # The provider SDKs are optional gems, so their status errors are matched
-    # by duck type: each carries the decoded response body as #body.
-    return unless error.respond_to?(:body)
+    message = field(field(sdk_body(error), :error), :message)
+    case message
+    when String then message
+    end
+  end
 
-    body = error.public_send(:body) # rubocop:disable Style/SendWithLiteralMethodName -- StandardError declares no #body, so Steep accepts the duck-typed call only through public_send
-    payload = body[:error] if body.is_a?(Hash)
-    message = payload[:message] if payload.is_a?(Hash)
-    message if message.is_a?(String)
+  # @rbs value: top?
+  # @rbs key: Symbol
+  # @rbs return: top?
+  def field(value, key)
+    case value
+    when Hash then value[key]
+    end
+  end
+
+  # @rbs error: StandardError
+  # @rbs return: top?
+  def sdk_body(error)
+    if defined?(::Anthropic::Errors::APIStatusError) && error.is_a?(::Anthropic::Errors::APIStatusError)
+      return error.body
+    end
+
+    error.body if defined?(::OpenAI::Errors::APIStatusError) && error.is_a?(::OpenAI::Errors::APIStatusError)
   end
 end

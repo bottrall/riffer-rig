@@ -425,15 +425,6 @@ describe Riffer::Rig::Stores::Recorder do
   end
 
   describe '.extension' do
-    it 'records a skill activation off the stream' do
-      store = SeededStore.new
-      recording = recorder(store, [at(1), at(2), at(3)])
-      recording.message(user)
-      stream_hooks(recording).each { |hook| hook.call(Riffer::StreamEvents::SkillActivation.new('a')) }
-
-      assert_equal ['a'], store.appended.grep(Riffer::Rig::Stores::SkillEntry).map(&:skill)
-    end
-
     it 'records nothing for any other stream event' do
       store = SeededStore.new
       recording = recorder(store, [at(1), at(2)])
@@ -441,6 +432,15 @@ describe Riffer::Rig::Stores::Recorder do
       stream_hooks(recording).each { |hook| hook.call(Riffer::StreamEvents::TextDelta.new('hi')) }
 
       assert_equal [Riffer::Rig::Stores::Header, Riffer::Rig::Stores::MessageEntry], store.appended.map(&:class)
+    end
+
+    it 'records a skill activation off the stream' do
+      store = SeededStore.new
+      recording = recorder(store, [at(1), at(2), at(3)])
+      recording.message(user)
+      stream_hooks(recording).each { |hook| hook.call(Riffer::StreamEvents::SkillActivation.new('a')) }
+
+      assert_equal ['a'], store.appended.grep(Riffer::Rig::Stores::SkillEntry).map(&:skill)
     end
   end
 end

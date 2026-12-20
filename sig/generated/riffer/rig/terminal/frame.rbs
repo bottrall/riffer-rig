@@ -1,6 +1,19 @@
 # Generated from lib/riffer/rig/terminal/frame.rb with RBS::Inline
 
 class Riffer::Rig::Terminal::Frame
+  class Meters < Data
+    attr_reader tally(): ^() -> Riffer::Providers::TokenUsage?
+
+    attr_reader reasoning(): ^() -> String?
+
+    def self.new: (^() -> Riffer::Providers::TokenUsage? tally, ^() -> String? reasoning) -> instance
+                | (tally: ^() -> Riffer::Providers::TokenUsage?, reasoning: ^() -> String?) -> instance
+
+    def self.members: () -> [ :tally, :reasoning ]
+
+    def members: () -> [ :tally, :reasoning ]
+  end
+
   PROMPT: String
 
   PROMPT_COLUMNS: Integer
@@ -9,8 +22,8 @@ class Riffer::Rig::Terminal::Frame
 
   STATUS_INDENT: String
 
-  # The first column is the cursor's own cell when it rests at the end of the
-  # text.
+  CURSOR_CELL: String
+
   QUEUED_GAP: String
 
   INPUT_ROWS: Integer
@@ -23,16 +36,12 @@ class Riffer::Rig::Terminal::Frame
 
   DESCRIPTION_GAP: String
 
-  # Sent from the top row the frame drew, so this wipes all of it.
-  ERASE: String
+  ERASE_BELOW: String
 
   LOADING: String
 
   SPACER: String
 
-  # Marks the cursor's cell in the text handed to the wrapper, so the wrapped
-  # row and column can be read back off it: a private-use code point, which no
-  # terminal draws.
   CURSOR: String
 
   @io: IO
@@ -65,9 +74,7 @@ class Riffer::Rig::Terminal::Frame
 
   @loading_line: String
 
-  @tally: (^() -> Riffer::Providers::TokenUsage?)?
-
-  @reasoning: (^() -> String?)?
+  @meters: Riffer::Rig::Terminal::Frame::Meters?
 
   @now: ^() -> Time
 
@@ -75,9 +82,6 @@ class Riffer::Rig::Terminal::Frame
 
   @previous_resize: Signal::trap_command
 
-  # winsize raises on ttys with no queryable window size and some pty
-  # wrappers report zero columns; output that cannot be fitted to the width
-  # would wrap mid-line (and strand a footer's cursor), so neither gets one.
   # @rbs io: IO
   # @rbs return: [Integer, Integer]?
   def self.measure: (IO io) -> [ Integer, Integer ]?
@@ -155,7 +159,13 @@ class Riffer::Rig::Terminal::Frame
   # @rbs return: [Integer, Integer]?
   def measure: () -> [ Integer, Integer ]?
 
+  # @rbs return: Integer?
+  def width: () -> Integer?
+
   private
+
+  # @rbs return: Thread
+  def resize_outside_trap_context: () -> Thread
 
   # @rbs return: void
   def resize: () -> void
@@ -170,8 +180,6 @@ class Riffer::Rig::Terminal::Frame
   # @rbs return: void
   def draw: (?String before) -> void
 
-  # The cursor stays on the row the loading line was written to, so the erase
-  # that replaces it wipes it like the footer's own row.
   # @rbs before: String
   # @rbs return: void
   def draw_loading: (String before) -> void
@@ -203,10 +211,8 @@ class Riffer::Rig::Terminal::Frame
   # @rbs return: Integer
   def typing: () -> Integer
 
-  # The wrapped rows need a column for the prompt and one of text; on a
-  # narrower terminal the input stays the one-row viewport, cut to fit.
   # @rbs return: [Array[String], Integer, Integer]
-  def viewport: () -> [ Array[String], Integer, Integer ]
+  def cut_prompt: () -> [ Array[String], Integer, Integer ]
 
   # @rbs rows: Array[String]
   # @rbs row: Integer
@@ -223,12 +229,13 @@ class Riffer::Rig::Terminal::Frame
   # @rbs return: String
   def status_line: (Integer room) -> String
 
-  # @rbs return: bool
-  def idle_bar_showing?: () -> bool
+  # @rbs return: Riffer::Rig::Terminal::Frame::Meters?
+  def idle_meters: () -> Riffer::Rig::Terminal::Frame::Meters?
 
+  # @rbs meters: Riffer::Rig::Terminal::Frame::Meters
   # @rbs room: Integer
   # @rbs return: String
-  def idle_bar: (Integer room) -> String
+  def idle_bar: (Riffer::Rig::Terminal::Frame::Meters meters, Integer room) -> String
 
   # @rbs bytes: String
   # @rbs return: void

@@ -164,7 +164,7 @@ class Riffer::Rig::CLI::Flags
     @extensions = extensions
     @skills = skills
     @agents_md = agents_md
-    @tools = tools&.freeze
+    @tools = tools&.dup&.freeze
     @max_steps = max_steps
     @save = save
     @verbose = verbose

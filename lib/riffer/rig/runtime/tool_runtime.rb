@@ -12,7 +12,6 @@ class Riffer::Rig::Runtime::ToolRuntime < Riffer::Tools::Runtime
   # @rbs clock: ^() -> Float
   # @rbs return: void
   def initialize(hooks, emit:, clock:)
-    # Sequential, so hooks never run concurrently.
     super(runner: Riffer::Runner::Sequential.new)
     @hooks = hooks
     @emit = emit

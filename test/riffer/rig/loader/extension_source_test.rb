@@ -345,23 +345,6 @@ describe Riffer::Rig::Loader::ExtensionSource do
       built
     end
 
-    it 'runs a tracked require_relative again' do
-      write_local('counted', appending(marker))
-      write_rig(:project, "require_relative 'counted'")
-      discovered.rediscover
-
-      assert_equal 'xx', File.read(marker)
-    end
-
-    it 'tracks the files of the rediscovery alone' do
-      write_rig(:home, '')
-      rediscovering = discovered
-      FileUtils.rm(home_rig_path)
-      rediscovering.rediscover
-
-      assert_empty rediscovering.tracked_files
-    end
-
     it 'reports a raising rig.rb as its message' do
       write_rig(:home, '')
       rediscovering = discovered
@@ -395,6 +378,32 @@ describe Riffer::Rig::Loader::ExtensionSource do
       assert_equal malformed_trust, rediscovering.rediscover
     end
 
+    it 'reports a raising project rig.rb as its message' do
+      @host = ConfirmingHost.new([true, true])
+      write_rig(:project, '')
+      rediscovering = discovered
+      write_rig(:project, 'raise "boom"')
+
+      assert_equal "#{project_rig_path} failed to load: boom", rediscovering.rediscover
+    end
+
+    it 'runs a tracked require_relative again' do
+      write_local('counted', appending(marker))
+      write_rig(:project, "require_relative 'counted'")
+      discovered.rediscover
+
+      assert_equal 'xx', File.read(marker)
+    end
+
+    it 'tracks the files of the rediscovery alone' do
+      write_rig(:home, '')
+      rediscovering = discovered
+      FileUtils.rm(home_rig_path)
+      rediscovering.rediscover
+
+      assert_empty rediscovering.tracked_files
+    end
+
     it 'confirms a project rig.rb appearing after the discovery' do
       rediscovering = discovered
       write_rig(:project, '')
@@ -411,15 +420,6 @@ describe Riffer::Rig::Loader::ExtensionSource do
       rediscovering.rediscover
 
       refute_path_exists marker
-    end
-
-    it 'reports a raising project rig.rb as its message' do
-      @host = ConfirmingHost.new([true, true])
-      write_rig(:project, '')
-      rediscovering = discovered
-      write_rig(:project, 'raise "boom"')
-
-      assert_equal "#{project_rig_path} failed to load: boom", rediscovering.rediscover
     end
 
     it 'returns the extensions a rewritten rig.rb records' do

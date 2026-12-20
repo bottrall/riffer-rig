@@ -92,12 +92,6 @@ describe Riffer::Rig::Terminal::Picker do
   end
 
   describe '#open' do
-    it 'lists the sessions in the requested scope' do
-      pick([session('alpha')], [''], all: true)
-
-      assert_equal [true], @sessions.scopes
-    end
-
     it 'says so when there are no saved sessions' do
       assert_includes rendered([]), Riffer::Rig::Terminal::Picker::EMPTY
     end
@@ -112,50 +106,6 @@ describe Riffer::Rig::Terminal::Picker do
 
     it 'does not say the picker closed when there are no saved sessions' do
       refute_includes rendered([]), Riffer::Rig::Terminal::Picker::CLOSED
-    end
-
-    it 'shows the header' do
-      assert_includes rendered([session('alpha')]), Riffer::Rig::Terminal::Picker::HEADER
-    end
-
-    it 'numbers the sessions' do
-      assert_includes rendered([session('alpha'), session('beta')]), '2. beta'
-    end
-
-    it 'lists the sessions above the footer' do
-      pick_at_the_footer([session('alpha'), session('beta')], ctrl_c)
-
-      assert_equal(
-        ['', Riffer::Rig::Terminal::Picker::HEADER, '  1. alpha — unknown', '  2. beta — unknown', '', '›', '', ''],
-        @pty.screen.rows
-      )
-    end
-
-    it 'narrows the list to the titles matching the filter, ignoring case' do
-      output = rendered([session('alpha'), session('Beta')], ['BET', ''])
-
-      assert_includes output, '1. Beta'
-    end
-
-    it 'narrows the list to a filter typed at the footer' do
-      pick_at_the_footer([session('alpha'), session('beta')], "bet\r#{ctrl_c}")
-
-      assert_equal(
-        ['', Riffer::Rig::Terminal::Picker::HEADER, '  1. beta — unknown', '', '›', '', ''],
-        @pty.screen.rows.last(7)
-      )
-    end
-
-    it 'says so when the filter matches no session' do
-      output = rendered([session('alpha')], ['zzz', nil, nil])
-
-      assert_includes output, 'No sessions match "zzz"'
-    end
-
-    it 'keeps the previous rows when the filter matches no session' do
-      alpha = session('alpha')
-
-      assert_same alpha, pick([alpha, session('beta')], ['alp', 'zzz', ''])
     end
 
     it 'enters delete mode on Ctrl-D' do
@@ -184,12 +134,6 @@ describe Riffer::Rig::Terminal::Picker do
       assert_includes rendered([session('alpha')], [ctrl_d, nil]), Riffer::Rig::Terminal::Picker::CLOSED
     end
 
-    it 'carries on with the remaining sessions after a delete' do
-      beta = session('beta')
-
-      assert_same beta, pick([session('alpha'), beta], [ctrl_d, '1', ''], host: ConfirmingHost.new([true]))
-    end
-
     it 'says so when the last session is deleted' do
       output = rendered([session('alpha')], [ctrl_d, '1'], host: ConfirmingHost.new([true]))
 
@@ -206,10 +150,13 @@ describe Riffer::Rig::Terminal::Picker do
       refute_includes output, Riffer::Rig::Terminal::Picker::CLOSED
     end
 
-    it 'clears a filter that matches nothing after a delete' do
-      alpha = session('alpha')
+    it 'lists the sessions above the footer' do
+      pick_at_the_footer([session('alpha'), session('beta')], ctrl_c)
 
-      assert_same alpha, pick([alpha, session('beta')], ['bet', ctrl_d, '1', ''], host: ConfirmingHost.new([true]))
+      assert_equal(
+        ['', Riffer::Rig::Terminal::Picker::HEADER, '  1. alpha — unknown', '  2. beta — unknown', '', '›', '', ''],
+        @pty.screen.rows
+      )
     end
 
     it 'returns nothing when interrupted at the prompt' do
@@ -224,16 +171,24 @@ describe Riffer::Rig::Terminal::Picker do
       assert_nil pick_at_the_footer([session('alpha')], ctrl_c)
     end
 
-    it 'switches to the single match on Enter' do
-      beta = session('beta')
+    it 'lists the sessions in the requested scope' do
+      pick([session('alpha')], [''], all: true)
 
-      assert_same beta, pick([session('alpha'), beta], ['bet', ''])
+      assert_equal [true], @sessions.scopes
     end
 
-    it 'switches to the single match on Enter at the footer' do
+    it 'shows the header' do
+      assert_includes rendered([session('alpha')]), Riffer::Rig::Terminal::Picker::HEADER
+    end
+
+    it 'carries on with the remaining sessions after a delete' do
       beta = session('beta')
 
-      assert_same beta, pick_at_the_footer([session('alpha'), beta], "bet\r\r")
+      assert_same beta, pick([session('alpha'), beta], [ctrl_d, '1', ''], host: ConfirmingHost.new([true]))
+    end
+
+    it 'numbers the sessions' do
+      assert_includes rendered([session('alpha'), session('beta')]), '2. beta'
     end
 
     it 'returns nothing on Enter with several matches' do
@@ -256,6 +211,39 @@ describe Riffer::Rig::Terminal::Picker do
       assert_same beta, pick_at_the_footer([session('alpha'), beta], "2\r")
     end
 
+    it 'narrows the list to the titles matching the filter, ignoring case' do
+      output = rendered([session('alpha'), session('Beta')], ['BET', ''])
+
+      assert_includes output, '1. Beta'
+    end
+
+    it 'narrows the list to a filter typed at the footer' do
+      pick_at_the_footer([session('alpha'), session('beta')], "bet\r#{ctrl_c}")
+
+      assert_equal(
+        ['', Riffer::Rig::Terminal::Picker::HEADER, '  1. beta — unknown', '', '›', '', ''],
+        @pty.screen.rows.last(7)
+      )
+    end
+
+    it 'clears a filter that matches nothing after a delete' do
+      alpha = session('alpha')
+
+      assert_same alpha, pick([alpha, session('beta')], ['bet', ctrl_d, '1', ''], host: ConfirmingHost.new([true]))
+    end
+
+    it 'switches to the single match on Enter' do
+      beta = session('beta')
+
+      assert_same beta, pick([session('alpha'), beta], ['bet', ''])
+    end
+
+    it 'switches to the single match on Enter at the footer' do
+      beta = session('beta')
+
+      assert_same beta, pick_at_the_footer([session('alpha'), beta], "bet\r\r")
+    end
+
     it 'numbers against the filtered list' do
       beta = session('beta')
 
@@ -272,6 +260,18 @@ describe Riffer::Rig::Terminal::Picker do
       route = session('route 00')
 
       assert_same route, pick([route, session('alpha')], ['00', ''])
+    end
+
+    it 'says so when the filter matches no session' do
+      output = rendered([session('alpha')], ['zzz', nil, nil])
+
+      assert_includes output, 'No sessions match "zzz"'
+    end
+
+    it 'keeps the previous rows when the filter matches no session' do
+      alpha = session('alpha')
+
+      assert_same alpha, pick([alpha, session('beta')], ['alp', 'zzz', ''])
     end
 
     it 'returns nothing when interrupted outside the prompt' do

@@ -75,7 +75,7 @@ describe Riffer::Rig::Terminal::Frame do
       assert_equal [24, 80], Riffer::Rig::Terminal::Frame.measure(tty(80))
     end
 
-    it 'is nil when the tty reports zero columns' do
+    it 'is nil when the tty reports zero columns, as some pty wrappers do' do
       assert_nil Riffer::Rig::Terminal::Frame.measure(tty(0))
     end
 
@@ -222,7 +222,7 @@ describe Riffer::Rig::Terminal::Frame do
       assert_equal "#{empty_footer}\r\e[Jone\r\n#{empty_footer}", io.string
     end
 
-    it 'returns the carriage after every line of the content' do
+    it 'returns the carriage after every line of the content, because raw mode turns off newline translation' do
       io = tty(80)
 
       started(io).append("one\ntwo\r\n")
@@ -485,7 +485,7 @@ describe Riffer::Rig::Terminal::Frame do
       assert_operator io.string, :end_with?, "\e[J\r\n› \r\n\r\n  answer\e[2A\e[3G"
     end
 
-    it 'keeps the hint over a status set after it' do
+    it 'keeps the hint over a status set after it, because a running ticker sets one on every tick' do
       io = tty(80)
       frame = started(io)
       frame.hint('answer')
@@ -854,6 +854,14 @@ describe Riffer::Rig::Terminal::Frame do
       assert_equal "  loading…\r\e[J", io.string
     end
 
+    it 'ends loading, because the loading animation ends its thread once loading ends' do
+      frame = started(tty(80), loading: true)
+
+      frame.stop
+
+      refute_predicate frame, :loading?
+    end
+
     it 'leaves the cursor at the start of the row under the content' do
       frame = on_pty
       frame.append('one')
@@ -886,6 +894,16 @@ describe Riffer::Rig::Terminal::Frame do
   describe '#measure' do
     it 'is the size of its own io' do
       assert_equal [24, 80], frame(tty(80)).measure
+    end
+  end
+
+  describe '#width' do
+    it 'is nothing when its io cannot be measured' do
+      assert_nil frame(StringIO.new).width
+    end
+
+    it 'is the width of its own io' do
+      assert_equal 80, frame(tty(80)).width
     end
   end
 
@@ -936,12 +954,12 @@ describe Riffer::Rig::Terminal::Frame do
       io.string.delete_prefix("#{tall ? empty_frame : empty_footer}#{erase}")
     end
 
-    it 'draws no more rows than a short terminal has above its frame' do
-      assert_equal "  three\r\n#{empty_footer}", peeking(80, "one\ntwo\nthree", rows: 5)
-    end
-
     it 'draws no row on a terminal with none above its frame' do
       assert_equal empty_footer, peeking(80, 'thinking', rows: 3)
+    end
+
+    it 'draws no more rows than a short terminal has above its frame' do
+      assert_equal "  three\r\n#{empty_footer}", peeking(80, "one\ntwo\nthree", rows: 5)
     end
 
     it 'draws the last lines of content that outgrows the region' do
@@ -1031,7 +1049,7 @@ describe Riffer::Rig::Terminal::Frame do
   end
 
   describe '#footer' do
-    it 'keeps the last column free' do
+    it 'keeps the last column free, because terminals resolve the pending wrap a glyph there leaves differently' do
       io = tty(10)
 
       started(io).status('0123456789')
@@ -1155,6 +1173,14 @@ describe Riffer::Rig::Terminal::Frame do
   end
 
   describe '#chip' do
+    it 'is left out rather than cut short when the width has no room for it' do
+      io = tty(17)
+
+      started(io, editor: editing('hi')).queued(2)
+
+      assert_operator io.string, :end_with?, "\e[J\r\n› hi\r\n\r\n  \e[2A\e[5G"
+    end
+
     it 'is left out once nothing is queued' do
       io = tty(80)
       frame = started(io)
@@ -1163,14 +1189,6 @@ describe Riffer::Rig::Terminal::Frame do
       frame.queued(0)
 
       assert_operator io.string, :end_with?, "\e[J#{empty_frame}"
-    end
-
-    it 'is left out rather than cut short when the width has no room for it' do
-      io = tty(17)
-
-      started(io, editor: editing('hi')).queued(2)
-
-      assert_operator io.string, :end_with?, "\e[J\r\n› hi\r\n\r\n  \e[2A\e[5G"
     end
 
     it 'is dimmed when color is on' do
