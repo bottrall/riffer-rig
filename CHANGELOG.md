@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.22.0](https://github.com/bottrall/riffer-rig/compare/v0.21.0...v0.22.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* Runtime.new no longer takes riffer_config:. Delete the argument; it had no effect. To configure riffer, set Riffer.config, or pass riffer_config: to the Loader.
+
+### Features
+
+* list sessions most recently updated first from Loader#list ([#706](https://github.com/bottrall/riffer-rig/issues/706)) ([d478163](https://github.com/bottrall/riffer-rig/commit/d478163adc2296ec710b84af127d368ed242c38c))
+
+
+### Bug Fixes
+
+* pass a block tagged as generated and skip return tags in rbs:lint_tags ([#710](https://github.com/bottrall/riffer-rig/issues/710)) ([1d23afd](https://github.com/bottrall/riffer-rig/commit/1d23afd2c7467f9a363f2383b3441cddcdc754a1))
+* remove Runtime.new's riffer_config:, which nothing read ([#698](https://github.com/bottrall/riffer-rig/issues/698)) ([c398235](https://github.com/bottrall/riffer-rig/commit/c398235983651f4f4e21671783f584920e974ee0))
+
 ## [0.21.0](https://github.com/bottrall/riffer-rig/compare/v0.20.1...v0.21.0) (2026-11-29)
 
 
