@@ -37,3 +37,12 @@ Lint/UnusedMethodArgument:
   # still accept it by name, and renaming it to `_name` would change the
   # keyword callers pass.
   AllowUnusedKeywordArguments: true
+
+Naming/PredicateMethod:
+  AllowedMethods:
+    # RuboCop's default, restated because this list replaces it.
+    - call
+    # A host's and Command::Context's `confirm` is a blocking prompt that asks
+    # the user, not a predicate: the cop infers predicate-ness only from the
+    # true/false it returns.
+    - confirm

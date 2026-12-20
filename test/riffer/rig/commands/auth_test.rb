@@ -7,7 +7,7 @@ require 'fileutils'
 class AnsweringAuthHost
   extend Forwardable
 
-  def_delegators :@null, :confirm?, :notify, :progress
+  def_delegators :@null, :confirm, :notify, :progress
 
   def initialize(answer)
     @null = Riffer::Rig::Hosts::Null.new

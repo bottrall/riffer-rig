@@ -5,7 +5,7 @@ module Riffer::Rig::Hosts::NonInteractive
   def ask: (?String? _question, ?options: Array[String]?, ?secret: bool) -> String?
 
   # @rbs (?String? _question) -> bool
-  def confirm?: (?String? _question) -> bool
+  def confirm: (?String? _question) -> bool
 
   # @rbs (?String? _label) ?{ () -> void } -> void
   def progress: (?String? _label) ?{ () -> void } -> void

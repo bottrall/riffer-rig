@@ -46,7 +46,7 @@ class Riffer::Rig::ACP::Host
 
   # @rbs question: String?
   # @rbs return: bool
-  def confirm?(question = nil)
+  def confirm(question = nil)
     id = @session_id
     return super unless id
 
