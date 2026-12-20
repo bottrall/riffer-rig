@@ -1,19 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# shellcheck source=lib/stack.sh
-source bin/lib/stack.sh
 
-only=()
-for arg in "$@"; do
-  case $arg in
-    --only=*) only=("$arg") ;;
-    *) fail "unknown argument $arg; takes only --only=ruby or --only=ts" ;;
-  esac
-done
-
-status=0
-if [[ -x bin/lint ]]; then bin/lint --fix ${only[@]+"${only[@]}"} || status=$?; fi
-if [[ -x bin/typecheck ]]; then bin/typecheck ${only[@]+"${only[@]}"} || status=$?; fi
-if [[ -x bin/test ]]; then bin/test ${only[@]+"${only[@]}"} || status=$?; fi
-exit "$status"
+bin/lint --fix
+bin/typecheck
+bin/test

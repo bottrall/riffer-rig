@@ -1,23 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# shellcheck source=lib/stack.sh
-source bin/lib/stack.sh
 
-parse_args ONLY PATHS FLAGS no-paths -- "$@"
-select_stacks STACKS RUBY_PATHS TS_PATHS "$ONLY" ""
-require_one_stack_for_flags "${#STACKS[@]}" ${FLAGS[@]+"${FLAGS[@]}"}
-
-run_ruby() {
-  bundle install ${FLAGS[@]+"${FLAGS[@]}"}
-  bundle exec rake setup
-}
-
-run_ts() {
-  pnpm install ${FLAGS[@]+"${FLAGS[@]}"}
-  if [[ -f e2e/playwright.config.ts ]]; then
-    pnpm exec playwright install chromium
-  fi
-}
-
-run_stacks "${STACKS[@]}"
+bundle install
+bundle exec rake setup

@@ -1,24 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# shellcheck source=lib/stack.sh
-source bin/lib/stack.sh
 
-task=docs
-for arg in "$@"; do
-  case $arg in
-    --serve | --check)
-      if [[ $task != docs ]]; then fail "takes --serve or --check, not both"; fi
-      task=docs:${arg#--}
-      ;;
-    --only=ruby) ;;
-    --only=ts) not_applicable "docs build through Rake, and --only=ts excludes it" ;;
-    *) fail "unknown argument $arg; takes --serve or --check" ;;
-  esac
-done
-
-if ! has_ruby; then not_applicable "no Gemfile, so no rake $task task"; fi
-rake_tasks=$(list_rake_tasks)
-if ! has_rake_task "$task" "$rake_tasks"; then not_applicable "no rake $task task"; fi
-
-exec bundle exec rake "$task"
+case "${1:-}" in
+  --serve) bundle exec rake docs:serve ;;
+  --check) bundle exec rake docs:check ;;
+  *) bundle exec rake docs ;;
+esac

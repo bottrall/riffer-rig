@@ -1,75 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# shellcheck source=lib/stack.sh
-source bin/lib/stack.sh
 
-MINITEST_VALUE_FLAGS=(-n --name -s --seed -e --exclude -S --skip)
-VITEST_VALUE_FLAGS=(-t --testNamePattern)
-
-stack_of() {
-  case $1 in
-    *.ts | *.tsx | *.js | *.jsx | *.mts | *.cts | *.mjs | *.cjs) echo ts ;;
-    *.ts:* | *.tsx:* | *.js:* | *.jsx:*) echo ts ;;
-    *.rb | *.rb:* | test | test/*) echo ruby ;;
-    *) return 1 ;;
-  esac
-}
-
-watch=false
-args=()
-for arg in "$@"; do
-  case $arg in
-    --watch) watch=true ;;
-    *) args+=("$arg") ;;
-  esac
-done
-
-parse_args ONLY PATHS FLAGS paths "${MINITEST_VALUE_FLAGS[@]}" "${VITEST_VALUE_FLAGS[@]}" -- ${args[@]+"${args[@]}"}
-if $watch; then
-  if [[ $ONLY == ruby ]]; then fail "--watch runs vitest, so it can't go with --only=ruby"; fi
-  if ! has_ts; then fail "--watch runs vitest, and there's no package.json"; fi
-  ONLY=ts
+if (($#)); then
+  bundle exec rake test TEST="$(IFS=,; echo "$*")"
+else
+  bundle exec rake test
 fi
-select_stacks STACKS RUBY_PATHS TS_PATHS "$ONLY" stack_of ${PATHS[@]+"${PATHS[@]}"}
-require_one_stack_for_flags "${#STACKS[@]}" ${FLAGS[@]+"${FLAGS[@]}"}
-
-run_ruby() {
-  local files=() opts=() flag_awaiting_value="" arg path
-  for path in ${RUBY_PATHS[@]+"${RUBY_PATHS[@]}"}; do
-    if [[ -d $path ]]; then files+=("${path%/}/**/*_test.rb"); else files+=("$path"); fi
-  done
-  for arg in ${FLAGS[@]+"${FLAGS[@]}"}; do
-    if [[ -n $flag_awaiting_value ]]; then
-      case $flag_awaiting_value in
-        --*) opts+=("$flag_awaiting_value=$arg") ;;
-        *) opts+=("$flag_awaiting_value$arg") ;;
-      esac
-      flag_awaiting_value=""
-    elif [[ " ${MINITEST_VALUE_FLAGS[*]} " == *" $arg "* ]]; then
-      flag_awaiting_value=$arg
-    else
-      opts+=("$arg")
-    fi
-  done
-  if [[ -n $flag_awaiting_value ]]; then opts+=("$flag_awaiting_value"); fi
-
-  local cmd=(bundle exec rake test)
-  if ((${#files[@]})); then cmd+=("TEST=$(IFS=,; echo "${files[*]}")"); fi
-  if ((${#opts[@]})); then cmd+=("TESTOPTS=${opts[*]}"); fi
-  "${cmd[@]}"
-}
-
-run_ts() {
-  local cmd=(pnpm exec vitest)
-  if $watch; then
-    cmd+=(watch)
-  elif ((${#TS_PATHS[@]} + ${#FLAGS[@]})); then
-    cmd+=(run)
-  else
-    cmd+=(run --coverage)
-  fi
-  "${cmd[@]}" ${FLAGS[@]+"${FLAGS[@]}"} ${TS_PATHS[@]+"${TS_PATHS[@]}"}
-}
-
-run_stacks "${STACKS[@]}"
