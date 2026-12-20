@@ -29,3 +29,10 @@ Bottrall/NoMocking:
   # The gem's own code, which tests fake by injection rather than patching.
   OwnedNamespaces:
     - Riffer::Rig
+
+Lint/InheritException:
+  Exclude:
+    # Abort::Signal subclasses Exception, as Ruby's own Interrupt does, so a
+    # `rescue StandardError` in provider SDKs or extension code can't swallow
+    # an abort.
+    - "lib/riffer/rig/runtime/abort.rb"
