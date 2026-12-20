@@ -30,6 +30,14 @@ Bottrall/NoMocking:
   OwnedNamespaces:
     - Riffer::Rig
 
+Lint/UnusedMethodArgument:
+  # Keyword names are part of the host, notify and guardrail contracts, and
+  # callers pass them by name (a host's `notify` takes `level:`, a guardrail's
+  # `process_input` takes `context:`). An implementation that ignores one must
+  # still accept it by name, and renaming it to `_name` would change the
+  # keyword callers pass.
+  AllowUnusedKeywordArguments: true
+
 Naming/PredicateMethod:
   AllowedMethods:
     # RuboCop's default, restated because this list replaces it.

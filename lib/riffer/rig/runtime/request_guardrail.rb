@@ -11,9 +11,9 @@ class Riffer::Rig::Runtime::RequestGuardrail < Riffer::Guardrail
   end
 
   # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs **: untyped
+  # @rbs context: untyped
   # @rbs return: Riffer::Guardrails::Result
-  def process_input(messages, **)
+  def process_input(messages, context:)
     verdict = Thread.handle_interrupt(Riffer::Rig::Runtime::Abort::SHIELD) { @hooks.before_request(messages) }
     return block(verdict.reason) if verdict.is_a?(Riffer::Rig::Runtime::Blocked)
 

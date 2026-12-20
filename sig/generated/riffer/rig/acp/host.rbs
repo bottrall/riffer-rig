@@ -36,9 +36,9 @@ class Riffer::Rig::ACP::Host
   def confirm: (?String? question) -> bool
 
   # @rbs message: String?
-  # @rbs **: Symbol
+  # @rbs level: Symbol
   # @rbs return: void
-  def notify: (?String? message, **Symbol) -> void
+  def notify: (?String? message, ?level: Symbol) -> void
 
   # @rbs update: ::ACP::Types::SessionUpdate::t
   # @rbs return: void
