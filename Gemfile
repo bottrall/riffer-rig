@@ -11,7 +11,7 @@ group :development, :test do
   gem 'simplecov', '~> 1.3', require: false
 
   gem 'anthropic', '~> 1.78'
-  gem 'openai', '~> 0.103'
+  gem 'openai', '~> 1.0'
 
   gem 'rubocop-bottrall', '~> 0.4', '>= 0.4.1', require: false
 
