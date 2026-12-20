@@ -48,7 +48,27 @@ Put a server with a literal secret header in your home settings rather than a pr
 
 Each server's tools are listed when the session starts and named `<server>__<tool>`, with any character outside `a-z`, `A-Z`, `0-9`, `_` and `-` replaced by `_`: the `search` tool of the `docs` server is `docs__search`.
 
-To keep a server's tools from the model, don't declare the server: the [`--tools` allowlist](TOOLS.md#identifiers) doesn't apply to them.
+To keep a server's tools from the model, don't declare the server: the [`--tools` allowlist](TOOLS.md#identifiers) doesn't apply to them, though it does to [`mcp_search`](#deferred-tools).
+
+## Deferred tools
+
+A server's tools are deferred by default: the model starts with one `mcp_search` tool instead of every server tool, so a session with large servers doesn't send all their schemas with every request. The system message names the servers that defer, so the model knows to search for their tools. The model searches with words for what it needs, and `mcp_search` loads the tools that best match. A loaded tool stays loaded for the rest of the session, including after a [reload](RELOADING.md) and when the session is resumed.
+
+To give a small server's tools to the model from the start, set `defer` to `false`:
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "docs": { "url": "https://docs.example.com/mcp", "defer": false }
+    }
+  }
+}
+```
+
+The model calls a loaded tool through a `riffer_gateway` tool on every provider, which keeps the tool list the same for the whole session so the provider's prompt cache holds. [Hooks and events](EVENTS.md#tool-call-events) see the loaded tool's own name.
+
+`mcp_search` is an ordinary tool, so a [`--tools` allowlist](TOOLS.md#identifiers) that leaves it out leaves deferred tools out of reach: name `mcp_search` in the allowlist, or set `defer` to `false`.
 
 ## When a server fails
 
@@ -56,7 +76,13 @@ A server whose URL isn't `https://`, whose tools can't be listed, or whose crede
 
 ## Reloading
 
-On a [reload](RELOADING.md), a server whose name, URL and headers are unchanged keeps its tools as listed; a changed server is listed again, and a removed one is dropped.
+On a [reload](RELOADING.md):
+
+| Server                                   | Its tools                                   |
+| ---------------------------------------- | ------------------------------------------- |
+| name, URL, headers and `defer` unchanged | kept as listed                              |
+| changed                                  | listed again                                |
+| removed                                  | dropped, including any the model had loaded |
 
 ## Limits
 

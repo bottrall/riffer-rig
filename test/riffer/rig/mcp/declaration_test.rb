@@ -38,6 +38,12 @@ describe Riffer::Rig::Mcp::Declaration do
       assert_equal({ api_key: ['MY_KEY'] }, stdio.with_headers({ 'X-Y' => 'z' }).auth)
     end
 
+    it 'preserves whether the declaration defers its tools' do
+      declaration = Riffer::Rig::Mcp::Declaration.new(url: 'https://x.test', defer: true)
+
+      assert declaration.with_headers({ 'B' => 'b' }).defer
+    end
+
     it 'preserves the command, args and env of a stdio declaration' do
       rebuilt = stdio.with_headers({ 'X-Y' => 'z' })
 
@@ -50,7 +56,7 @@ describe Riffer::Rig::Mcp::Declaration do
       assert_equal(
         {
           url: nil, headers: {}, auth: { api_key: ['MY_KEY'] },
-          command: 'some-server', args: ['--x'], env: { 'FOO' => 'bar' }
+          command: 'some-server', args: ['--x'], env: { 'FOO' => 'bar' }, defer: false
         },
         stdio.to_h
       )

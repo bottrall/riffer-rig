@@ -3,7 +3,7 @@
 class Riffer::Rig::Mcp::Declaration
   include Riffer::Rig::Support::Equatable
 
-  # @dynamic url, headers, auth, command, args, env
+  # @dynamic url, headers, auth, command, args, env, defer
   attr_reader url: String?
 
   attr_reader headers: Hash[String, String]
@@ -16,14 +16,17 @@ class Riffer::Rig::Mcp::Declaration
 
   attr_reader env: Hash[String, String]
 
+  attr_reader defer: bool
+
   # @rbs url: String?
   # @rbs headers: Hash[String, String]
   # @rbs auth: Hash[Symbol, Array[String]]
   # @rbs command: String?
   # @rbs args: Array[String]
   # @rbs env: Hash[String, String]
+  # @rbs defer: bool
   # @rbs return: void
-  def initialize: (?url: String?, ?headers: Hash[String, String], ?auth: Hash[Symbol, Array[String]], ?command: String?, ?args: Array[String], ?env: Hash[String, String]) -> void
+  def initialize: (?url: String?, ?headers: Hash[String, String], ?auth: Hash[Symbol, Array[String]], ?command: String?, ?args: Array[String], ?env: Hash[String, String], ?defer: bool) -> void
 
   # @rbs headers: Hash[String, String]
   # @rbs return: Riffer::Rig::Mcp::Declaration

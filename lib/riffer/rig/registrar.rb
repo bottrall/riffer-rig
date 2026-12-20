@@ -89,12 +89,13 @@ class Riffer::Rig::Registrar
   # @rbs command: String?
   # @rbs args: Array[String]
   # @rbs env: Hash[String, String]
+  # @rbs defer: bool
   # @rbs return: void
-  def mcp(name, url: nil, headers: {}, auth: {}, command: nil, args: [], env: {})
+  def mcp(name, url: nil, headers: {}, auth: {}, command: nil, args: [], env: {}, defer: false)
     fields = auth.transform_keys(&:to_sym)
                  .transform_values { |env_names| env_names.is_a?(String) ? [env_names] : env_names }
     @mcp_servers[name] = Riffer::Rig::Mcp::Declaration.new(
-      url: url, headers: headers, auth: fields, command: command, args: args, env: env
+      url: url, headers: headers, auth: fields, command: command, args: args, env: env, defer: defer
     )
   end
 

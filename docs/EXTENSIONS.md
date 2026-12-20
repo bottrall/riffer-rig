@@ -166,7 +166,9 @@ Adds a source of [Agent Skills](SKILLS.md). The block returns a `Riffer::Skills:
 rig.mcp 'tracker', url: 'https://tracker.example.com/mcp', headers: { 'Authorization' => "Bearer #{ENV.fetch('TRACKER_TOKEN')}" }
 ```
 
-Declares an HTTPS [MCP](MCP.md) server: `rig.mcp(name, url:, headers: {}, auth: {})`. `auth:` and `${field}` headers work as in [settings](MCP.md#secret-headers). A later declaration of the same name replaces the earlier one.
+Declares an HTTPS [MCP](MCP.md) server: `rig.mcp(name, url:, headers: {}, auth: {}, defer: false)`. `auth:` and `${field}` headers work as in [settings](MCP.md#secret-headers). A later declaration of the same name replaces the earlier one.
+
+`defer: true` [defers](MCP.md#deferred-tools) the server's tools. The bundled `mcp` extension sets deferring up only for servers in settings, so an extension that defers its own server registers the search tool itself, `rig.tool Riffer::Rig::Tools::McpSearch`, and can name the server with `rig.prompt`.
 
 ### The `rig.setting` seam
 

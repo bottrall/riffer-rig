@@ -273,4 +273,6 @@ Riffer::Rig::Stores::_Store:
 
 Riffer::Rig::Stores::entry:
 
+Riffer::Rig::Tools::McpSearch:
+
 Riffer::Rig::VERSION:

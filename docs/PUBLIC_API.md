@@ -479,7 +479,7 @@ class Riffer::Rig::Registrar
 
   def setting: (Symbol key, default: untyped) -> void
 
-  def mcp: (String name, ?url: String?, ?headers: Hash[String, String], ?auth: Hash[Symbol, String | Array[String]], ?command: String?, ?args: Array[String], ?env: Hash[String, String]) -> void
+  def mcp: (String name, ?url: String?, ?headers: Hash[String, String], ?auth: Hash[Symbol, String | Array[String]], ?command: String?, ?args: Array[String], ?env: Hash[String, String], ?defer: bool) -> void
 
   def provider: (String | Symbol prefix, ?setup: ::Riffer::Rig::ProviderSetup | Hash[Symbol, untyped]?) { () -> singleton(::Riffer::Providers::Base) } -> void
 
@@ -753,6 +753,14 @@ end
 
 ```rbs
 type Riffer::Rig::Stores::entry = ::Riffer::Rig::Stores::Header | ::Riffer::Rig::Stores::MessageEntry | ::Riffer::Rig::Stores::ModelEntry | ::Riffer::Rig::Stores::ReasoningEntry | ::Riffer::Rig::Stores::SkillEntry
+```
+
+## `Riffer::Rig::Tools::McpSearch`
+
+```rbs
+class Riffer::Rig::Tools::McpSearch < ::Riffer::Tool
+  def call: (context: ::Riffer::Agent::Context?, query: String, ?limit: Integer) -> ::Riffer::Tools::Response
+end
 ```
 
 ## `Riffer::Rig::VERSION`
