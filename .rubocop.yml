@@ -30,6 +30,13 @@ Bottrall/NoMocking:
   OwnedNamespaces:
     - Riffer::Rig
 
+Lint/InheritException:
+  Exclude:
+    # Abort::Signal subclasses Exception, as Ruby's own Interrupt does, so a
+    # `rescue StandardError` in provider SDKs or extension code can't swallow
+    # an abort.
+    - "lib/riffer/rig/runtime/abort.rb"
+
 Lint/UnusedMethodArgument:
   # Keyword names are part of the host, notify and guardrail contracts, and
   # callers pass them by name (a host's `notify` takes `level:`, a guardrail's
