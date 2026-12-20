@@ -22,6 +22,9 @@ class Riffer::Rig::Runtime::Abort
 
   private
 
+  # @rbs return: void
+  def start_timeout_watcher: () -> void
+
   # @rbs thread: Thread?
   # @rbs return: void
   def arm: (Thread? thread) -> void

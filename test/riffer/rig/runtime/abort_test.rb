@@ -19,6 +19,10 @@ describe Riffer::Rig::Runtime::Abort do
     Thread.pending_interrupt?(Riffer::Rig::Runtime::Abort::Signal)
   end
 
+  def stop_timeout_watcher
+    Thread.list.select { |thread| thread.name == 'Timeout stdlib thread' }.each { |watcher| watcher.kill.join }
+  end
+
   describe '#window' do
     it 'returns what the block returns' do
       assert_equal(:done, @abort.window { :done })
@@ -66,6 +70,19 @@ describe Riffer::Rig::Runtime::Abort do
           @abort.fire
           reach_a_blocking_point
           finished = true
+        end
+      end
+
+      assert finished
+    end
+
+    it "holds a signal off through Timeout's first call, because starting its watcher thread unmasks every interrupt" do
+      stop_timeout_watcher
+      finished = false
+      @abort.window do
+        shielded do
+          @abort.fire
+          Timeout.timeout(1) { finished = true }
         end
       end
 
