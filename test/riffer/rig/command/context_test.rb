@@ -11,11 +11,11 @@ describe Riffer::Rig::Command::Context do
       define_method(:ask) do |question = nil, options: nil, secret: false|
         "#{question}|#{options&.join(',')}|#{secret}"
       end
-      define_method(:confirm?) { |_question = nil| true }
+      define_method(:confirm) { |_question = nil| true }
     end.new
     @silent = Class.new(Riffer::Rig::Hosts::Null) do
       define_method(:ask) { |*_args, **_options| 'answered' }
-      define_method(:confirm?) { |_question = nil| true }
+      define_method(:confirm) { |_question = nil| true }
     end.new
   end
 
@@ -75,16 +75,16 @@ describe Riffer::Rig::Command::Context do
   end
 
   it 'returns false from confirm when the host lacks the confirm capability' do
-    refute context(host: @silent).confirm?('Push?')
+    refute context(host: @silent).confirm('Push?')
   end
 
   it 'forwards confirm to a host that supports it' do
-    assert context(host: @capable).confirm?('Push?')
+    assert context(host: @capable).confirm('Push?')
   end
 
   it 'returns false from confirm when the host leaves it unanswered' do
-    @capable.define_singleton_method(:confirm?) { |_question = nil| nil }
+    @capable.define_singleton_method(:confirm) { |_question = nil| nil }
 
-    assert_same false, context(host: @capable).confirm?('Push?')
+    assert_same false, context(host: @capable).confirm('Push?')
   end
 end

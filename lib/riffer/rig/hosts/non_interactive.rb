@@ -5,7 +5,7 @@ module Riffer::Rig::Hosts::NonInteractive
   def ask(_question = nil, options: nil, secret: false); end
 
   # @rbs (?String? _question) -> bool
-  def confirm?(_question = nil)
+  def confirm(_question = nil)
     false
   end
 

@@ -23,7 +23,7 @@ class PromptingHost
 
   # @rbs question: String?
   # @rbs return: bool
-  def confirm?(_question = nil)
+  def confirm(_question = nil)
     false
   end
 

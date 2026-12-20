@@ -34,7 +34,7 @@ class ConfirmingHost
 
   # @rbs question: String?
   # @rbs return: untyped
-  def confirm?(question = nil)
+  def confirm(question = nil)
     @questions << question
     @answers.shift
   end

@@ -113,7 +113,7 @@ Adds a slash command, named without the slash. Commands work the same in every h
 | `say(text)`                                  | shows `text` as the command's output                                                   |
 | `prompt(text)`                               | sends `text` to the model as your message, starting a turn                             |
 | `ask(question, options: nil, secret: false)` | asks the user; `nil` when the host can't ask                                           |
-| `confirm?(question)`                         | asks yes or no; `false` when unanswered or the host can't ask                          |
+| `confirm(question)`                          | asks yes or no; `false` when unanswered or the host can't ask                          |
 | `settings`                                   | this extension's [settings](#the-rigsetting-seam), with defaults filled in              |
 | `emit(event)`                                | sends a custom [event](EVENTS.md#custom-events) to whoever ran the command             |
 | `runtime`, `host`                            | the Runtime, and its host                                                              |

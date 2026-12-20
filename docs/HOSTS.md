@@ -51,14 +51,14 @@ A host object implements every method of the RBS interface `Riffer::Rig::Hosts::
 | Method                             | Called for                                                    |
 | ---------------------------------- | ------------------------------------------------------------- |
 | `ask(question, options:, secret:)` | free text, or a choice from `options`; `secret:` hides input   |
-| `confirm?(question)`               | yes or no: `true`, `false`, or `nil` when left unanswered      |
+| `confirm(question)`                | yes or no: `true`, `false`, or `nil` when left unanswered      |
 | `notify(message, level:)`          | a notice for the user (`:info`, `:warning`, `:error`); never shown to the model |
 | `progress(label) { }`              | slow work, such as installing a gem; must run the block        |
-| `capabilities`                     | the `Set` of the methods above the host really supports, by name: `:ask`, `:confirm`, `:notify`, `:progress` |
+| `capabilities`                     | the `Set` of the methods above the host really supports         |
 
-Callers check `capabilities` before calling `ask` or `confirm?`, so a host that can't ask is never asked and the caller carries on without an answer. Return `nil` from `confirm?` when the user walks away rather than answering: a `nil` trust answer asks again next time, while `false` is remembered as a no.
+Callers check `capabilities` before calling `ask` or `confirm`, so a host that can't ask is never asked and the caller carries on without an answer. Return `nil` from `confirm` when the user walks away rather than answering: a `nil` trust answer asks again next time, while `false` is remembered as a no.
 
-`Riffer::Rig::Hosts::NonInteractive` supplies the declining versions — `ask` returns `nil`, `confirm?` returns `false`, `progress` runs the block — for a host that leaves `:ask` and `:confirm` out of its capabilities. `Riffer::Rig::Hosts::Null` is the do-nothing host the Runtime uses by default.
+`Riffer::Rig::Hosts::NonInteractive` supplies the declining versions — `ask` returns `nil`, `confirm` returns `false`, `progress` runs the block — for a host that leaves `:ask` and `:confirm` out of its capabilities. `Riffer::Rig::Hosts::Null` is the do-nothing host the Runtime uses by default.
 
 `runtime.host` returns the host wrapped so that each `notify` also appears on the event stream; `runtime.host.host` is the object you passed.
 
@@ -87,7 +87,7 @@ Use only the [public API](PUBLIC_API.md) of the Runtime, the Loader, the host cl
 
 ## The shipped hosts
 
-| Host     | Capabilities                     | `ask`                                    | `confirm?`                        | `notify`                              |
+| Host     | Capabilities                     | `ask`                                    | `confirm`                         | `notify`                              |
 | -------- | -------------------------------- | ---------------------------------------- | --------------------------------- | ------------------------------------- |
 | terminal | all four                         | reads a line, without echo for a secret; numbered options | `[y/N]`                 | a line above the input, red for errors |
 | headless | `notify`, `progress`             | declined                                 | declined                          | stderr                                |
