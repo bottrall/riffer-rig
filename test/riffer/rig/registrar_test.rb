@@ -137,6 +137,20 @@ describe Riffer::Rig::Registrar do
     assert_empty registrar.mcp_servers.fetch('docs').auth
   end
 
+  it 'gives an MCP server its tools up front by default' do
+    registrar = Riffer::Rig::Registrar.new('docs')
+    registrar.mcp('docs', url: 'https://docs.example/mcp')
+
+    refute registrar.mcp_servers.fetch('docs').defer
+  end
+
+  it 'collects whether an MCP server defers its tools' do
+    registrar = Riffer::Rig::Registrar.new('docs')
+    registrar.mcp('docs', url: 'https://docs.example/mcp', defer: true)
+
+    assert registrar.mcp_servers.fetch('docs').defer
+  end
+
   it 'collects the auth block with each env name wrapped' do
     registrar = Riffer::Rig::Registrar.new('docs')
     registrar.mcp('docs', url: 'https://docs.example/mcp', auth: { api_key: 'DOCS_API_KEY' })

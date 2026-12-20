@@ -296,6 +296,75 @@ describe Riffer::Rig::Runtime do
 
       assert_equal [Riffer::Rig::Events::Notify.new(notice, :info)], notifies(runtime([serving, later]))
     end
+
+    describe 'that defers its tools' do
+      let(:loader) do
+        load_all = Class.new(Riffer::Tool) do
+          identifier 'load_all'
+          description 'Loads every deferred tool.'
+          define_method(:call) { |context:| load_tools(context.deferred_tools) }
+        end
+        Riffer::Rig::Extension.new('loads') { |rig| rig.tool load_all }
+      end
+      let(:extensions) { [loader, serving(defer: true)] }
+
+      def echo(runtime)
+        runtime.agent.provider.stub_response('', tool_calls: [{ name: 'web__echo', arguments: '{"text":"hi"}' }])
+        runtime.agent.provider.stub_response('Echoed.')
+        runtime.ask('echo hi').messages.grep(Riffer::Messages::Tool).last
+      end
+
+      def load_echo(runtime)
+        runtime.agent.provider.stub_response('', tool_calls: [{ name: 'load_all', arguments: '{}' }])
+        runtime.agent.provider.stub_response('Loaded.')
+        runtime.ask('load echo')
+        runtime
+      end
+
+      def saved(runtime)
+        JSON.parse(JSON.generate(runtime.to_h), symbolize_names: true)
+      end
+
+      it 'gives the server tools up front with no other tool, as riffer refuses deferred tools nothing can load' do
+        assert_equal %w[web__echo web__token], tool_names(runtime([serving(defer: true)]))
+      end
+
+      it 'keeps the server tools out of the tool list' do
+        assert_equal %w[load_all], tool_names(runtime(extensions))
+      end
+
+      it 'sends the first request without the server tools' do
+        built = runtime(extensions)
+        built.agent.provider.stub_response('Done.')
+        built.ask('hello')
+
+        assert_equal %w[load_all riffer_gateway], built.agent.provider.calls.first[:tools].map(&:name)
+      end
+
+      it 'runs a server tool once a tool loads it' do
+        assert_equal 'hi', echo(load_echo(runtime(extensions))).content
+      end
+
+      it 'runs a loaded server tool in a session restored from a snapshot' do
+        restored = runtime(extensions, snapshot: saved(load_echo(runtime(extensions))))
+
+        assert_equal 'hi', echo(restored).content
+      end
+
+      it 'runs a loaded server tool after a rebuild' do
+        built = load_echo(runtime(extensions))
+        built.rebuild(extensions: extensions, settings: {})
+
+        assert_equal 'hi', echo(built).content
+      end
+
+      it 'answers a loaded tool of a server the rebuild drops as unknown' do
+        built = load_echo(runtime(extensions))
+        built.rebuild(extensions: [loader], settings: {})
+
+        assert_equal :unknown_tool, echo(built).error_type
+      end
+    end
   end
 
   it 'registers the bundled tool classes through an extension' do

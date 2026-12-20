@@ -66,8 +66,9 @@ class Riffer::Rig::Registrar
   # @rbs command: String?
   # @rbs args: Array[String]
   # @rbs env: Hash[String, String]
+  # @rbs defer: bool
   # @rbs return: void
-  def mcp: (String name, ?url: String?, ?headers: Hash[String, String], ?auth: Hash[Symbol, String | Array[String]], ?command: String?, ?args: Array[String], ?env: Hash[String, String]) -> void
+  def mcp: (String name, ?url: String?, ?headers: Hash[String, String], ?auth: Hash[Symbol, String | Array[String]], ?command: String?, ?args: Array[String], ?env: Hash[String, String], ?defer: bool) -> void
 
   # @rbs prefix: String | Symbol
   # @rbs setup: Riffer::Rig::ProviderSetup | Hash[Symbol, untyped]?

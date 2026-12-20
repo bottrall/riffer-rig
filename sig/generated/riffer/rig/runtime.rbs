@@ -286,6 +286,11 @@ class Riffer::Rig::Runtime
   # @rbs return: Riffer::Agent::Config
   def agent_config: (Riffer::Rig::Runtime::Assembly assembly, Riffer::Rig::Runtime::Hooks hooks, Numeric? max_steps, Hash[String, Riffer::Rig::Mcp::Server] mcp_servers) -> Riffer::Agent::Config
 
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs mcp_servers: Array[Riffer::Rig::Mcp::Server]
+  # @rbs return: [Array[singleton(Riffer::Tool)], Array[singleton(Riffer::Tool)]]
+  def agent_tools: (Array[singleton(Riffer::Tool)] tools, Array[Riffer::Rig::Mcp::Server] mcp_servers) -> [ Array[singleton(Riffer::Tool)], Array[singleton(Riffer::Tool)] ]
+
   # @rbs assembly: Riffer::Rig::Runtime::Assembly
   # @rbs hooks: Riffer::Rig::Runtime::Hooks
   # @rbs agent: Riffer::Agent

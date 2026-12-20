@@ -438,17 +438,30 @@ class Riffer::Rig::Runtime
   # @rbs mcp_servers: Hash[String, Riffer::Rig::Mcp::Server]
   # @rbs return: Riffer::Agent::Config
   def agent_config(assembly, hooks, max_steps, mcp_servers)
+    tools, deferred = agent_tools(assembly.tools, mcp_servers.values)
     config = Riffer::Agent::Config.new(
       model: ->(context) { context[:model] },
       model_options: @model_options,
       reasoning: reasoning_over(assembly.settings),
-      tools_config: assembly.tools + mcp_servers.values.flat_map(&:tools),
+      tools_config: tools,
+      deferred_tools_config: deferred,
+      deferred_tools_strategy: :gateway,
       max_steps: max_steps,
       tool_runtime: Riffer::Rig::Runtime::ToolRuntime.new(hooks, emit: ->(event) { emit(event) }, clock: @clock),
       skills_config: assembly.skills_config(self)
     )
     config.add_guardrail(:before, klass: Riffer::Rig::Runtime::RequestGuardrail, options: { hooks: hooks })
     config
+  end
+
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs mcp_servers: Array[Riffer::Rig::Mcp::Server]
+  # @rbs return: [Array[singleton(Riffer::Tool)], Array[singleton(Riffer::Tool)]]
+  def agent_tools(tools, mcp_servers)
+    deferring, up_front = mcp_servers.partition { |server| server.declaration.defer }
+    given = tools + up_front.flat_map(&:tools)
+    deferred = deferring.flat_map(&:tools)
+    given.empty? ? [deferred, []] : [given, deferred]
   end
 
   # @rbs assembly: Riffer::Rig::Runtime::Assembly

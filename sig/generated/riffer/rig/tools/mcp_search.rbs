@@ -1,0 +1,22 @@
+# Generated from lib/riffer/rig/tools/mcp_search.rb with RBS::Inline
+
+class Riffer::Rig::Tools::McpSearch < Riffer::Tool
+  LIMIT: Integer
+
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs query: String
+  # @rbs return: Riffer::Tools::Response
+  def call: (context: Riffer::Agent::Context?, query: String) -> Riffer::Tools::Response
+
+  private
+
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs terms: Array[String]
+  # @rbs return: Array[singleton(Riffer::Tool)]
+  def ranked: (Array[singleton(Riffer::Tool)] tools, Array[String] terms) -> Array[singleton(Riffer::Tool)]
+
+  # @rbs tool: singleton(Riffer::Tool)
+  # @rbs terms: Array[String]
+  # @rbs return: Integer
+  def score: (singleton(Riffer::Tool) tool, Array[String] terms) -> Integer
+end
