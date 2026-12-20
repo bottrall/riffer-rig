@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'timeout'
+
 class Riffer::Rig::Runtime::Abort
   class Signal < Exception; end
 
@@ -17,6 +19,7 @@ class Riffer::Rig::Runtime::Abort
   # @rbs &: () -> Riffer::Agent::Response
   # @rbs return: Riffer::Agent::Response?
   def window(&)
+    start_timeout_watcher
     Thread.handle_interrupt(SHIELD) do
       arm(Thread.current)
       begin
@@ -39,6 +42,11 @@ class Riffer::Rig::Runtime::Abort
   end
 
   private
+
+  # @rbs return: void
+  def start_timeout_watcher
+    Timeout.timeout(1) { nil }
+  end
 
   # @rbs thread: Thread?
   # @rbs return: void
