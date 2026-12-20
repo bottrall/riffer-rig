@@ -3,17 +3,16 @@
 module Riffer::Rig::Bundled
   Mcp = Riffer::Rig::Extension.new('mcp') do |rig|
     servers = rig.settings[:servers].to_h
-    defers = servers.transform_values { |server| server.fetch(:defer, true) }
     servers.each do |name, server|
       rig.mcp(
         name.to_s,
         url: server.fetch(:url),
         headers: server[:headers].to_h.transform_keys(&:to_s),
         auth: Hash(server[:auth]),
-        defer: defers.fetch(name)
+        defer: server.fetch(:defer, true)
       )
     end
-    deferring = defers.select { |_name, defer| defer }.keys
+    deferring = servers.select { |_name, server| server.fetch(:defer, true) }.keys
     unless deferring.empty?
       search = Riffer::Rig::Tools::McpSearch
       rig.tool search
