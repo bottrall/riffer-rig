@@ -1,39 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# shellcheck source=lib/stack.sh
-source bin/lib/stack.sh
 
-parse_args ONLY PATHS FLAGS no-paths -- "$@"
-select_stacks STACKS RUBY_PATHS TS_PATHS "$ONLY" ""
-require_one_stack_for_flags "${#STACKS[@]}" ${FLAGS[@]+"${FLAGS[@]}"}
-
-run_ruby() {
-  local rake_tasks
-  rake_tasks=$(list_rake_tasks)
-  if ! has_rake_task build "$rake_tasks"; then
-    skip_stack "no rake build task"
-    return 0
-  fi
-  bundle exec rake build ${FLAGS[@]+"${FLAGS[@]}"}
-}
-
-run_ts() {
-  local config configs=()
-  if has_vite_config; then
-    pnpm exec vite build ${FLAGS[@]+"${FLAGS[@]}"}
-    return
-  fi
-  for config in vite.*.config.*; do
-    if [[ -f $config ]]; then configs+=("$config"); fi
-  done
-  if ((${#configs[@]} == 0)); then
-    skip_stack "no vite.config, so no bundle to build"
-    return 0
-  fi
-  for config in "${configs[@]}"; do
-    pnpm exec vite build --config "$config" ${FLAGS[@]+"${FLAGS[@]}"} || return
-  done
-}
-
-run_stacks "${STACKS[@]}"
+bundle exec rake build
