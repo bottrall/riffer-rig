@@ -29,3 +29,11 @@ Bottrall/NoMocking:
   # The gem's own code, which tests fake by injection rather than patching.
   OwnedNamespaces:
     - Riffer::Rig
+
+Lint/UnusedMethodArgument:
+  # Keyword names are part of the host, notify and guardrail contracts, and
+  # callers pass them by name (a host's `notify` takes `level:`, a guardrail's
+  # `process_input` takes `context:`). An implementation that ignores one must
+  # still accept it by name, and renaming it to `_name` would change the
+  # keyword callers pass.
+  AllowUnusedKeywordArguments: true

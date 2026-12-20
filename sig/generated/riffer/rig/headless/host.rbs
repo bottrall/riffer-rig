@@ -18,9 +18,9 @@ class Riffer::Rig::Headless::Host
   def capabilities: () -> Set[Symbol]
 
   # @rbs message: String?
-  # @rbs **: Symbol
+  # @rbs level: Symbol
   # @rbs return: void
-  def notify: (?String? message, **Symbol) -> void
+  def notify: (?String? message, ?level: Symbol) -> void
 
   # @rbs label: String?
   # @rbs &block: ? () -> void

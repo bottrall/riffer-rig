@@ -18,7 +18,7 @@ class AnsweringAuthHost
     Set[:ask]
   end
 
-  def ask(_question = nil, **)
+  def ask(_question = nil, options: nil, secret: false)
     @answer
   end
 end
