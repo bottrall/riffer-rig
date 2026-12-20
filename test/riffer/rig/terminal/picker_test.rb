@@ -40,7 +40,7 @@ class PickerSessions
 end
 
 class PickerInterruptedHost
-  def confirm?(_question = nil)
+  def confirm(_question = nil)
     raise Interrupt
   end
 end

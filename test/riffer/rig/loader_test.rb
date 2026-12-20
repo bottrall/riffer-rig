@@ -10,7 +10,7 @@ require_relative '../../support/sdk_fake'
 class ScriptedHost
   extend Forwardable
 
-  def_delegators :@null, :confirm?, :notify, :progress
+  def_delegators :@null, :confirm, :notify, :progress
 
   attr_reader :questions
 
@@ -24,7 +24,7 @@ class ScriptedHost
     Set[:ask]
   end
 
-  def ask(question = nil, **)
+  def ask(question = nil, options: nil, secret: false)
     @questions << question
     @answers.shift
   end

@@ -12,9 +12,9 @@ class SdkFake
 
   # @rbs gem: String
   # @rbs requirement: String
-  # @rbs **: Riffer::Rig::Hosts::_Host
+  # @rbs host: Riffer::Rig::Hosts::_Host
   # @rbs return: String?
-  def ensure(gem, requirement, **)
+  def ensure(gem, requirement, host:)
     @ensured << [gem, requirement]
     @message
   end

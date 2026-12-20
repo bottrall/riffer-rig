@@ -7,7 +7,7 @@ require 'json'
 class AnsweringHost
   extend Forwardable
 
-  def_delegators :@null, :confirm?, :notify, :progress
+  def_delegators :@null, :confirm, :notify, :progress
 
   attr_reader :asked
 
@@ -22,7 +22,7 @@ class AnsweringHost
     Set[:ask]
   end
 
-  def ask(question = nil, secret: false, **)
+  def ask(question = nil, options: nil, secret: false)
     @asked << { question: question, secret: secret }
     @while_asked&.call
     @answer

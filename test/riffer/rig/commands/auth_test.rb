@@ -7,7 +7,7 @@ require 'fileutils'
 class AnsweringAuthHost
   extend Forwardable
 
-  def_delegators :@null, :confirm?, :notify, :progress
+  def_delegators :@null, :confirm, :notify, :progress
 
   def initialize(answer)
     @null = Riffer::Rig::Hosts::Null.new
@@ -18,7 +18,7 @@ class AnsweringAuthHost
     Set[:ask]
   end
 
-  def ask(_question = nil, **)
+  def ask(_question = nil, options: nil, secret: false)
     @answer
   end
 end

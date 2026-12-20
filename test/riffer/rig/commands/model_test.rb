@@ -9,7 +9,7 @@ require_relative '../../../support/sdk_fake'
 class AnsweringModelHost
   extend Forwardable
 
-  def_delegators :@null, :confirm?, :notify, :progress
+  def_delegators :@null, :confirm, :notify, :progress
 
   attr_reader :asked #: Array[{ question: String?, secret: bool }]
 
@@ -27,10 +27,10 @@ class AnsweringModelHost
   end
 
   # @rbs question: String?
+  # @rbs options: Array[String]?
   # @rbs secret: bool
-  # @rbs **: Array[String]?
   # @rbs return: String?
-  def ask(question = nil, secret: false, **)
+  def ask(question = nil, options: nil, secret: false)
     @asked << { question: question, secret: secret }
     @answer
   end
