@@ -138,9 +138,9 @@ describe Riffer::Rig::ACP::Host do
     end
   end
 
-  describe '#confirm?' do
+  describe '#confirm' do
     it 'declines without asking permission before it knows the session id' do
-      @host.confirm?('Trust this project?')
+      @host.confirm('Trust this project?')
 
       assert_empty @permissions
     end
@@ -149,7 +149,7 @@ describe Riffer::Rig::ACP::Host do
       before { @host.session_id = 'session-1' }
 
       it 'announces the tool call of its question on its session before asking' do
-        @host.confirm?('Trust this project?')
+        @host.confirm('Trust this project?')
 
         assert_equal(
           [['session-1', @permissions.first.tool_call.tool_call_id]],
@@ -158,19 +158,19 @@ describe Riffer::Rig::ACP::Host do
       end
 
       it 'asks permission on its session' do
-        @host.confirm?('Trust this project?')
+        @host.confirm('Trust this project?')
 
         assert_equal 'session-1', @permissions.first.session_id
       end
 
       it 'offers yes and no' do
-        @host.confirm?('Trust this project?')
+        @host.confirm('Trust this project?')
 
         assert_equal(%w[Yes No], @permissions.first.options.map(&:name))
       end
 
       it 'closes the tool call of its question on its session once the client answers' do
-        @host.confirm?('Trust this project?')
+        @host.confirm('Trust this project?')
 
         assert_equal(
           [['session-1', @permissions.first.tool_call.tool_call_id]],
@@ -187,31 +187,31 @@ describe Riffer::Rig::ACP::Host do
           host.client = Object.new
           reply
         end
-        @host.confirm?('Trust this project?')
+        @host.confirm('Trust this project?')
 
         assert_equal([asked_id, asked_id], sent.map { |_, update| update.tool_call_id })
       end
 
       it 'confirms when the client selects yes' do
-        assert @host.confirm?('Trust this project?')
+        assert @host.confirm('Trust this project?')
       end
 
       it 'declines when the client selects no' do
         @replies[:permission] = selected('no')
 
-        refute @host.confirm?('Trust this project?')
+        refute @host.confirm('Trust this project?')
       end
 
       it 'declines when the client cancels the request' do
         @replies[:permission] = cancelled
 
-        refute @host.confirm?('Trust this project?')
+        refute @host.confirm('Trust this project?')
       end
 
       it 'declines when the request fails' do
         @replies[:permission] = ACP::RequestError.new(code: ACP::RequestError::INTERNAL_ERROR, message: 'closed')
 
-        refute @host.confirm?('Trust this project?')
+        refute @host.confirm('Trust this project?')
       end
     end
   end

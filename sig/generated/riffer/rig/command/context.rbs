@@ -46,5 +46,5 @@ class Riffer::Rig::Command::Context
 
   # @rbs question: String?
   # @rbs return: bool
-  def confirm?: (?String? question) -> bool
+  def confirm: (?String? question) -> bool
 end

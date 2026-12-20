@@ -28,8 +28,8 @@ class Riffer::Rig::Hosts::Mirror
 
   # @rbs question: String?
   # @rbs return: bool?
-  def confirm?(question = nil)
-    @host.confirm?(question)
+  def confirm(question = nil)
+    @host.confirm(question)
   end
 
   # @rbs message: String?

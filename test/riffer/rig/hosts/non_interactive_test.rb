@@ -10,7 +10,7 @@ describe Riffer::Rig::Hosts::NonInteractive do
   end
 
   it 'answers false from confirm' do
-    refute host.confirm?('sure?')
+    refute host.confirm('sure?')
   end
 
   it 'yields from progress' do

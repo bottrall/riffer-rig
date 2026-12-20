@@ -29,3 +29,12 @@ Bottrall/NoMocking:
   # The gem's own code, which tests fake by injection rather than patching.
   OwnedNamespaces:
     - Riffer::Rig
+
+Naming/PredicateMethod:
+  AllowedMethods:
+    # RuboCop's default, restated because this list replaces it.
+    - call
+    # A host's and Command::Context's `confirm` is a blocking prompt that asks
+    # the user, not a predicate: the cop infers predicate-ness only from the
+    # true/false it returns.
+    - confirm
