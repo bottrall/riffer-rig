@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.21.0</span>
+            <span class="version">v0.22.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -331,9 +331,9 @@ end
   <pre><code class="language-rbs">module Riffer::Rig::Credentials
   extend ::Riffer::Rig::Credentials
 
-  def install: (String | Symbol identifier, host: ::Riffer::Rig::Hosts::_Host, ?setup: ::Riffer::Rig::ProviderSetup, ?env: ::Riffer::Rig::Env, ?config: Riffer::Config?, ?auth_path: String, ?settings_path: String, ?known: Hash[Symbol, String]) -&gt; (::Riffer::Rig::Credentials::Resolution | String)
+  def install: (String | Symbol identifier, host: ::Riffer::Rig::Hosts::_Host, ?setup: ::Riffer::Rig::ProviderSetup, ?env: ::Riffer::Rig::Env, ?config: ::Riffer::Config?, ?auth_path: String, ?settings_path: String, ?known: Hash[Symbol, String]) -&gt; (::Riffer::Rig::Credentials::Resolution | String)
 
-  def apply: (String | Symbol identifier, Hash[Symbol, String] values, ?config: Riffer::Config) -&gt; void
+  def apply: (String | Symbol identifier, Hash[Symbol, String] values, ?config: ::Riffer::Config) -&gt; void
 
   def store: (String | Symbol identifier, Hash[Symbol, String] values, ?setup: ::Riffer::Rig::ProviderSetup, ?auth_path: String, ?settings_path: String) -&gt; String?
 
@@ -629,11 +629,11 @@ end
 
 <div class="code-block" data-language="rbs">
   <pre><code class="language-rbs">module Riffer::Rig::Hosts::NonInteractive
-  def ask: (?String? question, ?options: Array[String]?, ?secret: bool) -&gt; String?
+  def ask: (?String? _question, ?options: Array[String]?, ?secret: bool) -&gt; String?
 
-  def confirm: (?String? question) -&gt; bool
+  def confirm: (?String? _question) -&gt; bool
 
-  def progress: (?String? label) ?{ () -&gt; void } -&gt; void
+  def progress: (?String? _label) ?{ () -&gt; void } -&gt; void
 end
 </code></pre>
 </div>
@@ -646,7 +646,7 @@ end
 
   def capabilities: () -&gt; Set[Symbol]
 
-  def notify: (?String? message, ?level: Symbol) -&gt; void
+  def notify: (?String? _message, ?level: Symbol) -&gt; void
 end
 </code></pre>
 </div>
@@ -672,9 +672,9 @@ end
 
 <div class="code-block" data-language="rbs">
   <pre><code class="language-rbs">class Riffer::Rig::Loader
-  def self.runtime: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?options: ::Riffer::Rig::Loader::Options, ?reload: :auto | :manual | nil, ?extra_extensions: Array[::Riffer::Rig::Extension], ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -&gt; ::Riffer::Rig::Runtime
+  def self.runtime: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: ::Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?options: ::Riffer::Rig::Loader::Options, ?reload: :auto | :manual | nil, ?extra_extensions: Array[::Riffer::Rig::Extension], ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -&gt; ::Riffer::Rig::Runtime
 
-  def initialize: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?sdk: singleton(::Riffer::Rig::SDK)) -&gt; void
+  def initialize: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: ::Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?sdk: singleton(::Riffer::Rig::SDK)) -&gt; void
 
   def runtime: (?::Riffer::Rig::Loader::Options options, ?reload: :auto | :manual | nil, ?extra_extensions: Array[::Riffer::Rig::Extension], ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -&gt; ::Riffer::Rig::Runtime
 
@@ -728,7 +728,7 @@ end
   <pre><code class="language-rbs">module Riffer::Rig::Mcp::Client
   extend ::Riffer::Rig::Mcp::Client
 
-  def tools: (name: String, url: String, headers: Hash[String, String]) -&gt; Array[singleton(Riffer::Tool)]
+  def tools: (name: String, url: String, headers: Hash[String, String]) -&gt; Array[singleton(::Riffer::Tool)]
 end
 </code></pre>
 </div>
@@ -737,7 +737,7 @@ end
 
 <div class="code-block" data-language="rbs">
   <pre><code class="language-rbs">interface Riffer::Rig::Mcp::_Client
-  def tools: (name: String, url: String, headers: Hash[String, String]) -&gt; Array[singleton(Riffer::Tool)]
+  def tools: (name: String, url: String, headers: Hash[String, String]) -&gt; Array[singleton(::Riffer::Tool)]
 end
 </code></pre>
 </div>
@@ -746,13 +746,13 @@ end
 
 <div class="code-block" data-language="rbs">
   <pre><code class="language-rbs">class Riffer::Rig::Registrar
-  def tool: (singleton(Riffer::Tool) klass) -&gt; void
+  def tool: (singleton(::Riffer::Tool) klass) -&gt; void
 
   def prompt: (Symbol name) { (::Riffer::Rig::Runtime) -&gt; String? } -&gt; void
 
   def command: (String name, description: String) { (::Riffer::Rig::Command::Context) -&gt; void } -&gt; void
 
-  def skills: () { (::Riffer::Rig::Runtime) -&gt; Riffer::Skills::Backend } -&gt; void
+  def skills: () { (::Riffer::Rig::Runtime) -&gt; ::Riffer::Skills::Backend } -&gt; void
 
   def setting: (Symbol key, default: untyped) -&gt; void
 
@@ -777,13 +777,13 @@ end
 
   attr_reader id: String
 
-  def initialize: (String model, ?extensions: Array[::Riffer::Rig::Extension], ?tools: Array[String]?, ?settings: Hash[Symbol, untyped], ?host: ::Riffer::Rig::Hosts::_Host, ?cwd: String?, ?name: String, ?instructions: String?, ?credentials: Hash[Symbol, Hash[Symbol, String]], ?env: ::Riffer::Rig::Env, ?auth_path: String, ?settings_path: String, ?reasoning: String?, ?riffer_config: Riffer::Config, ?mcp_client: ::Riffer::Rig::Mcp::_Client, ?max_steps: Integer?, ?model_options: Hash[Symbol, untyped], ?native_tools: Hash[Symbol, untyped], ?max_tokens: Integer?, ?clock: ^() -&gt; Float, ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -&gt; void
+  def initialize: (String model, ?extensions: Array[::Riffer::Rig::Extension], ?tools: Array[String]?, ?settings: Hash[Symbol, untyped], ?host: ::Riffer::Rig::Hosts::_Host, ?cwd: String?, ?name: String, ?instructions: String?, ?credentials: Hash[Symbol, Hash[Symbol, String]], ?env: ::Riffer::Rig::Env, ?auth_path: String, ?settings_path: String, ?reasoning: String?, ?mcp_client: ::Riffer::Rig::Mcp::_Client, ?max_steps: Integer?, ?model_options: Hash[Symbol, untyped], ?native_tools: Hash[Symbol, untyped], ?max_tokens: Integer?, ?clock: ^() -&gt; Float, ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -&gt; void
 
-  def prompt: (String text) ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -&gt; void } -&gt; (nil | Enumerator[::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event, Riffer::Agent::Response])
+  def prompt: (String text) ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -&gt; void } -&gt; (nil | Enumerator[::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event, ::Riffer::Agent::Response])
 
-  def follow_up: () ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -&gt; void } -&gt; (nil | Enumerator[::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event, Riffer::Agent::Response])
+  def follow_up: () ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -&gt; void } -&gt; (nil | Enumerator[::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event, ::Riffer::Agent::Response])
 
-  def ask: (String text) -&gt; Riffer::Agent::Response
+  def ask: (String text) -&gt; ::Riffer::Agent::Response
 
   def commands: () -&gt; Array[::Riffer::Rig::Command]
 
@@ -803,7 +803,7 @@ end
 
   def to_h: () -&gt; Hash[Symbol, untyped]
 
-  def on_message: () { (Riffer::Messages::Base) -&gt; void } -&gt; nil
+  def on_message: () { (::Riffer::Messages::Base) -&gt; void } -&gt; nil
 
   def on_job_exit: () { (::Riffer::Rig::Runtime::JobCompletion) -&gt; void } -&gt; nil
 
@@ -819,7 +819,7 @@ end
 
   def cancel: () -&gt; nil
 
-  def tally: () -&gt; Riffer::Providers::TokenUsage?
+  def tally: () -&gt; ::Riffer::Providers::TokenUsage?
 
   def close: () -&gt; void
 end
@@ -846,7 +846,7 @@ end
 <h2 id="rifferrigruntimecontextupdate"><code>Riffer::Rig::Runtime::ContextUpdate</code></h2>
 
 <div class="code-block" data-language="rbs">
-  <pre><code class="language-rbs">class Riffer::Rig::Runtime::ContextUpdate &lt; Riffer::Messages::User
+  <pre><code class="language-rbs">class Riffer::Rig::Runtime::ContextUpdate &lt; ::Riffer::Messages::User
   attr_reader sections: Hash[Symbol, String?]
 
   def to_h: () -&gt; Hash[Symbol, untyped]
@@ -907,7 +907,7 @@ end
 <h2 id="rifferrigruntimejobnotification"><code>Riffer::Rig::Runtime::JobNotification</code></h2>
 
 <div class="code-block" data-language="rbs">
-  <pre><code class="language-rbs">class Riffer::Rig::Runtime::JobNotification &lt; Riffer::Messages::User
+  <pre><code class="language-rbs">class Riffer::Rig::Runtime::JobNotification &lt; ::Riffer::Messages::User
   attr_reader follow_up_exits: Integer?
 
   def to_h: () -&gt; Hash[Symbol, untyped]
@@ -1053,7 +1053,7 @@ end
 <h2 id="rifferrigversion"><code>Riffer::Rig::VERSION</code></h2>
 
 <div class="code-block" data-language="rbs">
-  <pre><code class="language-rbs">Riffer::Rig::VERSION: ::String
+  <pre><code class="language-rbs">Riffer::Rig::VERSION: String
 </code></pre>
 </div>
 

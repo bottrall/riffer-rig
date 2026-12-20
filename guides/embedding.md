@@ -88,7 +88,6 @@ The model is positional; everything else is an optional keyword. Provider creden
 | `max_tokens:`    | the [output limit](/guides/configuration.md#max_tokens) | `nil` |
 | `credentials:`   | each provider's resolved values, `{ anthropic: { api_key: '…' } }`, used by `/model` and when [restoring](#snapshots) | `{}` |
 | `env:`, `auth_path:`, `settings_path:` | where `/auth`, `/model` and [MCP `auth` fields](/guides/mcp.md#secret-headers) read and store credentials, and where `--save` writes | `Env.new`, `~/.riffer/auth.json`, `~/.riffer/settings.json` |
-| `riffer_config:` | the `Riffer::Config` the agent reads its catalog and reasoning from                          | `Riffer.config` |
 | `mcp_client:`    | lists each [MCP](/guides/mcp.md) server's tools: any object whose `tools(name:, url:, headers:)` returns a `Riffer::Tool` class per server tool | `Riffer::Rig::Mcp::Client` |
 | `clock:`         | a callable returning seconds, which stamps [tool call events](/guides/events.md#tool-call-events) and times [background jobs](#background-jobs) | the monotonic clock |
 | `snapshot:`      | a [snapshot](#snapshots) to restore                                                          | `nil`   |

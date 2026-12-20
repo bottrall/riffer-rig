@@ -82,9 +82,9 @@ Riffer::Rig::Command::INVOCATION: Regexp
 module Riffer::Rig::Credentials
   extend ::Riffer::Rig::Credentials
 
-  def install: (String | Symbol identifier, host: ::Riffer::Rig::Hosts::_Host, ?setup: ::Riffer::Rig::ProviderSetup, ?env: ::Riffer::Rig::Env, ?config: Riffer::Config?, ?auth_path: String, ?settings_path: String, ?known: Hash[Symbol, String]) -> (::Riffer::Rig::Credentials::Resolution | String)
+  def install: (String | Symbol identifier, host: ::Riffer::Rig::Hosts::_Host, ?setup: ::Riffer::Rig::ProviderSetup, ?env: ::Riffer::Rig::Env, ?config: ::Riffer::Config?, ?auth_path: String, ?settings_path: String, ?known: Hash[Symbol, String]) -> (::Riffer::Rig::Credentials::Resolution | String)
 
-  def apply: (String | Symbol identifier, Hash[Symbol, String] values, ?config: Riffer::Config) -> void
+  def apply: (String | Symbol identifier, Hash[Symbol, String] values, ?config: ::Riffer::Config) -> void
 
   def store: (String | Symbol identifier, Hash[Symbol, String] values, ?setup: ::Riffer::Rig::ProviderSetup, ?auth_path: String, ?settings_path: String) -> String?
 
@@ -360,11 +360,11 @@ end
 
 ```rbs
 module Riffer::Rig::Hosts::NonInteractive
-  def ask: (?String? question, ?options: Array[String]?, ?secret: bool) -> String?
+  def ask: (?String? _question, ?options: Array[String]?, ?secret: bool) -> String?
 
-  def confirm: (?String? question) -> bool
+  def confirm: (?String? _question) -> bool
 
-  def progress: (?String? label) ?{ () -> void } -> void
+  def progress: (?String? _label) ?{ () -> void } -> void
 end
 ```
 
@@ -376,7 +376,7 @@ class Riffer::Rig::Hosts::Null
 
   def capabilities: () -> Set[Symbol]
 
-  def notify: (?String? message, ?level: Symbol) -> void
+  def notify: (?String? _message, ?level: Symbol) -> void
 end
 ```
 
@@ -400,9 +400,9 @@ end
 
 ```rbs
 class Riffer::Rig::Loader
-  def self.runtime: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?options: ::Riffer::Rig::Loader::Options, ?reload: :auto | :manual | nil, ?extra_extensions: Array[::Riffer::Rig::Extension], ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -> ::Riffer::Rig::Runtime
+  def self.runtime: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: ::Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?options: ::Riffer::Rig::Loader::Options, ?reload: :auto | :manual | nil, ?extra_extensions: Array[::Riffer::Rig::Extension], ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -> ::Riffer::Rig::Runtime
 
-  def initialize: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?sdk: singleton(::Riffer::Rig::SDK)) -> void
+  def initialize: (cwd: String, host: ::Riffer::Rig::Hosts::_Host, ?env: ::Riffer::Rig::Env | ::Riffer::Rig::Env::Invalid, ?home: String, ?riffer_config: ::Riffer::Config, ?store: ::Riffer::Rig::Stores::_Store | nil, ?sdk: singleton(::Riffer::Rig::SDK)) -> void
 
   def runtime: (?::Riffer::Rig::Loader::Options options, ?reload: :auto | :manual | nil, ?extra_extensions: Array[::Riffer::Rig::Extension], ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -> ::Riffer::Rig::Runtime
 
@@ -453,7 +453,7 @@ end
 module Riffer::Rig::Mcp::Client
   extend ::Riffer::Rig::Mcp::Client
 
-  def tools: (name: String, url: String, headers: Hash[String, String]) -> Array[singleton(Riffer::Tool)]
+  def tools: (name: String, url: String, headers: Hash[String, String]) -> Array[singleton(::Riffer::Tool)]
 end
 ```
 
@@ -461,7 +461,7 @@ end
 
 ```rbs
 interface Riffer::Rig::Mcp::_Client
-  def tools: (name: String, url: String, headers: Hash[String, String]) -> Array[singleton(Riffer::Tool)]
+  def tools: (name: String, url: String, headers: Hash[String, String]) -> Array[singleton(::Riffer::Tool)]
 end
 ```
 
@@ -469,13 +469,13 @@ end
 
 ```rbs
 class Riffer::Rig::Registrar
-  def tool: (singleton(Riffer::Tool) klass) -> void
+  def tool: (singleton(::Riffer::Tool) klass) -> void
 
   def prompt: (Symbol name) { (::Riffer::Rig::Runtime) -> String? } -> void
 
   def command: (String name, description: String) { (::Riffer::Rig::Command::Context) -> void } -> void
 
-  def skills: () { (::Riffer::Rig::Runtime) -> Riffer::Skills::Backend } -> void
+  def skills: () { (::Riffer::Rig::Runtime) -> ::Riffer::Skills::Backend } -> void
 
   def setting: (Symbol key, default: untyped) -> void
 
@@ -499,13 +499,13 @@ class Riffer::Rig::Runtime
 
   attr_reader id: String
 
-  def initialize: (String model, ?extensions: Array[::Riffer::Rig::Extension], ?tools: Array[String]?, ?settings: Hash[Symbol, untyped], ?host: ::Riffer::Rig::Hosts::_Host, ?cwd: String?, ?name: String, ?instructions: String?, ?credentials: Hash[Symbol, Hash[Symbol, String]], ?env: ::Riffer::Rig::Env, ?auth_path: String, ?settings_path: String, ?reasoning: String?, ?riffer_config: Riffer::Config, ?mcp_client: ::Riffer::Rig::Mcp::_Client, ?max_steps: Integer?, ?model_options: Hash[Symbol, untyped], ?native_tools: Hash[Symbol, untyped], ?max_tokens: Integer?, ?clock: ^() -> Float, ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -> void
+  def initialize: (String model, ?extensions: Array[::Riffer::Rig::Extension], ?tools: Array[String]?, ?settings: Hash[Symbol, untyped], ?host: ::Riffer::Rig::Hosts::_Host, ?cwd: String?, ?name: String, ?instructions: String?, ?credentials: Hash[Symbol, Hash[Symbol, String]], ?env: ::Riffer::Rig::Env, ?auth_path: String, ?settings_path: String, ?reasoning: String?, ?mcp_client: ::Riffer::Rig::Mcp::_Client, ?max_steps: Integer?, ?model_options: Hash[Symbol, untyped], ?native_tools: Hash[Symbol, untyped], ?max_tokens: Integer?, ?clock: ^() -> Float, ?snapshot: (::Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?) -> void
 
-  def prompt: (String text) ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -> void } -> (nil | Enumerator[::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event, Riffer::Agent::Response])
+  def prompt: (String text) ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -> void } -> (nil | Enumerator[::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event, ::Riffer::Agent::Response])
 
-  def follow_up: () ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -> void } -> (nil | Enumerator[::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event, Riffer::Agent::Response])
+  def follow_up: () ?{ (::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event) -> void } -> (nil | Enumerator[::Riffer::StreamEvents::Base | ::Riffer::Rig::Events::_Event, ::Riffer::Agent::Response])
 
-  def ask: (String text) -> Riffer::Agent::Response
+  def ask: (String text) -> ::Riffer::Agent::Response
 
   def commands: () -> Array[::Riffer::Rig::Command]
 
@@ -525,7 +525,7 @@ class Riffer::Rig::Runtime
 
   def to_h: () -> Hash[Symbol, untyped]
 
-  def on_message: () { (Riffer::Messages::Base) -> void } -> nil
+  def on_message: () { (::Riffer::Messages::Base) -> void } -> nil
 
   def on_job_exit: () { (::Riffer::Rig::Runtime::JobCompletion) -> void } -> nil
 
@@ -541,7 +541,7 @@ class Riffer::Rig::Runtime
 
   def cancel: () -> nil
 
-  def tally: () -> Riffer::Providers::TokenUsage?
+  def tally: () -> ::Riffer::Providers::TokenUsage?
 
   def close: () -> void
 end
@@ -565,7 +565,7 @@ end
 ## `Riffer::Rig::Runtime::ContextUpdate`
 
 ```rbs
-class Riffer::Rig::Runtime::ContextUpdate < Riffer::Messages::User
+class Riffer::Rig::Runtime::ContextUpdate < ::Riffer::Messages::User
   attr_reader sections: Hash[Symbol, String?]
 
   def to_h: () -> Hash[Symbol, untyped]
@@ -622,7 +622,7 @@ end
 ## `Riffer::Rig::Runtime::JobNotification`
 
 ```rbs
-class Riffer::Rig::Runtime::JobNotification < Riffer::Messages::User
+class Riffer::Rig::Runtime::JobNotification < ::Riffer::Messages::User
   attr_reader follow_up_exits: Integer?
 
   def to_h: () -> Hash[Symbol, untyped]
@@ -758,5 +758,5 @@ type Riffer::Rig::Stores::entry = ::Riffer::Rig::Stores::Header | ::Riffer::Rig:
 ## `Riffer::Rig::VERSION`
 
 ```rbs
-Riffer::Rig::VERSION: ::String
+Riffer::Rig::VERSION: String
 ```
