@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.22.0</span>
+            <span class="version">v0.23.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -175,6 +175,7 @@
               <li><a href="#declaring-servers">Declaring servers</a></li>
               <li><a href="#secret-headers">Secret headers</a></li>
               <li><a href="#tool-names">Tool names</a></li>
+              <li><a href="#deferred-tools">Deferred tools</a></li>
               <li><a href="#when-a-server-fails">When a server fails</a></li>
               <li><a href="#reloading">Reloading</a></li>
               <li><a href="#limits">Limits</a></li>
@@ -231,7 +232,28 @@
 
 <p>Each server’s tools are listed when the session starts and named <code>&lt;server&gt;__&lt;tool&gt;</code>, with any character outside <code>a-z</code>, <code>A-Z</code>, <code>0-9</code>, <code>_</code> and <code>-</code> replaced by <code>_</code>: the <code>search</code> tool of the <code>docs</code> server is <code>docs__search</code>.</p>
 
-<p>To keep a server’s tools from the model, don’t declare the server: the <a href="/guides/tools/#identifiers"><code>--tools</code> allowlist</a> doesn’t apply to them.</p>
+<p>To keep a server’s tools from the model, don’t declare the server: the <a href="/guides/tools/#identifiers"><code>--tools</code> allowlist</a> doesn’t apply to them, though it does to <a href="#deferred-tools"><code>mcp_search</code></a>.</p>
+
+<h2 id="deferred-tools">Deferred tools</h2>
+
+<p>A server’s tools are deferred by default: the model starts with one <code>mcp_search</code> tool instead of every server tool, so a session with large servers doesn’t send all their schemas with every request. The system message names the servers that defer, so the model knows to search for their tools. The model searches with words for what it needs, and <code>mcp_search</code> loads the tools that best match. A loaded tool stays loaded for the rest of the session, including after a <a href="/guides/reloading/">reload</a> and when the session is resumed.</p>
+
+<p>To give a small server’s tools to the model from the start, set <code>defer</code> to <code>false</code>:</p>
+
+<div class="code-block" data-language="json">
+  <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"mcp"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"servers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"docs"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://docs.example.com/mcp"</span><span class="p">,</span><span class="w"> </span><span class="nl">"defer"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div>  </div>
+</div>
+
+<p>The model calls a loaded tool through a <code>riffer_gateway</code> tool on every provider, which keeps the tool list the same for the whole session so the provider’s prompt cache holds. <a href="/guides/events/#tool-call-events">Hooks and events</a> see the loaded tool’s own name.</p>
+
+<p><code>mcp_search</code> is an ordinary tool, so a <a href="/guides/tools/#identifiers"><code>--tools</code> allowlist</a> that leaves it out leaves deferred tools out of reach: name <code>mcp_search</code> in the allowlist, or set <code>defer</code> to <code>false</code>.</p>
 
 <h2 id="when-a-server-fails">When a server fails</h2>
 
@@ -239,7 +261,30 @@
 
 <h2 id="reloading">Reloading</h2>
 
-<p>On a <a href="/guides/reloading/">reload</a>, a server whose name, URL and headers are unchanged keeps its tools as listed; a changed server is listed again, and a removed one is dropped.</p>
+<p>On a <a href="/guides/reloading/">reload</a>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Server</th>
+      <th>Its tools</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>name, URL, headers and <code>defer</code> unchanged</td>
+      <td>kept as listed</td>
+    </tr>
+    <tr>
+      <td>changed</td>
+      <td>listed again</td>
+    </tr>
+    <tr>
+      <td>removed</td>
+      <td>dropped, including any the model had loaded</td>
+    </tr>
+  </tbody>
+</table>
 
 <h2 id="limits">Limits</h2>
 

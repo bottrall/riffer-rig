@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.22.0</span>
+            <span class="version">v0.23.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -519,7 +519,9 @@
 </code></pre></div>  </div>
 </div>
 
-<p>Declares an HTTPS <a href="/guides/mcp/">MCP</a> server: <code>rig.mcp(name, url:, headers: {}, auth: {})</code>. <code>auth:</code> and <code>${field}</code> headers work as in <a href="/guides/mcp/#secret-headers">settings</a>. A later declaration of the same name replaces the earlier one.</p>
+<p>Declares an HTTPS <a href="/guides/mcp/">MCP</a> server: <code>rig.mcp(name, url:, headers: {}, auth: {}, defer: false)</code>. <code>auth:</code> and <code>${field}</code> headers work as in <a href="/guides/mcp/#secret-headers">settings</a>. A later declaration of the same name replaces the earlier one.</p>
+
+<p><code>defer: true</code> <a href="/guides/mcp/#deferred-tools">defers</a> the server’s tools. The bundled <code>mcp</code> extension sets deferring up only for servers in settings, so an extension that defers its own server registers the search tool itself, <code>rig.tool Riffer::Rig::Tools::McpSearch</code>, and can name the server with <code>rig.prompt</code>.</p>
 
 <h3 id="the-rigsetting-seam">The <code>rig.setting</code> seam</h3>
 

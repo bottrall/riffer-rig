@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.22.0</span>
+            <span class="version">v0.23.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -181,7 +181,7 @@
             </ul>
           </nav>
           
-<p>riffer-rig ships six tools: <code>read</code>, <code>write</code>, <code>edit</code>, <code>bash</code>, and <code>bash</code>’s two background-job companions, <code>bash_output</code> and <code>bash_kill</code>. Each comes from a bundled extension, so you can leave any of them out or replace it.</p>
+<p>riffer-rig ships six coding tools: <code>read</code>, <code>write</code>, <code>edit</code>, <code>bash</code>, and <code>bash</code>’s two background-job companions, <code>bash_output</code> and <code>bash_kill</code>. Each comes from a bundled extension, so you can leave any of them out or replace it. The <code>mcp</code> extension adds a seventh, <code>mcp_search</code>, when an <a href="/guides/mcp/#deferred-tools">MCP server defers its tools</a>.</p>
 
 <h2 id="the-six-tools">The six tools</h2>
 
@@ -391,7 +391,7 @@ done
 
 <p>A tool’s name everywhere — <code>--tools</code>, the <code>tools:</code> allowlist when <a href="/guides/embedding/">embedding</a>, a replacement — is its riffer identifier: <code>read</code>, <code>write</code>, <code>edit</code>, <code>bash</code>, <code>bash_output</code>, <code>bash_kill</code>, or the identifier an extension tool declares.</p>
 
-<p>The allowlist names tools, not extensions: <code>--tools bash</code> gives the model <code>bash</code> without <code>bash_output</code> and <code>bash_kill</code>, so it can start background jobs but not follow or stop them. A name that matches no tool is <a href="/guides/troubleshooting/">reported</a>, so a typo doesn’t silently drop a tool. The allowlist does not apply to <a href="/guides/mcp/#tool-names">MCP</a> tools.</p>
+<p>The allowlist names tools, not extensions: <code>--tools bash</code> gives the model <code>bash</code> without <code>bash_output</code> and <code>bash_kill</code>, so it can start background jobs but not follow or stop them. A name that matches no tool is <a href="/guides/troubleshooting/">reported</a>, so a typo doesn’t silently drop a tool. The allowlist does not apply to <a href="/guides/mcp/#tool-names">MCP</a> tools, but it does to <a href="/guides/mcp/#deferred-tools"><code>mcp_search</code></a>.</p>
 
 <h2 id="provider-native-tools">Provider-native tools</h2>
 
