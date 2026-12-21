@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.23.0](https://github.com/bottrall/riffer-rig/compare/v0.22.0...v0.23.0) (2026-12-21)
+
+
+### Features
+
+* **mcp:** defer MCP tools behind an mcp_search tool ([#719](https://github.com/bottrall/riffer-rig/issues/719)) ([c50b719](https://github.com/bottrall/riffer-rig/commit/c50b71954fdac7dc7606a9aa0936d125d805c18f))
+
+
+### Bug Fixes
+
+* hold an abort off through the process's first tool call ([#717](https://github.com/bottrall/riffer-rig/issues/717)) ([7a58843](https://github.com/bottrall/riffer-rig/commit/7a58843c882ad2a3bfd68c43e412843f51d24cc5)), closes [#693](https://github.com/bottrall/riffer-rig/issues/693)
+
 ## [0.22.0](https://github.com/bottrall/riffer-rig/compare/v0.21.0...v0.22.0) (2026-12-20)
 
 
