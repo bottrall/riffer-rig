@@ -7,7 +7,7 @@ PATH
       event_stream_parser (~> 1.0)
       faraday (~> 2.14)
       mcp (~> 1.6)
-      riffer (~> 0.65.0)
+      riffer (~> 0.67.0)
       zeitwerk (~> 2.8)
 
 GEM
@@ -27,7 +27,7 @@ GEM
       kramdown-parser-gfm (~> 1.1)
       rouge (~> 5.1)
       zeitwerk (~> 2.8)
-    bigdecimal (4.1.3)
+    bigdecimal (4.1.4)
     coderay (1.1.3)
     concurrent-ruby (1.3.8)
     connection_pool (3.0.3)
@@ -62,7 +62,7 @@ GEM
       guard-compat (~> 1.0)
     hana (1.3.7)
     io-console (0.9.5)
-    json (3.3.0)
+    json (3.3.1)
     json_schemer (2.5.0)
       bigdecimal
       hana (~> 1.3)
@@ -80,14 +80,14 @@ GEM
       rb-inotify (~> 0.9, >= 0.9.10)
     logger (1.7.0)
     lumberjack (1.4.2)
-    mcp (1.13.1)
+    mcp (1.14.0)
       json_schemer (>= 2.4)
     method_source (1.1.0)
     minitest (6.1.0)
       drb (~> 2.0)
       prism (>= 1.5, < 3)
     nenv (0.3.0)
-    net-http (0.11.0)
+    net-http (0.11.1)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
     net-protocol (0.4.0)
@@ -95,7 +95,7 @@ GEM
     notiffany (0.1.3)
       nenv (~> 0.1)
       shellany (~> 0.0)
-    openai (1.3.0)
+    openai (1.16.0)
       connection_pool (>= 2.2.3, != 3.0.2, != 3.0.1, != 3.0.0)
       logger
     opentelemetry-api (1.11.1)
@@ -104,9 +104,9 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    prism (2.2.0)
-    prism (2.2.0-arm64-darwin)
-    prism (2.2.0-x86_64-linux-gnu)
+    prism (2.3.0)
+    prism (2.3.0-arm64-darwin)
+    prism (2.3.0-x86_64-linux-gnu)
     pry (0.16.1)
       coderay (~> 1.1)
       method_source (~> 1.0)
@@ -128,7 +128,7 @@ GEM
     reline (0.7.0)
       io-console (~> 0.5)
     rexml (3.4.5)
-    riffer (0.65.0)
+    riffer (0.67.0)
       base64
       faraday (~> 2.6)
       faraday-net_http (>= 3.0)
@@ -200,7 +200,7 @@ GEM
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
-    uri (1.1.3)
+    uri (1.1.4)
     webrick (1.9.2)
     zeitwerk (2.8.3)
 
@@ -231,7 +231,7 @@ CHECKSUMS
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
   bearings (0.5.0) sha256=b2888779a20a25c11c40a8bd7a1f87c9d88952c36f42d931bcfd1c3f91b75a78
-  bigdecimal (4.1.3) sha256=61ebe1e5e559bdc3cc6f2c0ee7f427321fc838f59611c294356eb04d6e21cf66
+  bigdecimal (4.1.4) sha256=786b23cdc1f7d300c68400d618781cf8c812a5eceb657e7792774569a8cae593
   bundler (4.1.2) sha256=00d5414102213caaae7b4ab058d4b921a27351ac3b87acdb261817f6dccbb667
   coderay (1.1.3) sha256=dc530018a4684512f8f38143cd2a096c9f02a1fc2459edcfe534787a7fc77d4b
   concurrent-ruby (1.3.8) sha256=b2f1be836e968ccc78ccfce277ea79c72a88633f22306782c16ff23fb415d1e1
@@ -251,7 +251,7 @@ CHECKSUMS
   guard-shell (0.7.2) sha256=c9cd104c597c51465f7bed623753f7f4cfb87cfbd0ff28bdda9a02f6605e436d
   hana (1.3.7) sha256=5425db42d651fea08859811c29d20446f16af196308162894db208cac5ce9b0d
   io-console (0.9.5) sha256=83dd9bbf4c4680416629245b39cd4212eb5f4d9a4ea91804870c1f6b846414d5
-  json (3.3.0) sha256=94cf56d788d6c3f7728e8e8d8d1a33f6423f8497a65239c0710dd6a3320f4a0a
+  json (3.3.1) sha256=004ae4a1c1b110632839e176f9307b9fba95852ec92b27fbfe897e09db94ba04
   json_schemer (2.5.0) sha256=2f01fb4cce721a4e08dd068fc2030cffd0702a7f333f1ea2be6e8991f00ae396
   kramdown (2.6.1) sha256=fbef3479b69c875aacb118dde77a40d6cc3a91e2c1d505a4c3f3f9e92d142641
   kramdown-parser-gfm (1.1.0) sha256=fb39745516427d2988543bf01fc4cf0ab1149476382393e0e9c48592f6581729
@@ -260,20 +260,20 @@ CHECKSUMS
   listen (3.10.1) sha256=4c3f32855657f348747da4dd2372ff3790d90a6b1d3e4f21a3706adb2d04783c
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   lumberjack (1.4.2) sha256=40de5ae46321380c835031bcc1370f13bba304d29f2b5f5bb152061a5a191b95
-  mcp (1.13.1) sha256=3039afe5da1b4d76f222db2336eb91458495099ccb4bbc86e324e0d559ed4012
+  mcp (1.14.0) sha256=957baa22ead8a9cfd05bb9e27d1be2f1208804f24ee876ed96bad7884c4a3674
   method_source (1.1.0) sha256=181301c9c45b731b4769bc81e8860e72f9161ad7d66dd99103c9ab84f560f5c5
   minitest (6.1.0) sha256=ff373595aa8888631e8a5463986a76b3845346ae6d7fa46e139c1633d418076e
   nenv (0.3.0) sha256=d9de6d8fb7072228463bf61843159419c969edb34b3cef51832b516ae7972765
-  net-http (0.11.0) sha256=852c8f8f52c1d97923d49b773355d84fb2b8fb5122f0598181c1e5efec00ccbf
+  net-http (0.11.1) sha256=2d9b4c8547220c22943efa35447b324a8f84151a98a15159ff62f608981aac48
   net-protocol (0.4.0) sha256=f9f90c8c6f64794a45160bf422177a336db12809de3beeeaa26b88fcd2e8c853
   notiffany (0.1.3) sha256=d37669605b7f8dcb04e004e6373e2a780b98c776f8eb503ac9578557d7808738
-  openai (1.3.0) sha256=5d957f4f9b22e057badbb3ff2ecf3d3af1aebd69d2c754db711b7fe209d371e9
+  openai (1.16.0) sha256=3ae03dcd7ad398228e834c48398c808f478cfc0e2586fb7435214fc011f1efc1
   opentelemetry-api (1.11.1) sha256=d07f9987ea6240b3fd5ed5dd7450f93c58e403e0553e804069c23ae18ba61ff7
   parallel (2.3.0) sha256=f75a3e904101ce6a1ccb6b8dc800cbafd42166d83330192438dcf29395167a6f
   parser (3.3.14.0) sha256=62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f
-  prism (2.2.0) sha256=34e8bfae4d247e14d24e21b3db8486745d3e6683582d5103ceff6372f674d1c1
-  prism (2.2.0-arm64-darwin) sha256=df4b99c09e5e5289c7208ac32fd2fa0b92a86abc921a216993374f21c17696dd
-  prism (2.2.0-x86_64-linux-gnu) sha256=be8d63b7769a6c0fe78a17768f42ac9d1a747cb138dc1ea2440c7216e7969eaf
+  prism (2.3.0) sha256=1a12f07cfc8627ae13036759d3b02347752badaadd596a2e98b88d12f38d3ad3
+  prism (2.3.0-arm64-darwin) sha256=eb3e9d3553ab777df9551da6f98490b5235f3823ad42dc8704a58c007bd32c04
+  prism (2.3.0-x86_64-linux-gnu) sha256=c8773b11d91c60c8dd93d5933fe964cea754b0450dfa968456fa559bb8653839
   pry (0.16.1) sha256=d92d82c86e7f2dc34beec6d2892d5cf5ea517eea22eed3ceabb38ee62a98accc
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
@@ -285,7 +285,7 @@ CHECKSUMS
   regexp_parser (2.13.4) sha256=1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b
   reline (0.7.0) sha256=5b012d8e55dbf9d450f12bde2cf7d15ff546ae80b3f8f3b30e570d431815583d
   rexml (3.4.5) sha256=65533089925a7cdfd416ba865d44f5bb1d13e106a3d7f2551de678e7bcd3be24
-  riffer (0.65.0) sha256=7cfdbdd256cb51fe3f3d76cd3461682cb398889ecae525fdd506b7420222ee46
+  riffer (0.67.0) sha256=73fb48499b7b506d0f3c60a24612a9bd6a3c2f0140ea64204a9aa93b9ca9d247
   riffer-rig (0.23.0)
   rouge (5.1.0) sha256=b77c632842ab7f5147940212f0345808cccfbce864fd5b631d7d12a35ac85452
   rubocop (1.93.0) sha256=cb675628d17fe21dfab42f84848040ca2785c22ee4df41c888bfc404f3e74684
@@ -308,7 +308,7 @@ CHECKSUMS
   tsort (0.2.0) sha256=9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f
   unicode-display_width (3.3.0) sha256=4b7aa66a4b11db50f6f7e98411215cd0dd10eaecb665d36eec5bcacb3fa0b613
   unicode-emoji (4.3.0) sha256=11c02fa73290378c066bb0562cd4c87d8e1b706fbbe0059ca12746a4244de8ce
-  uri (1.1.3) sha256=7b986f923a60080ee7ca286604c8649f22a9f29a96792e1d18e72fab40cef1bc
+  uri (1.1.4) sha256=06e7fcaad4d0798128e6e083cd41f73fcfcc2e287b69bbcdabd8a61b01dc5099
   webrick (1.9.2) sha256=beb4a15fc474defed24a3bda4ffd88a490d517c9e4e6118c3edce59e45864131
   zeitwerk (2.8.3) sha256=2c85125a8467ce069e20123d1e709a08955c9d29c118c25b46b7b7fafdbb92e5
 
