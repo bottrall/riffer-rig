@@ -544,6 +544,9 @@ class Riffer::Rig::Runtime
     @reload_check&.call(self)
     values = @system_prompt.values(self)
     seen = Riffer::Rig::Runtime::Head.seen(@agent.session.messages)
+    # Anthropic rejects or drops earlier thinking blocks once the system prompt
+    # they were produced under changes, so an opened head is never rewritten:
+    # https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#prefix-check
     seen ? update_context(Riffer::Rig::Runtime::Head.changes(seen, values)) : open_head(values)
   end
 

@@ -37,6 +37,9 @@ class Riffer::Rig::Tools::Edit < Riffer::Tool
       )
     end
 
+    # sub and gsub read backslash sequences in a replacement string as
+    # back-references, but insert a block's result as it is:
+    # https://docs.ruby-lang.org/en/4.0/String.html#class-String-label-Substitution+Methods
     updated = replace_all ? content.gsub(old_string) { new_string } : content.sub(old_string) { new_string }
     File.write(resolved, updated)
 

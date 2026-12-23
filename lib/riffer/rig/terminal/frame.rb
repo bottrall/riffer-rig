@@ -64,6 +64,7 @@ class Riffer::Rig::Terminal::Frame
     return nil unless io.tty?
 
     size = io.winsize
+    # A pty can report zero columns: https://github.com/python/cpython/issues/86340
     size[1].positive? ? size : nil
   rescue SystemCallError
     nil
@@ -339,6 +340,9 @@ class Riffer::Rig::Terminal::Frame
   def input_rows
     return cut_prompt if typing < 1
 
+    # The last column stays empty, because a glyph there leaves the cursor in a
+    # deferred wrap, which terminals resolve differently:
+    # https://github.com/mattiase/wraptest#actual-hardware-and-emulators
     wrapper = Riffer::Rig::Terminal::Wrapper.new(width: @width - 1, indent: PROMPT_COLUMNS, verbatim: true)
     wrapped = "#{wrapper << "#{@editor.printable_before}#{CURSOR}#{@editor.printable_after}"}#{wrapper.flush}"
     rows = wrapped.lines(chomp: true)

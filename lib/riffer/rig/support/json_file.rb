@@ -17,6 +17,8 @@ module Riffer::Rig::Support::JsonFile
     document = JSON.parse(content, symbolize_names: symbolize_names)
     document.is_a?(Hash) ? document : "#{path} does not hold a JSON object"
   rescue JSON::ParserError => e
+    # The parser's message quotes the input it stopped at, so only the position
+    # is taken from it: https://github.com/ruby/json/issues/534
     ["#{path} is not valid JSON", e.message[/line \d+ column \d+\z/]].compact.join(' at ')
   end
 

@@ -88,6 +88,8 @@ class Riffer::Rig::Runtime::Jobs
         next unless job.active?
 
         signal_group(job.pid, 'TERM')
+        # A stopped process holds TERM pending until it's continued:
+        # https://sourceware.org/glibc/manual/latest/html_node/Job-Control-Signals.html
         signal_group(job.pid, 'CONT')
       end
     end

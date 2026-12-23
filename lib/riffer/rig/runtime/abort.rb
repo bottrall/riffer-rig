@@ -45,6 +45,9 @@ class Riffer::Rig::Runtime::Abort
 
   # @rbs return: void
   def start_timeout_watcher
+    # Timeout's first call starts its watcher thread with every interrupt
+    # unmasked on the calling thread, which would land a held-off Signal inside
+    # the shield: https://github.com/ruby/timeout/pull/80
     Timeout.timeout(1) { nil }
   end
 
