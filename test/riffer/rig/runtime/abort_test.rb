@@ -76,7 +76,7 @@ describe Riffer::Rig::Runtime::Abort do
       assert finished
     end
 
-    it "holds a signal off through Timeout's first call, because starting its watcher thread unmasks every interrupt" do
+    it "holds a signal off through Timeout's first call" do
       stop_timeout_watcher
       finished = false
       @abort.window do

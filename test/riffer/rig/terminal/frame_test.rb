@@ -75,7 +75,7 @@ describe Riffer::Rig::Terminal::Frame do
       assert_equal [24, 80], Riffer::Rig::Terminal::Frame.measure(tty(80))
     end
 
-    it 'is nil when the tty reports zero columns, as some pty wrappers do' do
+    it 'is nil when the tty reports zero columns' do
       assert_nil Riffer::Rig::Terminal::Frame.measure(tty(0))
     end
 
@@ -1049,7 +1049,7 @@ describe Riffer::Rig::Terminal::Frame do
   end
 
   describe '#footer' do
-    it 'keeps the last column free, because terminals resolve the pending wrap a glyph there leaves differently' do
+    it 'keeps the last column free' do
       io = tty(10)
 
       started(io).status('0123456789')

@@ -695,7 +695,7 @@ describe Riffer::Rig::Runtime do
       assert_equal runtime.agent.session.messages.take(2), observed
     end
 
-    it 'keeps the first system message when a section changes, since providers bind signed reasoning to it' do
+    it 'keeps the first system message when a section changes' do
       calls = two_turns(branched_runtime).agent.provider.calls
 
       assert_equal calls.first[:messages].first, calls.last[:messages].first
