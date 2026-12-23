@@ -73,7 +73,7 @@ How much to say, and where:
 
 ## Code style
 
-- Prefer functional style: enumerable / array methods (`map`, `filter`, `reduce`) over manual loops.
+- Prefer functional style: enumerable / array methods (`map`, `filter`, etc.) over manual loops for building a value.
 - Favor immutability: return new values rather than mutating arguments.
 - Write pure functions where possible; isolate side effects (I/O, DB, network) behind clear boundaries.
 - Use a class only when an instance has identity, lifecycle, or mutable state. Otherwise use a module of pure functions.
@@ -91,8 +91,9 @@ Don't construct or reach for collaborators inside a function or class: accept th
 
 ## Testing
 
+- Test only our own code, never a third party's: not how a library, framework or tool behaves, nor that our config turns one of its features on.
 - Only test what can change. Static code (generated files, constants, trivial accessors) gets at most a smoke test. Generated code is pinned at its generator: test the generator, not each generated output.
-- A test that pins a why is a last resort, for when a better name and a better design can't make the code obvious. It's for a fact outside the code that a change could break unseen, such as a caller that relies on the behaviour or another tool's quirk, and its name states that fact ("keeps in-flight handlers running after the input ends, because embedders rely on it"). Every other test name states the behaviour only.
+- A test that pins a why is a last resort, for when a better name and a better design can't make the code obvious. It's for a fact outside the code that a change could break unseen, such as a caller that relies on the behaviour, and its name states that fact ("keeps in-flight handlers running after the input ends, because embedders rely on it"). Every other test name states the behaviour only.
 - A test file tests only the concerns of the unit it's mapped to. If testing X requires driving Y's entry point, either the behaviour belongs in X's own file with collaborators injected, or Y's file is covering for a missing X test. A behaviour belongs to the unit whose contract it is, even when observing it means calling through an object that unit returns. A composer's tests assert the composer's outcomes only, never a collaborator's branches, which are pinned in the collaborator's own file.
 - Inside a `describe`, refusals and early returns come first, in the order the code checks them, then the main path, then whole-result tests. Put a new test where its branch sits, not at the end. In Ruby, `bin/ci` prints the order a `describe`'s tests should follow when they differ.
 - A branch no input can reach is dead: delete it rather than contrive a test for it.
@@ -112,6 +113,8 @@ Don't construct or reach for collaborators inside a function or class: accept th
 ## Comments and documentation
 
 Code should be obvious on its own. When it isn't, fix the code: first a better name, so it says what a thing is or does; then a better design, because code that needs explaining is often a design smell, such as a fact kept in two places, a hidden dependency, or a function doing two things. Only when neither can carry it is a why pinned in a test (see Testing).
+
+The one comment allowed in code documents a workaround for an actual issue in a third party we don't control: a bug, limitation or quirk in a library, API, browser or tool. No name or design of ours can carry that why. Say why the workaround is needed and link the URL of the issue, or of the page that documents the behaviour, never a homepage or general docs. Delete the comment with the workaround once the issue is fixed.
 
 Documentation lives in the guides, not in comments. What a signature can't express (what a method raises, ordering guarantees, what an implementer must honour) is documented there.
 
