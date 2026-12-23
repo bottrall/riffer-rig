@@ -47,9 +47,6 @@ class Riffer::Rig::Runtime::JobNotices
     completions = exits
     return message if completions.empty?
 
-    # Bedrock rejects two user turns in a row, and a tool result is sent as one,
-    # so the exits can't follow it in a message of their own:
-    # https://github.com/langchain-ai/langchain-aws/issues/192
     noticed = Riffer::Messages::Tool.new(
       "#{message.content}\n\n#{Riffer::Rig::Runtime::JobEnvelope.render(completions)}",
       tool_call_id: message.tool_call_id,

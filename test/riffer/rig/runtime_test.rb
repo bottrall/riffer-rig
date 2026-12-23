@@ -2507,7 +2507,7 @@ describe Riffer::Rig::Runtime do
         'a notification ahead of a prompt' => :exited_between_turns
       }
       adapters.product(shapes.to_a).each do |adapter, (shape, runtime)|
-        it "alternates roles for #{adapter} with #{shape}" do
+        it "alternates roles for #{adapter} with #{shape}, as Bedrock and Gemini require" do
           roles = request_roles(adapter, request_behind_last_reply(send(runtime)))
 
           assert_empty(roles.each_cons(2).select { |one, other| one == other })
