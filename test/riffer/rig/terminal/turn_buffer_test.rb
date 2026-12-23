@@ -313,7 +313,7 @@ describe Riffer::Rig::Terminal::TurnBuffer do
         assert_equal 120, buffer(text('Hel'), usage(100, 20)).stats.usage.total_tokens
       end
 
-      it "takes the last of a request's usage readings, because Gemini reports a running total on every chunk" do
+      it "takes the last of a request's usage readings" do
         turn = buffer(text('All '), usage(100, 4), text('done.'), usage(100, 20), finish(:stop), turn_end)
 
         assert_equal 120, turn.stats.usage.total_tokens

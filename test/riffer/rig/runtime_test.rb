@@ -695,7 +695,7 @@ describe Riffer::Rig::Runtime do
       assert_equal runtime.agent.session.messages.take(2), observed
     end
 
-    it 'keeps the first system message when a section changes, since providers bind signed reasoning to it' do
+    it 'keeps the first system message when a section changes' do
       calls = two_turns(branched_runtime).agent.provider.calls
 
       assert_equal calls.first[:messages].first, calls.last[:messages].first
@@ -2507,7 +2507,7 @@ describe Riffer::Rig::Runtime do
         'a notification ahead of a prompt' => :exited_between_turns
       }
       adapters.product(shapes.to_a).each do |adapter, (shape, runtime)|
-        it "alternates roles for #{adapter} with #{shape}, as Bedrock and Gemini require" do
+        it "alternates roles for #{adapter} with #{shape}" do
           roles = request_roles(adapter, request_behind_last_reply(send(runtime)))
 
           assert_empty(roles.each_cons(2).select { |one, other| one == other })
