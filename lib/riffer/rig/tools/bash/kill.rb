@@ -6,7 +6,7 @@ class Riffer::Rig::Tools::Bash::Kill < Riffer::Tool
               'Use this to stop a job that is no longer needed rather than leaving it running.'
 
   params do
-    required :job_id, String, description: 'The job id bash returned for a run_in_background command'
+    required :job_id, :string, description: 'The job id bash returned for a run_in_background command'
   end
 
   # @rbs context: Riffer::Agent::Context?

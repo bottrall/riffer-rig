@@ -8,7 +8,7 @@ class Riffer::Rig::Tools::Bash::Output < Riffer::Tool
               'Use this to check on a server, watcher or long-running job before it finishes.'
 
   params do
-    required :job_id, String, description: 'The job id bash returned for a run_in_background command'
+    required :job_id, :string, description: 'The job id bash returned for a run_in_background command'
   end
 
   # @rbs context: Riffer::Agent::Context?

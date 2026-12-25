@@ -31,11 +31,11 @@ describe Riffer::Rig::Credentials::ProviderFields do
 
     it 'returns the providers block for one provider' do
       Dir.mktmpdir do |dir|
-        path = settings_file(dir, { 'providers' => { 'azure_openai' => { 'endpoint' => 'https://azure.test' } } })
+        path = settings_file(dir, { 'providers' => { 'azure' => { 'endpoint' => 'https://azure.test' } } })
 
         assert_equal(
           { 'endpoint' => 'https://azure.test' },
-          Riffer::Rig::Credentials::ProviderFields.read('azure_openai', path: path)
+          Riffer::Rig::Credentials::ProviderFields.read('azure', path: path)
         )
       end
     end
@@ -44,7 +44,7 @@ describe Riffer::Rig::Credentials::ProviderFields do
       Dir.mktmpdir do |dir|
         path = settings_file(dir, { 'providers' => { 'amazon_bedrock' => { 'region' => 'us-west-2' } } })
 
-        assert_empty Riffer::Rig::Credentials::ProviderFields.read('azure_openai', path: path)
+        assert_empty Riffer::Rig::Credentials::ProviderFields.read('azure', path: path)
       end
     end
   end

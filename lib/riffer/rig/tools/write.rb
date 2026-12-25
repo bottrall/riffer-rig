@@ -8,8 +8,8 @@ class Riffer::Rig::Tools::Write < Riffer::Tool
               'Use this for new files or full rewrites; prefer edit for changes to an existing file.'
 
   params do
-    required :path, String, description: 'Path to the file (absolute, or relative to the working directory)'
-    required :content, String, description: 'The full content to write to the file'
+    required :path, :string, description: 'Path to the file (absolute, or relative to the working directory)'
+    required :content, :string, description: 'The full content to write to the file'
   end
 
   # @rbs context: Riffer::Agent::Context?

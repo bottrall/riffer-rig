@@ -1,6 +1,6 @@
 # Providers
 
-riffer-rig talks to the provider named by the model's prefix: `anthropic/claude-sonnet-4-6` means Anthropic. Each provider needs its credentials and, for most, an SDK gem.
+riffer-rig talks to the provider named by the model's prefix: `anthropic/claude-sonnet-4-6` means Anthropic. Each provider needs its credentials, and Amazon Bedrock an SDK gem.
 
 | Provider                            | Field       | Kind                                         | Environment variables              | Stored in                                               |
 | ----------------------------------- | ----------- | -------------------------------------------- | ---------------------------------- | ------------------------------------------------------- |
@@ -9,10 +9,20 @@ riffer-rig talks to the provider named by the model's prefix: `anthropic/claude-
 |                                     | `base_url`  | optional                                     | `OPENAI_BASE_URL`                  | `providers.openai` in `~/.riffer/settings.json`         |
 | [`gemini`](#gemini)                 | `api_key`   | required, secret                             | `GEMINI_API_KEY`                   | `~/.riffer/auth.json`                                   |
 | [`openrouter`](#openrouter)         | `api_key`   | required, secret                             | `OPENROUTER_API_KEY`               | `~/.riffer/auth.json`                                   |
-| [`azure_openai`](#azure-openai)     | `endpoint`  | required                                     | `AZURE_OPENAI_ENDPOINT`            | `providers.azure_openai` in `~/.riffer/settings.json`   |
+| [`azure`](#azure)                   | `endpoint`  | required                                     | `AZURE_OPENAI_ENDPOINT`            | `providers.azure` in `~/.riffer/settings.json`          |
 |                                     | `api_key`   | required, secret                             | `AZURE_OPENAI_API_KEY`             | `~/.riffer/auth.json`                                   |
 | [`amazon_bedrock`](#amazon-bedrock) | `region`    | required                                     | `AWS_REGION`, `AWS_DEFAULT_REGION` | `providers.amazon_bedrock` in `~/.riffer/settings.json` |
 |                                     | `api_token` | optional, secret                             | `AWS_BEARER_TOKEN_BEDROCK`         | `~/.riffer/auth.json`                                   |
+| [`alibaba`](#other-providers)       | `api_key`   | required, secret                             | `DASHSCOPE_API_KEY`                | `~/.riffer/auth.json`                                   |
+| [`deepseek`](#other-providers)      | `api_key`   | required, secret                             | `DEEPSEEK_API_KEY`                 | `~/.riffer/auth.json`                                   |
+| [`hugging_face`](#other-providers)  | `api_key`   | required, secret                             | `HF_TOKEN`                         | `~/.riffer/auth.json`                                   |
+| [`minimax`](#other-providers)       | `api_key`   | required, secret                             | `MINIMAX_API_KEY`                  | `~/.riffer/auth.json`                                   |
+| [`mistral`](#other-providers)       | `api_key`   | required, secret                             | `MISTRAL_API_KEY`                  | `~/.riffer/auth.json`                                   |
+| [`moonshot`](#other-providers)      | `api_key`   | required, secret                             | `MOONSHOT_API_KEY`                 | `~/.riffer/auth.json`                                   |
+| [`ollama`](#other-providers)        | `api_key`   | required, secret                             | `OLLAMA_API_KEY`                   | `~/.riffer/auth.json`                                   |
+| [`vercel`](#other-providers)        | `api_key`   | required, secret                             | `AI_GATEWAY_API_KEY`               | `~/.riffer/auth.json`                                   |
+| [`xai`](#other-providers)           | `api_key`   | required, secret                             | `XAI_API_KEY`                      | `~/.riffer/auth.json`                                   |
+| [`zai`](#other-providers)           | `api_key`   | required, secret                             | `ZAI_API_KEY`                      | `~/.riffer/auth.json`                                   |
 
 Each field resolves in the [order every value follows](CONFIGURATION.md#where-each-value-comes-from). Nothing validates a value: a bad key surfaces on the first request, with the provider's own error.
 
@@ -22,19 +32,18 @@ An extension can add a provider of its own ([Custom providers](CUSTOM_PROVIDERS.
 
 Installing riffer-rig installs no provider SDK. Each provider's gem is loaded the first time you use the provider:
 
-| Provider                                 | Gem                      | Version   |
-| ---------------------------------------- | ------------------------ | --------- |
-| `anthropic`, `gemini`                    | none needed              | —         |
-| `openai`, `openrouter`, `azure_openai`   | `openai`                 | `~> 1.0`  |
-| `amazon_bedrock`                         | `aws-sdk-bedrockruntime` | `~> 1.0`  |
+| Provider                       | Gem                      | Version   |
+| ------------------------------ | ------------------------ | --------- |
+| `amazon_bedrock`               | `aws-sdk-bedrockruntime` | `~> 1.0`  |
+| every other provider above     | none needed              | —         |
 
 When the gem is missing:
 
 | Where riffer runs              | What happens                                                                                   |
 | ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| terminal, outside Bundler      | it asks `Install the openai gem now?`, and on yes installs and loads it without a restart       |
-| under Bundler (`bundle exec`, a Rails app) | it refuses, printing the line to add: `gem 'openai', '~> 1.0'`                    |
-| headless, or you answer no     | it stops with the `gem install openai -v '~> 1.0'` line to run (headless exits 2)             |
+| terminal, outside Bundler      | it asks `Install the aws-sdk-bedrockruntime gem now?`, and on yes installs and loads it without a restart       |
+| under Bundler (`bundle exec`, a Rails app) | it refuses, printing the line to add: `gem 'aws-sdk-bedrockruntime', '~> 1.0'`                    |
+| headless, or you answer no     | it stops with the `gem install aws-sdk-bedrockruntime -v '~> 1.0'` line to run (headless exits 2)             |
 
 To skip the question, install the gem yourself or add it to your Gemfile ahead of time. `/model` runs the same check when you switch to a provider whose gem is missing.
 
@@ -74,7 +83,7 @@ Plain fields live in the home `settings.json`, keyed by provider and then by fie
 ```json
 {
   "providers": {
-    "azure_openai": { "endpoint": "https://my-resource.openai.azure.com" },
+    "azure": { "endpoint": "https://my-resource.openai.azure.com" },
     "amazon_bedrock": { "region": "us-west-2" },
     "openai": { "base_url": "https://proxy.example.com/v1" }
   }
@@ -109,10 +118,14 @@ Prefix `gemini/`. Create a key at <https://aistudio.google.com/app/apikey>.
 
 Prefix `openrouter/`, followed by OpenRouter's own model id, for example `openrouter/z-ai/glm-5.3-flash`. Create a key at <https://openrouter.ai/keys>.
 
-### Azure OpenAI
+### Azure
 
-Prefix `azure_openai/`. The endpoint and key are on the resource's Keys and Endpoint page in the [Azure portal](https://portal.azure.com). Both are required: the endpoint is stored in [settings](#the-providers-block-in-settings) and the key in [`auth.json`](#authjson).
+Prefix `azure/`, followed by the name of your deployment. The endpoint and key are on the resource's Keys and Endpoint page in the [Azure portal](https://portal.azure.com). Both are required: the endpoint is stored in [settings](#the-providers-block-in-settings) and the key in [`auth.json`](#authjson).
 
 ### Amazon Bedrock
 
 Prefix `amazon_bedrock/`. Bedrock authenticates either through the AWS SDK's own credential chain (environment, shared credentials file, SSO, instance role), which stores nothing in riffer-rig, or with a Bedrock bearer token. The token is never asked for: set `AWS_BEARER_TOKEN_BEDROCK` or store it in `auth.json` as `api_token`. Without one, the credential chain is used and `/auth` reports `chain`. A region set nowhere else falls back to the active profile's region in `~/.aws/config`.
+
+### Other providers
+
+`alibaba/`, `deepseek/`, `hugging_face/`, `minimax/`, `mistral/`, `moonshot/`, `ollama/`, `vercel/`, `xai/` and `zai/` each need only a key. riffer builds them from the vendor's documentation without testing them against the vendor's API, and what each supports differs: riffer's [provider guide](https://riffer.ai/guides/providers/#tier-2-providers) has the table. `ollama/` is Ollama's cloud, not a local server.

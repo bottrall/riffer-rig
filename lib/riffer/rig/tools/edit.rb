@@ -7,11 +7,11 @@ class Riffer::Rig::Tools::Edit < Riffer::Tool
               'Prefer this over write for existing files; pass enough surrounding text to make old_string unique.'
 
   params do
-    required :path, String, description: 'Path to the file (absolute, or relative to the working directory)'
-    required :old_string, String, description: 'The exact text to replace'
-    required :new_string, String, description: 'The text to replace it with'
+    required :path, :string, description: 'Path to the file (absolute, or relative to the working directory)'
+    required :old_string, :string, description: 'The exact text to replace'
+    required :new_string, :string, description: 'The text to replace it with'
     optional :replace_all,
-             Riffer::Params::Boolean,
+             :boolean,
              description: 'Replace all occurrences instead of requiring a unique match',
              default: false
   end

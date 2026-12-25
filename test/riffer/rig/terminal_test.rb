@@ -1012,7 +1012,7 @@ describe Riffer::Rig::Terminal do
         pty.type("/exit\r")
       end
       output = run_on_pty(script) do |runtime|
-        runtime.agent.provider.define_singleton_method(:execute_stream) do |_params, yielder|
+        runtime.agent.provider.define_singleton_method(:execute_stream) do |_params, yielder, **|
           yielder << Riffer::StreamEvents::TextDelta.new('Half a sen')
           stalled << true
           release.pop(timeout: TerminalPty::TIMEOUT_SECONDS)

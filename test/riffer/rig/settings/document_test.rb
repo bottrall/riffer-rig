@@ -46,24 +46,24 @@ describe Riffer::Rig::Settings::Document do
   end
 
   it 'has no provider blocks when the providers block is not an object' do
-    assert_empty Riffer::Rig::Settings::Document.new({ providers: 'azure_openai' }).providers
+    assert_empty Riffer::Rig::Settings::Document.new({ providers: 'azure' }).providers
   end
 
   it 'ignores a provider block that is not an object' do
-    assert_empty Riffer::Rig::Settings::Document.new({ providers: { azure_openai: 'https://azure.test' } }).providers
+    assert_empty Riffer::Rig::Settings::Document.new({ providers: { azure: 'https://azure.test' } }).providers
   end
 
   it 'drops provider fields that are not strings' do
     fields = { endpoint: 'https://azure.test', timeout: 30 }
-    document = Riffer::Rig::Settings::Document.new({ providers: { azure_openai: fields } })
+    document = Riffer::Rig::Settings::Document.new({ providers: { azure: fields } })
 
-    assert_equal({ 'azure_openai' => { 'endpoint' => 'https://azure.test' } }, document.providers)
+    assert_equal({ 'azure' => { 'endpoint' => 'https://azure.test' } }, document.providers)
   end
 
   it 'keys the provider blocks by identifier and field name' do
-    document = Riffer::Rig::Settings::Document.new({ providers: { azure_openai: { endpoint: 'https://azure.test' } } })
+    document = Riffer::Rig::Settings::Document.new({ providers: { azure: { endpoint: 'https://azure.test' } } })
 
-    assert_equal({ 'azure_openai' => { 'endpoint' => 'https://azure.test' } }, document.providers)
+    assert_equal({ 'azure' => { 'endpoint' => 'https://azure.test' } }, document.providers)
   end
 
   it 'reads the disabled extensions' do

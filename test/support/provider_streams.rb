@@ -1,16 +1,15 @@
 # frozen_string_literal: true
 
-require 'openai'
 require 'webrick'
 
 class ProviderStreams
   SCRIPTS = File.expand_path('../fixtures/scripted_streams', __dir__)
 
   CLIENTS = {
-    openai: OpenAI::Client,
+    openai: Riffer::Providers::OpenAI::Client,
     anthropic: Riffer::Providers::Anthropic::Client,
     gemini: Riffer::Providers::Gemini::Client,
-    openrouter: OpenAI::Client
+    openrouter: Riffer::Providers::OpenAI::Client
   }.freeze
 
   HAND_WRITTEN_BEDROCK_EVENTS = {

@@ -139,7 +139,8 @@ describe Riffer::Rig::Commands::Model do
     assert_equal(
       [output(
         'Use /model provider/name, with a provider from: ' \
-        'amazon_bedrock, anthropic, anthropic_vertex, azure_openai, gemini, google_cloud, openai, openrouter'
+        'alibaba, amazon_bedrock, anthropic, anthropic_vertex, azure, deepseek, gemini, google_cloud, ' \
+        'hugging_face, minimax, mistral, moonshot, ollama, openai, openrouter, vercel, xai, zai'
       )],
       command_events(new_runtime, 'sonnet')
     )
@@ -156,32 +157,39 @@ describe Riffer::Rig::Commands::Model do
     assert_equal(
       [output(
         'Use /model provider/name, with a provider from: ' \
-        'amazon_bedrock, anthropic, anthropic_vertex, azure_openai, gemini, google_cloud, openai, openrouter'
+        'alibaba, amazon_bedrock, anthropic, anthropic_vertex, azure, deepseek, gemini, google_cloud, ' \
+        'hugging_face, minimax, mistral, moonshot, ollama, openai, openrouter, vercel, xai, zai'
       )],
       command_events(new_runtime, 'acme/fast')
     )
   end
 
   describe 'sdk' do
+    before do
+      Riffer::Rig::Providers.register(:globex_sdk, setup: { fields: [], sdk: ['globex', '~> 1.0'] }) do
+        Riffer::Providers::Mock
+      end
+    end
+
+    after { Riffer::Rig::Providers.unregister(:globex_sdk) }
+
     it "ensures the provider's SDK gem" do
       sdk = SdkFake.new
-      model_events(new_runtime(credentials: { openai: { api_key: 'stored' } }), 'openai/gpt-5', sdk: sdk)
+      model_events(new_runtime, 'globex_sdk/m', sdk: sdk)
 
-      assert_equal [['openai', '~> 1.0']], sdk.ensured
+      assert_equal [['globex', '~> 1.0']], sdk.ensured
     end
 
     it 'refuses a provider whose SDK gem is missing' do
-      runtime = new_runtime(credentials: { openai: { api_key: 'stored' } })
-
       assert_equal(
-        [Riffer::Rig::Events::Notify.new('openai is not installed', :error)],
-        model_events(runtime, 'openai/gpt-5', sdk: SdkFake.new('openai is not installed'))
+        [Riffer::Rig::Events::Notify.new('globex is not installed', :error)],
+        model_events(new_runtime, 'globex_sdk/m', sdk: SdkFake.new('globex is not installed'))
       )
     end
 
     it 'keeps the model after the SDK refusal' do
-      runtime = new_runtime(credentials: { openai: { api_key: 'stored' } })
-      model_events(runtime, 'openai/gpt-5', sdk: SdkFake.new('openai is not installed'))
+      runtime = new_runtime
+      model_events(runtime, 'globex_sdk/m', sdk: SdkFake.new('globex is not installed'))
 
       assert_equal 'mock/test', runtime.model
     end
@@ -245,10 +253,10 @@ describe Riffer::Rig::Commands::Model do
     end
 
     it 'refuses a provider missing one of its required fields' do
-      runtime = new_runtime(credentials: { azure_openai: { api_key: 'key' } })
-      events = model_events(runtime, 'azure_openai/gpt-5')
+      runtime = new_runtime(credentials: { azure: { api_key: 'key' } })
+      events = model_events(runtime, 'azure/gpt-5')
 
-      assert_equal 'Not switching to azure_openai/gpt-5: azure_openai has no endpoint (AZURE_OPENAI_ENDPOINT); ' \
+      assert_equal 'Not switching to azure/gpt-5: azure has no endpoint (AZURE_OPENAI_ENDPOINT); ' \
                    'set it in the environment or run riffer interactively to paste it ' \
                    '(create one at https://portal.azure.com)',
                    events.first.message
@@ -263,10 +271,10 @@ describe Riffer::Rig::Commands::Model do
 
     it 'merges the resolved fields into the Runtime credentials it already holds' do
       ENV['AZURE_OPENAI_ENDPOINT'] = 'https://azure.test'
-      runtime = new_runtime(credentials: { azure_openai: { api_key: 'key' } })
-      model_events(runtime, 'azure_openai/gpt-5')
+      runtime = new_runtime(credentials: { azure: { api_key: 'key' } })
+      model_events(runtime, 'azure/gpt-5')
 
-      assert_equal({ api_key: 'key', endpoint: 'https://azure.test' }, runtime.credentials[:azure_openai])
+      assert_equal({ api_key: 'key', endpoint: 'https://azure.test' }, runtime.credentials[:azure])
     end
 
     it 'switches the Runtime model' do
@@ -278,10 +286,10 @@ describe Riffer::Rig::Commands::Model do
 
     it 'succeeds when the Runtime already holds part of the required credentials' do
       ENV['AZURE_OPENAI_ENDPOINT'] = 'https://azure.test'
-      runtime = new_runtime(credentials: { azure_openai: { api_key: 'key' } })
-      model_events(runtime, 'azure_openai/gpt-5')
+      runtime = new_runtime(credentials: { azure: { api_key: 'key' } })
+      model_events(runtime, 'azure/gpt-5')
 
-      assert_equal 'azure_openai/gpt-5', runtime.model
+      assert_equal 'azure/gpt-5', runtime.model
     end
   end
 

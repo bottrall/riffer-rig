@@ -6,15 +6,25 @@ module Riffer::Rig::Settings::ModelOptions
   MODEL_STRING = %r{\A(?<provider>[^/\s]+)/\S+\z} #: Regexp
 
   NATIVE_TOOLS_BY_PROVIDER = {
-    web_search: { anthropic: true, openai: true, azure_openai: true, mock: true }.freeze
+    web_search: { anthropic: true, openai: true, azure: true, mock: true }.freeze
   }.freeze #: Hash[Symbol, Hash[Symbol, bool]]
 
   MAX_TOKENS_PARAMETERS = {
     anthropic: %i[max_tokens].freeze,
     openai: %i[max_output_tokens].freeze,
-    azure_openai: %i[max_output_tokens].freeze,
+    azure: %i[max_output_tokens].freeze,
     gemini: %i[maxOutputTokens].freeze,
     openrouter: %i[max_tokens].freeze,
+    alibaba: %i[max_tokens].freeze,
+    deepseek: %i[max_output_tokens].freeze,
+    hugging_face: %i[max_tokens].freeze,
+    minimax: %i[max_tokens].freeze,
+    mistral: %i[max_output_tokens].freeze,
+    moonshot: %i[max_tokens].freeze,
+    ollama: %i[max_tokens].freeze,
+    vercel: %i[max_tokens].freeze,
+    xai: %i[max_output_tokens].freeze,
+    zai: %i[max_tokens].freeze,
     amazon_bedrock: %i[inference_config max_tokens].freeze,
     mock: %i[max_tokens].freeze
   }.freeze #: Hash[Symbol, Array[Symbol]]

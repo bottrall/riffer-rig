@@ -58,7 +58,7 @@ Every core key is top level and optional. Every other top-level key is an [exten
 { "model": "anthropic/claude-sonnet-4-6" }
 ```
 
-The provider's identifier, a slash, then the provider's own model name. The provider is one of `anthropic`, `openai`, `gemini`, `openrouter`, `azure_openai` or `amazon_bedrock`, or one an [extension registers](CUSTOM_PROVIDERS.md). Everything after the first slash goes to the provider unchanged, so `openrouter/anthropic/claude-sonnet-4-6` works as written.
+The provider's identifier, a slash, then the provider's own model name. The provider is one of the [built-in providers](PROVIDERS.md), or one an [extension registers](CUSTOM_PROVIDERS.md). Everything after the first slash goes to the provider unchanged, so `openrouter/anthropic/claude-sonnet-4-6` works as written.
 
 A name without a known provider prefix is rejected with the list of providers; riffer never guesses the provider from a bare name. A bare `RIFFER_MODEL` is rejected even when `--model` is also given.
 

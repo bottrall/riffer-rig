@@ -46,7 +46,6 @@ class Riffer::Rig::ProviderSetup
     ),
     openai: new(
       url: 'https://platform.openai.com/api-keys',
-      sdk: ['openai', '~> 1.0'],
       fields: [
         Field.new(name: :api_key, env: ['OPENAI_API_KEY'], secret: true, required: true),
         Field.new(name: :base_url, env: ['OPENAI_BASE_URL'], secret: false, required: false)
@@ -58,17 +57,25 @@ class Riffer::Rig::ProviderSetup
     ),
     openrouter: new(
       url: 'https://openrouter.ai/keys',
-      sdk: ['openai', '~> 1.0'],
       fields: [Field.new(name: :api_key, env: ['OPENROUTER_API_KEY'], secret: true, required: true)]
     ),
-    azure_openai: new(
+    azure: new(
       url: 'https://portal.azure.com',
-      sdk: ['openai', '~> 1.0'],
       fields: [
         Field.new(name: :endpoint, env: ['AZURE_OPENAI_ENDPOINT'], secret: false, required: true),
         Field.new(name: :api_key, env: ['AZURE_OPENAI_API_KEY'], secret: true, required: true)
       ]
     ),
+    alibaba: new(fields: [Field.new(name: :api_key, env: ['DASHSCOPE_API_KEY'], secret: true, required: true)]),
+    deepseek: new(fields: [Field.new(name: :api_key, env: ['DEEPSEEK_API_KEY'], secret: true, required: true)]),
+    hugging_face: new(fields: [Field.new(name: :api_key, env: ['HF_TOKEN'], secret: true, required: true)]),
+    minimax: new(fields: [Field.new(name: :api_key, env: ['MINIMAX_API_KEY'], secret: true, required: true)]),
+    mistral: new(fields: [Field.new(name: :api_key, env: ['MISTRAL_API_KEY'], secret: true, required: true)]),
+    moonshot: new(fields: [Field.new(name: :api_key, env: ['MOONSHOT_API_KEY'], secret: true, required: true)]),
+    ollama: new(fields: [Field.new(name: :api_key, env: ['OLLAMA_API_KEY'], secret: true, required: true)]),
+    vercel: new(fields: [Field.new(name: :api_key, env: ['AI_GATEWAY_API_KEY'], secret: true, required: true)]),
+    xai: new(fields: [Field.new(name: :api_key, env: ['XAI_API_KEY'], secret: true, required: true)]),
+    zai: new(fields: [Field.new(name: :api_key, env: ['ZAI_API_KEY'], secret: true, required: true)]),
     amazon_bedrock: new(
       url: 'https://console.aws.amazon.com/bedrock',
       chain: true,

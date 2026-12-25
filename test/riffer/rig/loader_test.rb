@@ -445,8 +445,8 @@ describe Riffer::Rig::Loader do
         build(host: host)
 
         assert_equal 'Which model should riffer use? Enter provider/name, with a provider from: ' \
-                     'amazon_bedrock, anthropic, anthropic_vertex, azure_openai, gemini, google_cloud, ' \
-                     'openai, openrouter',
+                     'alibaba, amazon_bedrock, anthropic, anthropic_vertex, azure, deepseek, gemini, google_cloud, ' \
+                     'hugging_face, minimax, mistral, moonshot, ollama, openai, openrouter, vercel, xai, zai',
                      host.questions.first
       end
 
@@ -469,7 +469,15 @@ describe Riffer::Rig::Loader do
     end
 
     describe 'sdk' do
-      def build_with(sdk, model, env)
+      before do
+        Riffer::Rig::Providers.register(:globex_sdk, setup: { fields: [], sdk: ['globex', '~> 1.0'] }) do
+          Riffer::Providers::Mock
+        end
+      end
+
+      after { Riffer::Rig::Providers.unregister(:globex_sdk) }
+
+      def build_with(sdk, model, env = {})
         Riffer::Rig::Loader.new(
           cwd: @cwd,
           host: Riffer::Rig::Hosts::Null.new,
@@ -481,8 +489,8 @@ describe Riffer::Rig::Loader do
       end
 
       it 'raises the SDK refusal instead of building the Runtime' do
-        assert_raises_with_message(Riffer::Rig::Loader::ConfigurationError, 'openai is not installed') do
-          build_with(SdkFake.new('openai is not installed'), 'openai/o3', { 'OPENAI_API_KEY' => 'sk' })
+        assert_raises_with_message(Riffer::Rig::Loader::ConfigurationError, 'globex is not installed') do
+          build_with(SdkFake.new('globex is not installed'), 'globex_sdk/m')
         end
       end
 
@@ -495,13 +503,13 @@ describe Riffer::Rig::Loader do
 
       it "ensures the provider's SDK gem" do
         sdk = SdkFake.new
-        build_with(sdk, 'openai/o3', { 'OPENAI_API_KEY' => 'sk' })
+        build_with(sdk, 'globex_sdk/m')
 
-        assert_equal [['openai', '~> 1.0']], sdk.ensured
+        assert_equal [['globex', '~> 1.0']], sdk.ensured
       end
 
       it 'builds the Runtime once the SDK gem is present' do
-        assert_equal 'openai/o3', build(model: 'openai/o3', env: { 'OPENAI_API_KEY' => 'sk' }).model
+        assert_equal 'globex_sdk/m', build_with(SdkFake.new, 'globex_sdk/m').model
       end
     end
 
