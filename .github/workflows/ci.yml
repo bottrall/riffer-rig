@@ -48,7 +48,7 @@ jobs:
       fail-fast: false
       matrix:
         # Every Ruby that isn't end-of-life.
-        ruby: ["3.3", "3.4", "4.0", head]
+        ruby: ["3.3", "3.4", "4.0", "4.1", head]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
