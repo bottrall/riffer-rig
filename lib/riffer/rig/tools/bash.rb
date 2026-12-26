@@ -24,13 +24,13 @@ class Riffer::Rig::Tools::Bash < Riffer::Tool
   POLL_SECONDS = 0.1 #: Float
 
   params do
-    required :command, String, description: 'The shell command to run'
+    required :command, :string, description: 'The shell command to run'
     optional :timeout_ms,
-             Integer,
+             :integer,
              description: 'Kill the command after this many milliseconds',
              default: DEFAULT_TIMEOUT_MS
     optional :run_in_background,
-             Riffer::Params::Boolean,
+             :boolean,
              description: 'Start the command in the background and return a job id and output path immediately',
              default: false
   end

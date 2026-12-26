@@ -22,18 +22,22 @@ Every rig event has `type`, its snake_case name, and `to_h`, its fields with the
 
 ## Tool call events
 
-When the model asks for tools, riffer first announces every call of the response with `ToolCallDone`. The tools then run one at a time, each between a `before_tool_call` and an `after_tool_call`:
+When the model asks for tools, riffer first announces every call of the response with `ToolCallDone`. The tools then run one at a time, each between a `before_tool_call` and an `after_tool_call`, with riffer's `ToolExecutionStart` and `ToolExecutionDone` around the pair:
 
 ```text
 model response
   ├─ ToolCallDone        call 1
   ├─ ToolCallDone        call 2
+  ├─ ToolExecutionStart  call 1
   ├─ before_tool_call    call 1 ─┐
   │                              │ tool 1 runs   (duration)
   ├─ after_tool_call     call 1 ─┘
+  ├─ ToolExecutionDone   call 1
+  ├─ ToolExecutionStart  call 2
   ├─ before_tool_call    call 2 ─┐
   │                              │ tool 2 runs
-  └─ after_tool_call     call 2 ─┘
+  ├─ after_tool_call     call 2 ─┘
+  └─ ToolExecutionDone   call 2
 next model response
 ```
 

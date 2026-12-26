@@ -9,9 +9,9 @@ class Riffer::Rig::Tools::Read < Riffer::Tool
   DEFAULT_LIMIT = 2000 #: Integer
 
   params do
-    required :path, String, description: 'Path to the file (absolute, or relative to the working directory)'
-    optional :offset, Integer, description: '1-based line number to start reading from'
-    optional :limit, Integer, description: 'Maximum number of lines to read', default: DEFAULT_LIMIT
+    required :path, :string, description: 'Path to the file (absolute, or relative to the working directory)'
+    optional :offset, :integer, description: '1-based line number to start reading from'
+    optional :limit, :integer, description: 'Maximum number of lines to read', default: DEFAULT_LIMIT
   end
 
   # @rbs context: Riffer::Agent::Context?

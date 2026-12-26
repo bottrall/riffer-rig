@@ -110,7 +110,7 @@ describe Riffer::Rig::Settings::ModelOptions do
       assert_equal({ max_tokens: 8000 }, max_tokens_options('anthropic/claude-sonnet-4-6', 8000))
     end
 
-    it 'sends the default limit to anthropic, because riffer otherwise sends 4096 and thinking spends from it' do
+    it 'sends the default limit to anthropic, because riffer otherwise sends 16000 and thinking spends from it' do
       assert_equal({ max_tokens: 64_000 }, max_tokens_options('anthropic/claude-sonnet-4-6'))
     end
 

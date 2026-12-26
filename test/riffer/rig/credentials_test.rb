@@ -161,9 +161,9 @@ describe Riffer::Rig::Credentials do
 
     it 'never runs a !command found in settings' do
       in_tmp_home do |paths|
-        Riffer::Rig::Credentials.store(:azure_openai, { endpoint: '!echo https://azure.test' }, **paths)
+        Riffer::Rig::Credentials.store(:azure, { endpoint: '!echo https://azure.test' }, **paths)
 
-        resolution = Riffer::Rig::Credentials.install(:azure_openai, host: null_host, env:, config: nil, **paths)
+        resolution = Riffer::Rig::Credentials.install(:azure, host: null_host, env:, config: nil, **paths)
 
         assert_equal '!echo https://azure.test', resolution.values[:endpoint]
       end
@@ -393,7 +393,7 @@ describe Riffer::Rig::Credentials do
     it 'returns what it has when the null host declines' do
       in_tmp_home do |paths|
         resolution = Riffer::Rig::Credentials.install(
-          :azure_openai,
+          :azure,
           host: null_host,
           env: env('AZURE_OPENAI_ENDPOINT' => 'https://azure.test'),
           config: nil,
@@ -407,7 +407,7 @@ describe Riffer::Rig::Credentials do
     it 'lists the required fields still missing when the null host declines' do
       in_tmp_home do |paths|
         resolution = Riffer::Rig::Credentials.install(
-          :azure_openai,
+          :azure,
           host: null_host,
           env: env('AZURE_OPENAI_ENDPOINT' => 'https://azure.test'),
           config: nil,
@@ -611,13 +611,9 @@ describe Riffer::Rig::Credentials do
     end
 
     it 'assigns the Azure endpoint' do
-      Riffer::Rig::Credentials.apply(
-        :azure_openai,
-        { endpoint: 'https://azure.test', api_key: 'azure-key' },
-        config: config
-      )
+      Riffer::Rig::Credentials.apply(:azure, { endpoint: 'https://azure.test', api_key: 'azure-key' }, config: config)
 
-      assert_equal 'https://azure.test', config.azure_openai.endpoint
+      assert_equal 'https://azure.test', config.azure.endpoint
     end
 
     it 'assigns the Bedrock region' do
@@ -656,7 +652,7 @@ describe Riffer::Rig::Credentials do
     it 'leaves settings unwritten when auth.json is malformed' do
       in_tmp_home do |paths|
         malform(paths[:auth_path])
-        Riffer::Rig::Credentials.store(:azure_openai, { endpoint: 'https://azure.test', api_key: 'azure-key' }, **paths)
+        Riffer::Rig::Credentials.store(:azure, { endpoint: 'https://azure.test', api_key: 'azure-key' }, **paths)
 
         refute_path_exists paths[:settings_path]
       end
@@ -676,7 +672,7 @@ describe Riffer::Rig::Credentials do
     it 'leaves auth.json unwritten when the settings file is malformed' do
       in_tmp_home do |paths|
         malform(paths[:settings_path])
-        Riffer::Rig::Credentials.store(:azure_openai, { endpoint: 'https://azure.test', api_key: 'azure-key' }, **paths)
+        Riffer::Rig::Credentials.store(:azure, { endpoint: 'https://azure.test', api_key: 'azure-key' }, **paths)
 
         refute_path_exists paths[:auth_path]
       end
@@ -706,11 +702,11 @@ describe Riffer::Rig::Credentials do
 
     it 'keeps non-secret fields out of auth.json' do
       in_tmp_home do |paths|
-        Riffer::Rig::Credentials.store(:azure_openai, { endpoint: 'https://azure.test', api_key: 'azure-key' }, **paths)
+        Riffer::Rig::Credentials.store(:azure, { endpoint: 'https://azure.test', api_key: 'azure-key' }, **paths)
 
         assert_equal(
           { 'type' => 'api_key', 'api_key' => 'azure-key' },
-          JSON.parse(File.read(paths[:auth_path]))['azure_openai']
+          JSON.parse(File.read(paths[:auth_path]))['azure']
         )
       end
     end
@@ -764,7 +760,7 @@ describe Riffer::Rig::Credentials do
 
     it 'leaves auth.json unwritten when no field is secret' do
       in_tmp_home do |paths|
-        Riffer::Rig::Credentials.store(:azure_openai, { endpoint: 'https://azure.test' }, **paths)
+        Riffer::Rig::Credentials.store(:azure, { endpoint: 'https://azure.test' }, **paths)
 
         refute_path_exists paths[:auth_path]
       end
@@ -772,10 +768,10 @@ describe Riffer::Rig::Credentials do
 
     it 'writes non-secret fields to the providers block in settings' do
       in_tmp_home do |paths|
-        Riffer::Rig::Credentials.store(:azure_openai, { endpoint: 'https://azure.test', api_key: 'azure-key' }, **paths)
+        Riffer::Rig::Credentials.store(:azure, { endpoint: 'https://azure.test', api_key: 'azure-key' }, **paths)
 
         assert_equal(
-          { 'azure_openai' => { 'endpoint' => 'https://azure.test' } },
+          { 'azure' => { 'endpoint' => 'https://azure.test' } },
           JSON.parse(File.read(paths[:settings_path]))['providers']
         )
       end
@@ -837,19 +833,19 @@ describe Riffer::Rig::Credentials do
 
     it 'deletes the auth.json entry' do
       in_tmp_home do |paths|
-        Riffer::Rig::Credentials.store(:azure_openai, { endpoint: 'https://azure.test', api_key: 'azure-key' }, **paths)
+        Riffer::Rig::Credentials.store(:azure, { endpoint: 'https://azure.test', api_key: 'azure-key' }, **paths)
 
-        Riffer::Rig::Credentials.remove(:azure_openai, **paths)
+        Riffer::Rig::Credentials.remove(:azure, **paths)
 
-        refute_includes JSON.parse(File.read(paths[:auth_path])), 'azure_openai'
+        refute_includes JSON.parse(File.read(paths[:auth_path])), 'azure'
       end
     end
 
     it 'deletes the providers block in settings' do
       in_tmp_home do |paths|
-        Riffer::Rig::Credentials.store(:azure_openai, { endpoint: 'https://azure.test', api_key: 'azure-key' }, **paths)
+        Riffer::Rig::Credentials.store(:azure, { endpoint: 'https://azure.test', api_key: 'azure-key' }, **paths)
 
-        Riffer::Rig::Credentials.remove(:azure_openai, **paths)
+        Riffer::Rig::Credentials.remove(:azure, **paths)
 
         refute_includes JSON.parse(File.read(paths[:settings_path])), 'providers'
       end
@@ -900,8 +896,8 @@ describe Riffer::Rig::Credentials do
 
     describe 'without path arguments' do
       before do
-        Riffer::Rig::Credentials.store(:azure_openai, { endpoint: 'https://azure.test', api_key: 'azure-key' })
-        Riffer::Rig::Credentials.remove(:azure_openai)
+        Riffer::Rig::Credentials.store(:azure, { endpoint: 'https://azure.test', api_key: 'azure-key' })
+        Riffer::Rig::Credentials.remove(:azure)
       end
 
       after do
@@ -910,7 +906,7 @@ describe Riffer::Rig::Credentials do
       end
 
       it 'deletes the entry from the default auth.json' do
-        refute_includes JSON.parse(File.read(Riffer::Rig::Credentials::PATH)), 'azure_openai'
+        refute_includes JSON.parse(File.read(Riffer::Rig::Credentials::PATH)), 'azure'
       end
 
       it 'deletes the providers block from the default settings file' do

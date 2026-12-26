@@ -79,14 +79,24 @@ describe Riffer::Rig::Commands::Auth do
 
       assert_equal(
         [output(<<~TABLE.chomp)],
+          alibaba           missing
           amazon_bedrock    chain
           anthropic         env
           anthropic_vertex  missing
-          azure_openai      missing
+          azure             missing
+          deepseek          missing
           gemini            missing
           google_cloud      missing
+          hugging_face      missing
+          minimax           missing
+          mistral           missing
+          moonshot          missing
+          ollama            missing
           openai            stored
           openrouter        missing
+          vercel            missing
+          xai               missing
+          zai               missing
         TABLE
         command_events(new_runtime, '')
       )
@@ -108,7 +118,8 @@ describe Riffer::Rig::Commands::Auth do
       assert_equal(
         [output(
           'Use /auth <provider> or /auth remove <provider>, with a provider from: ' \
-          'amazon_bedrock, anthropic, anthropic_vertex, azure_openai, gemini, google_cloud, openai, openrouter'
+          'alibaba, amazon_bedrock, anthropic, anthropic_vertex, azure, deepseek, gemini, google_cloud, ' \
+          'hugging_face, minimax, mistral, moonshot, ollama, openai, openrouter, vercel, xai, zai'
         )],
         command_events(runtime, 'acme')
       )
@@ -161,7 +172,8 @@ describe Riffer::Rig::Commands::Auth do
       assert_equal(
         [output(
           'Use /auth <provider> or /auth remove <provider>, with a provider from: ' \
-          'amazon_bedrock, anthropic, anthropic_vertex, azure_openai, gemini, google_cloud, openai, openrouter'
+          'alibaba, amazon_bedrock, anthropic, anthropic_vertex, azure, deepseek, gemini, google_cloud, ' \
+          'hugging_face, minimax, mistral, moonshot, ollama, openai, openrouter, vercel, xai, zai'
         )],
         command_events(runtime, 'remove acme')
       )
@@ -197,7 +209,8 @@ describe Riffer::Rig::Commands::Auth do
       assert_equal(
         [output(
           'Use /auth <provider> or /auth remove <provider>, with a provider from: ' \
-          'amazon_bedrock, anthropic, anthropic_vertex, azure_openai, gemini, google_cloud, openai, openrouter'
+          'alibaba, amazon_bedrock, anthropic, anthropic_vertex, azure, deepseek, gemini, google_cloud, ' \
+          'hugging_face, minimax, mistral, moonshot, ollama, openai, openrouter, vercel, xai, zai'
         )],
         command_events(new_runtime, 'remove')
       )

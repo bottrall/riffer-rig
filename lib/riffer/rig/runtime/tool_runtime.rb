@@ -23,8 +23,9 @@ class Riffer::Rig::Runtime::ToolRuntime < Riffer::Tools::Runtime
   # @rbs context: Riffer::Agent::Context?
   # @rbs assistant_message: Riffer::Messages::Assistant?
   # @rbs tags: Hash[String, String]
+  # @rbs on_event: (^(Riffer::StreamEvents::Base) -> void)?
   # @rbs return: Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
-  def execute(tool_calls, tools:, context:, assistant_message: nil, tags: {})
+  def execute(tool_calls, tools:, context:, assistant_message: nil, tags: {}, on_event: nil)
     Thread.handle_interrupt(Riffer::Rig::Runtime::Abort::SHIELD) { super }
   end
 

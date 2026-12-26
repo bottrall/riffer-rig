@@ -7,7 +7,7 @@ PATH
       event_stream_parser (~> 1.0)
       faraday (~> 2.14)
       mcp (~> 1.6)
-      riffer (~> 0.67.0)
+      riffer (~> 0.72.0)
       zeitwerk (~> 2.8)
 
 GEM
@@ -128,7 +128,7 @@ GEM
     reline (0.7.0)
       io-console (~> 0.5)
     rexml (3.4.5)
-    riffer (0.67.0)
+    riffer (0.72.0)
       base64
       faraday (~> 2.6)
       faraday-net_http (>= 3.0)
@@ -285,7 +285,7 @@ CHECKSUMS
   regexp_parser (2.13.4) sha256=1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b
   reline (0.7.0) sha256=5b012d8e55dbf9d450f12bde2cf7d15ff546ae80b3f8f3b30e570d431815583d
   rexml (3.4.5) sha256=65533089925a7cdfd416ba865d44f5bb1d13e106a3d7f2551de678e7bcd3be24
-  riffer (0.67.0) sha256=73fb48499b7b506d0f3c60a24612a9bd6a3c2f0140ea64204a9aa93b9ca9d247
+  riffer (0.72.0) sha256=61459e010e4ce4501678aef08d2d77115e9808e5508e9c765f8f873395122f5e
   riffer-rig (0.23.0)
   rouge (5.1.0) sha256=b77c632842ab7f5147940212f0345808cccfbce864fd5b631d7d12a35ac85452
   rubocop (1.93.0) sha256=cb675628d17fe21dfab42f84848040ca2785c22ee4df41c888bfc404f3e74684

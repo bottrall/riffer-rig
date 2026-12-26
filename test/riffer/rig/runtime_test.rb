@@ -754,7 +754,7 @@ describe Riffer::Rig::Runtime do
         description 'Echoes its text'
 
         params do
-          required :text, String
+          required :text, :string
         end
 
         define_method(:call) { |text:, **| text("echo: #{text}") }
@@ -924,7 +924,7 @@ describe Riffer::Rig::Runtime do
         description 'Echoes its text'
 
         params do
-          required :text, String
+          required :text, :string
         end
 
         define_method(:call) do |text:, **|
@@ -2274,7 +2274,7 @@ describe Riffer::Rig::Runtime do
         description 'Starts a background job, waits for its exit, then answers as told'
 
         params do
-          required :answer, String
+          required :answer, :string
         end
 
         define_method(:call) do |context:, answer:|
@@ -2494,9 +2494,10 @@ describe Riffer::Rig::Runtime do
 
       def request_roles(adapter, messages)
         converters_only = Riffer::Providers::Repository.find(adapter).allocate
-        params = converters_only.send(
-          :build_request_params, converters_only.send(:merge_consecutive_messages, messages), 'model', {}
+        request = Riffer::Providers::Request.new(
+          messages: converters_only.send(:merge_consecutive_messages, messages), model: 'model', options: {}
         )
+        params = converters_only.send(:build_request_params, request)
         (params[:messages] || params[:contents] || params[:input]).map { |entry| entry[:role] || entry[:type] }
       end
 
@@ -2647,9 +2648,9 @@ describe Riffer::Rig::Runtime do
       end
 
       def script_stream(*steps)
-        @stalling.agent.provider.define_singleton_method(:execute_stream) do |params, yielder|
+        @stalling.agent.provider.define_singleton_method(:execute_stream) do |params, yielder, request:|
           step = steps.shift
-          step ? step.call(yielder) : super(params, yielder)
+          step ? step.call(yielder) : super(params, yielder, request: request)
         end
       end
 

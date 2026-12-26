@@ -13,7 +13,7 @@ class GitLog < Riffer::Tool
   description 'Show the most recent commits in the working directory, newest first.'
 
   params do
-    optional :count, Integer, default: 10, description: 'How many commits to show'
+    optional :count, :integer, default: 10, description: 'How many commits to show'
   end
 
   def call(context:, count: 10)

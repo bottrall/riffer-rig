@@ -176,10 +176,10 @@ describe Riffer::Rig::ACP do
   def hold_provider
     started = Queue.new
     gate = Queue.new
-    @built_runtimes.last.agent.provider.define_singleton_method(:build_request_params) do |messages, model, options|
+    @built_runtimes.last.agent.provider.define_singleton_method(:build_request_params) do |request|
       started << true
       gate.pop
-      super(messages, model, options)
+      super(request)
     end
     [started, gate]
   end

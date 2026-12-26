@@ -9,7 +9,7 @@ describe Riffer::Rig::Runtime::ToolRuntime do
       description 'Echoes its text'
 
       params do
-        required :text, String
+        required :text, :string
       end
 
       define_method(:call) do |text:, **|
@@ -67,6 +67,16 @@ describe Riffer::Rig::Runtime::ToolRuntime do
     assert_equal(
       [[:before_tool_call, 'a'], [:after_tool_call, 'a'], [:before_tool_call, 'b'], [:after_tool_call, 'b']],
       @emitted.map { |event| [event.type, event.call_id] }
+    )
+  end
+
+  it "streams riffer's own execution events around each call's events" do
+    tool_runtime.execute([call('a')], tools: [@echo], context: nil, on_event: ->(event) { @emitted << event })
+
+    assert_equal(
+      [Riffer::StreamEvents::ToolExecutionStart, Riffer::Rig::Events::BeforeToolCall,
+       Riffer::Rig::Events::AfterToolCall, Riffer::StreamEvents::ToolExecutionDone],
+      @emitted.map(&:class)
     )
   end
 

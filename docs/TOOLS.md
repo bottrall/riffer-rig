@@ -97,7 +97,7 @@ The allowlist names tools, not extensions: `--tools bash` gives the model `bash`
 
 ## Provider-native tools
 
-Web search runs inside the provider's own request, so it is part of the core rather than an extension. [`tools.native`](CONFIGURATION.md#toolsnative) switches it on. `anthropic`, `openai` and `azure_openai` support it, and a `/model` switch turns the tool on or off to match the new provider.
+Web search runs inside the provider's own request, so it is part of the core rather than an extension. [`tools.native`](CONFIGURATION.md#toolsnative) switches it on. `anthropic`, `openai` and `azure` support it, and a `/model` switch turns the tool on or off to match the new provider.
 
 ## Replacing a tool
 
@@ -109,7 +109,7 @@ class SandboxedBash < Riffer::Tool
   description 'Run a shell command inside the sandbox.'
 
   params do
-    required :command, String, description: 'The command to run'
+    required :command, :string, description: 'The command to run'
   end
 
   def call(context:, command:)
