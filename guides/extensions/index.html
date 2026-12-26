@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.23.0</span>
+            <span class="version">v0.24.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -195,7 +195,7 @@
   <span class="n">description</span> <span class="s1">'Show the most recent commits in the working directory, newest first.'</span>
 
   <span class="n">params</span> <span class="k">do</span>
-    <span class="n">optional</span> <span class="ss">:count</span><span class="p">,</span> <span class="no">Integer</span><span class="p">,</span> <span class="ss">default: </span><span class="mi">10</span><span class="p">,</span> <span class="ss">description: </span><span class="s1">'How many commits to show'</span>
+    <span class="n">optional</span> <span class="ss">:count</span><span class="p">,</span> <span class="ss">:integer</span><span class="p">,</span> <span class="ss">default: </span><span class="mi">10</span><span class="p">,</span> <span class="ss">description: </span><span class="s1">'How many commits to show'</span>
   <span class="k">end</span>
 
   <span class="k">def</span> <span class="nf">call</span><span class="p">(</span><span class="n">context</span><span class="p">:,</span> <span class="ss">count: </span><span class="mi">10</span><span class="p">)</span>

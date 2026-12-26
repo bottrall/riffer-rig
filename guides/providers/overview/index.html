@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.23.0</span>
+            <span class="version">v0.24.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -180,7 +180,7 @@
             </ul>
           </nav>
           
-<p>riffer-rig talks to the provider named by the model’s prefix: <code>anthropic/claude-sonnet-4-6</code> means Anthropic. Each provider needs its credentials and, for most, an SDK gem.</p>
+<p>riffer-rig talks to the provider named by the model’s prefix: <code>anthropic/claude-sonnet-4-6</code> means Anthropic. Each provider needs its credentials, and Amazon Bedrock an SDK gem.</p>
 
 <table>
   <thead>
@@ -229,11 +229,11 @@
       <td><code>~/.riffer/auth.json</code></td>
     </tr>
     <tr>
-      <td><a href="#azure-openai"><code>azure_openai</code></a></td>
+      <td><a href="#azure"><code>azure</code></a></td>
       <td><code>endpoint</code></td>
       <td>required</td>
       <td><code>AZURE_OPENAI_ENDPOINT</code></td>
-      <td><code>providers.azure_openai</code> in <code>~/.riffer/settings.json</code></td>
+      <td><code>providers.azure</code> in <code>~/.riffer/settings.json</code></td>
     </tr>
     <tr>
       <td> </td>
@@ -254,6 +254,76 @@
       <td><code>api_token</code></td>
       <td>optional, secret</td>
       <td><code>AWS_BEARER_TOKEN_BEDROCK</code></td>
+      <td><code>~/.riffer/auth.json</code></td>
+    </tr>
+    <tr>
+      <td><a href="#other-providers"><code>alibaba</code></a></td>
+      <td><code>api_key</code></td>
+      <td>required, secret</td>
+      <td><code>DASHSCOPE_API_KEY</code></td>
+      <td><code>~/.riffer/auth.json</code></td>
+    </tr>
+    <tr>
+      <td><a href="#other-providers"><code>deepseek</code></a></td>
+      <td><code>api_key</code></td>
+      <td>required, secret</td>
+      <td><code>DEEPSEEK_API_KEY</code></td>
+      <td><code>~/.riffer/auth.json</code></td>
+    </tr>
+    <tr>
+      <td><a href="#other-providers"><code>hugging_face</code></a></td>
+      <td><code>api_key</code></td>
+      <td>required, secret</td>
+      <td><code>HF_TOKEN</code></td>
+      <td><code>~/.riffer/auth.json</code></td>
+    </tr>
+    <tr>
+      <td><a href="#other-providers"><code>minimax</code></a></td>
+      <td><code>api_key</code></td>
+      <td>required, secret</td>
+      <td><code>MINIMAX_API_KEY</code></td>
+      <td><code>~/.riffer/auth.json</code></td>
+    </tr>
+    <tr>
+      <td><a href="#other-providers"><code>mistral</code></a></td>
+      <td><code>api_key</code></td>
+      <td>required, secret</td>
+      <td><code>MISTRAL_API_KEY</code></td>
+      <td><code>~/.riffer/auth.json</code></td>
+    </tr>
+    <tr>
+      <td><a href="#other-providers"><code>moonshot</code></a></td>
+      <td><code>api_key</code></td>
+      <td>required, secret</td>
+      <td><code>MOONSHOT_API_KEY</code></td>
+      <td><code>~/.riffer/auth.json</code></td>
+    </tr>
+    <tr>
+      <td><a href="#other-providers"><code>ollama</code></a></td>
+      <td><code>api_key</code></td>
+      <td>required, secret</td>
+      <td><code>OLLAMA_API_KEY</code></td>
+      <td><code>~/.riffer/auth.json</code></td>
+    </tr>
+    <tr>
+      <td><a href="#other-providers"><code>vercel</code></a></td>
+      <td><code>api_key</code></td>
+      <td>required, secret</td>
+      <td><code>AI_GATEWAY_API_KEY</code></td>
+      <td><code>~/.riffer/auth.json</code></td>
+    </tr>
+    <tr>
+      <td><a href="#other-providers"><code>xai</code></a></td>
+      <td><code>api_key</code></td>
+      <td>required, secret</td>
+      <td><code>XAI_API_KEY</code></td>
+      <td><code>~/.riffer/auth.json</code></td>
+    </tr>
+    <tr>
+      <td><a href="#other-providers"><code>zai</code></a></td>
+      <td><code>api_key</code></td>
+      <td>required, secret</td>
+      <td><code>ZAI_API_KEY</code></td>
       <td><code>~/.riffer/auth.json</code></td>
     </tr>
   </tbody>
@@ -277,19 +347,14 @@
   </thead>
   <tbody>
     <tr>
-      <td><code>anthropic</code>, <code>gemini</code></td>
-      <td>none needed</td>
-      <td>—</td>
-    </tr>
-    <tr>
-      <td><code>openai</code>, <code>openrouter</code>, <code>azure_openai</code></td>
-      <td><code>openai</code></td>
-      <td><code>~&gt; 1.0</code></td>
-    </tr>
-    <tr>
       <td><code>amazon_bedrock</code></td>
       <td><code>aws-sdk-bedrockruntime</code></td>
       <td><code>~&gt; 1.0</code></td>
+    </tr>
+    <tr>
+      <td>every other provider above</td>
+      <td>none needed</td>
+      <td>—</td>
     </tr>
   </tbody>
 </table>
@@ -306,15 +371,15 @@
   <tbody>
     <tr>
       <td>terminal, outside Bundler</td>
-      <td>it asks <code>Install the openai gem now?</code>, and on yes installs and loads it without a restart</td>
+      <td>it asks <code>Install the aws-sdk-bedrockruntime gem now?</code>, and on yes installs and loads it without a restart</td>
     </tr>
     <tr>
       <td>under Bundler (<code>bundle exec</code>, a Rails app)</td>
-      <td>it refuses, printing the line to add: <code>gem 'openai', '~&gt; 1.0'</code></td>
+      <td>it refuses, printing the line to add: <code>gem 'aws-sdk-bedrockruntime', '~&gt; 1.0'</code></td>
     </tr>
     <tr>
       <td>headless, or you answer no</td>
-      <td>it stops with the <code>gem install openai -v '~&gt; 1.0'</code> line to run (headless exits 2)</td>
+      <td>it stops with the <code>gem install aws-sdk-bedrockruntime -v '~&gt; 1.0'</code> line to run (headless exits 2)</td>
     </tr>
   </tbody>
 </table>
@@ -361,7 +426,7 @@
 <div class="code-block" data-language="json">
   <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
   </span><span class="nl">"providers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
-    </span><span class="nl">"azure_openai"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"endpoint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://my-resource.openai.azure.com"</span><span class="w"> </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"azure"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"endpoint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://my-resource.openai.azure.com"</span><span class="w"> </span><span class="p">},</span><span class="w">
     </span><span class="nl">"amazon_bedrock"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"region"</span><span class="p">:</span><span class="w"> </span><span class="s2">"us-west-2"</span><span class="w"> </span><span class="p">},</span><span class="w">
     </span><span class="nl">"openai"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"base_url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://proxy.example.com/v1"</span><span class="w"> </span><span class="p">}</span><span class="w">
   </span><span class="p">}</span><span class="w">
@@ -414,13 +479,17 @@
 
 <p>Prefix <code>openrouter/</code>, followed by OpenRouter’s own model id, for example <code>openrouter/z-ai/glm-5.3-flash</code>. Create a key at <a href="https://openrouter.ai/keys">https://openrouter.ai/keys</a>.</p>
 
-<h3 id="azure-openai">Azure OpenAI</h3>
+<h3 id="azure">Azure</h3>
 
-<p>Prefix <code>azure_openai/</code>. The endpoint and key are on the resource’s Keys and Endpoint page in the <a href="https://portal.azure.com">Azure portal</a>. Both are required: the endpoint is stored in <a href="#the-providers-block-in-settings">settings</a> and the key in <a href="#authjson"><code>auth.json</code></a>.</p>
+<p>Prefix <code>azure/</code>, followed by the name of your deployment. The endpoint and key are on the resource’s Keys and Endpoint page in the <a href="https://portal.azure.com">Azure portal</a>. Both are required: the endpoint is stored in <a href="#the-providers-block-in-settings">settings</a> and the key in <a href="#authjson"><code>auth.json</code></a>.</p>
 
 <h3 id="amazon-bedrock">Amazon Bedrock</h3>
 
 <p>Prefix <code>amazon_bedrock/</code>. Bedrock authenticates either through the AWS SDK’s own credential chain (environment, shared credentials file, SSO, instance role), which stores nothing in riffer-rig, or with a Bedrock bearer token. The token is never asked for: set <code>AWS_BEARER_TOKEN_BEDROCK</code> or store it in <code>auth.json</code> as <code>api_token</code>. Without one, the credential chain is used and <code>/auth</code> reports <code>chain</code>. A region set nowhere else falls back to the active profile’s region in <code>~/.aws/config</code>.</p>
+
+<h3 id="other-providers">Other providers</h3>
+
+<p><code>alibaba/</code>, <code>deepseek/</code>, <code>hugging_face/</code>, <code>minimax/</code>, <code>mistral/</code>, <code>moonshot/</code>, <code>ollama/</code>, <code>vercel/</code>, <code>xai/</code> and <code>zai/</code> each need only a key. riffer builds them from the vendor’s documentation without testing them against the vendor’s API, and what each supports differs: riffer’s <a href="https://riffer.ai/guides/providers/#tier-2-providers">provider guide</a> has the table. <code>ollama/</code> is Ollama’s cloud, not a local server.</p>
 
         </article>
 

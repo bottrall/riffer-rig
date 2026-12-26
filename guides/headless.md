@@ -60,8 +60,10 @@ With follow-up turns, the code is the last turn's.
 {"type":"session_start","id":"0198…","reason":"new"}
 {"role":"assistant","content":"Reading the failing test first.","type":"text_done"}
 {"role":"assistant","item_id":"call_1","call_id":"call_1","name":"read","arguments":"{\"path\":\"x\"}","type":"tool_call_done"}
+{"role":"tool","call_id":"call_1","name":"read","arguments":"{\"path\":\"x\"}","type":"tool_execution_start"}
 {"type":"before_tool_call","call_id":"call_1","tool":"read","args":{"path":"x"},"at":81234.513}
 {"type":"after_tool_call","call_id":"call_1","tool":"read","args":{"path":"x"},"result":{"content":"1: …","error":null,"error_type":null},"at":81234.531,"duration":0.018}
+{"role":"tool","call_id":"call_1","name":"read","arguments":"{\"path\":\"x\"}","content":"1: …","error":null,"error_type":null,"duration":0.018,"token_usage":null,"type":"tool_execution_done"}
 {"stop_reason":"completed","usage":{"input_tokens":1423,"output_tokens":89},"type":"turn_end"}
 ```
 

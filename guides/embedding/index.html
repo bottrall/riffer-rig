@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.23.0</span>
+            <span class="version">v0.24.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -740,7 +740,7 @@ turn 2    ↑1500 · ↓12 · ~$0.0046
 <p><code>Riffer::Rig::Credentials</code> resolves provider credentials the way the Loader does, for an app that builds its Runtime directly:</p>
 
 <div class="code-block" data-language="ruby">
-  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">resolution</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Credentials</span><span class="p">.</span><span class="nf">install</span><span class="p">(</span><span class="ss">:azure_openai</span><span class="p">,</span> <span class="ss">host: </span><span class="n">host</span><span class="p">)</span>
+  <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">resolution</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Rig</span><span class="o">::</span><span class="no">Credentials</span><span class="p">.</span><span class="nf">install</span><span class="p">(</span><span class="ss">:azure</span><span class="p">,</span> <span class="ss">host: </span><span class="n">host</span><span class="p">)</span>
 <span class="n">resolution</span><span class="p">.</span><span class="nf">values</span>  <span class="c1"># =&gt; { endpoint: "https://…", api_key: "…" }</span>
 <span class="n">resolution</span><span class="p">.</span><span class="nf">missing</span> <span class="c1"># =&gt; []</span>
 </code></pre></div>  </div>

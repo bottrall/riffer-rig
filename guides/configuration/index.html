@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.23.0</span>
+            <span class="version">v0.24.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -345,7 +345,7 @@
 </span></code></pre></div>  </div>
 </div>
 
-<p>The provider’s identifier, a slash, then the provider’s own model name. The provider is one of <code>anthropic</code>, <code>openai</code>, <code>gemini</code>, <code>openrouter</code>, <code>azure_openai</code> or <code>amazon_bedrock</code>, or one an <a href="/guides/providers/custom/">extension registers</a>. Everything after the first slash goes to the provider unchanged, so <code>openrouter/anthropic/claude-sonnet-4-6</code> works as written.</p>
+<p>The provider’s identifier, a slash, then the provider’s own model name. The provider is one of the <a href="/guides/providers/overview/">built-in providers</a>, or one an <a href="/guides/providers/custom/">extension registers</a>. Everything after the first slash goes to the provider unchanged, so <code>openrouter/anthropic/claude-sonnet-4-6</code> works as written.</p>
 
 <p>A name without a known provider prefix is rejected with the list of providers; riffer never guesses the provider from a bare name. A bare <code>RIFFER_MODEL</code> is rejected even when <code>--model</code> is also given.</p>
 

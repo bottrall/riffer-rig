@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.23.0</span>
+            <span class="version">v0.24.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -395,7 +395,7 @@ done
 
 <h2 id="provider-native-tools">Provider-native tools</h2>
 
-<p>Web search runs inside the provider’s own request, so it is part of the core rather than an extension. <a href="/guides/configuration/#toolsnative"><code>tools.native</code></a> switches it on. <code>anthropic</code>, <code>openai</code> and <code>azure_openai</code> support it, and a <code>/model</code> switch turns the tool on or off to match the new provider.</p>
+<p>Web search runs inside the provider’s own request, so it is part of the core rather than an extension. <a href="/guides/configuration/#toolsnative"><code>tools.native</code></a> switches it on. <code>anthropic</code>, <code>openai</code> and <code>azure</code> support it, and a <code>/model</code> switch turns the tool on or off to match the new provider.</p>
 
 <h2 id="replacing-a-tool">Replacing a tool</h2>
 
@@ -407,7 +407,7 @@ done
   <span class="n">description</span> <span class="s1">'Run a shell command inside the sandbox.'</span>
 
   <span class="n">params</span> <span class="k">do</span>
-    <span class="n">required</span> <span class="ss">:command</span><span class="p">,</span> <span class="no">String</span><span class="p">,</span> <span class="ss">description: </span><span class="s1">'The command to run'</span>
+    <span class="n">required</span> <span class="ss">:command</span><span class="p">,</span> <span class="ss">:string</span><span class="p">,</span> <span class="ss">description: </span><span class="s1">'The command to run'</span>
   <span class="k">end</span>
 
   <span class="k">def</span> <span class="nf">call</span><span class="p">(</span><span class="n">context</span><span class="p">:,</span> <span class="n">command</span><span class="p">:)</span>

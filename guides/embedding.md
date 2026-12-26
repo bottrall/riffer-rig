@@ -304,7 +304,7 @@ A store sees every notice the model read, through `on_message`. A notice deliver
 `Riffer::Rig::Credentials` resolves provider credentials the way the Loader does, for an app that builds its Runtime directly:
 
 ```ruby
-resolution = Riffer::Rig::Credentials.install(:azure_openai, host: host)
+resolution = Riffer::Rig::Credentials.install(:azure, host: host)
 resolution.values  # => { endpoint: "https://…", api_key: "…" }
 resolution.missing # => []
 ```

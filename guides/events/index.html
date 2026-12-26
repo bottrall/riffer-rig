@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.23.0</span>
+            <span class="version">v0.24.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -245,18 +245,22 @@
 
 <h2 id="tool-call-events">Tool call events</h2>
 
-<p>When the model asks for tools, riffer first announces every call of the response with <code>ToolCallDone</code>. The tools then run one at a time, each between a <code>before_tool_call</code> and an <code>after_tool_call</code>:</p>
+<p>When the model asks for tools, riffer first announces every call of the response with <code>ToolCallDone</code>. The tools then run one at a time, each between a <code>before_tool_call</code> and an <code>after_tool_call</code>, with riffer’s <code>ToolExecutionStart</code> and <code>ToolExecutionDone</code> around the pair:</p>
 
 <div class="code-block" data-language="text">
   <pre><code class="language-text">model response
   ├─ ToolCallDone        call 1
   ├─ ToolCallDone        call 2
+  ├─ ToolExecutionStart  call 1
   ├─ before_tool_call    call 1 ─┐
   │                              │ tool 1 runs   (duration)
   ├─ after_tool_call     call 1 ─┘
+  ├─ ToolExecutionDone   call 1
+  ├─ ToolExecutionStart  call 2
   ├─ before_tool_call    call 2 ─┐
   │                              │ tool 2 runs
-  └─ after_tool_call     call 2 ─┘
+  ├─ after_tool_call     call 2 ─┘
+  └─ ToolExecutionDone   call 2
 next model response
 </code></pre>
 </div>
