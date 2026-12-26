@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.24.0](https://github.com/bottrall/riffer-rig/compare/v0.23.0...v0.24.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* update riffer to 0.72 ([#725](https://github.com/bottrall/riffer-rig/issues/725))
+
+### Features
+
+* update riffer to 0.72 ([#725](https://github.com/bottrall/riffer-rig/issues/725)) ([3b0a4fa](https://github.com/bottrall/riffer-rig/commit/3b0a4fa4c60e9e9e93ca5a8f211bea1ba18eeb85))
+
 ## [0.23.0](https://github.com/bottrall/riffer-rig/compare/v0.22.0...v0.23.0) (2026-12-21)
 
 
