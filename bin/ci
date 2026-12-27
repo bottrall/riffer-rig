@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source bin/lib/steps.sh
 
-bin/lint
-bin/typecheck
-bin/build
-bin/docs --check
-TEST_ORDER_REPORT=1 bin/test
+check_docs() { bin/docs --check; }
+
+export TEST_ORDER_REPORT=1
+run_at_once bin/lint bin/typecheck bin/build check_docs bin/test
