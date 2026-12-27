@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source bin/lib/steps.sh
 
-bin/lint --fix
-bin/typecheck
-bin/test
+status=0
+bin/lint --fix || status=1
+run_at_once bin/typecheck bin/test || status=1
+exit "$status"
