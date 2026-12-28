@@ -2,7 +2,7 @@
 path: ".gem_rbs_collection"
 gems:
 - name: acp-sdk
-  version: 0.14.1
+  version: 0.16.0
   source:
     type: rubygems
 - name: anthropic
@@ -30,13 +30,9 @@ gems:
   source:
     type: stdlib
 - name: faraday
-  version: '2.7'
+  version: 2.17.0
   source:
-    type: git
-    name: ruby/gem_rbs_collection
-    revision: c69c75ba79d7c19870f8d0e6fa7fe2c1d356e5ae
-    remote: https://github.com/ruby/gem_rbs_collection.git
-    repo_dir: gems
+    type: rubygems
 - name: ffi
   version: 1.17.4
   source:
@@ -98,9 +94,13 @@ gems:
   source:
     type: stdlib
 - name: openai
-  version: 1.16.0
+  version: 1.20.1
   source:
     type: rubygems
+- name: openssl
+  version: '0'
+  source:
+    type: stdlib
 - name: pathname
   version: '0'
   source:
@@ -137,6 +137,10 @@ gems:
   version: 0.72.0
   source:
     type: rubygems
+- name: socket
+  version: '0'
+  source:
+    type: stdlib
 - name: thor
   version: '1.2'
   source:
