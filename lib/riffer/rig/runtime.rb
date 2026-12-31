@@ -161,16 +161,19 @@ class Riffer::Rig::Runtime
     @system_prompt = Riffer::Rig::Runtime::SystemPrompt.new(
       instructions || format(BASE_PROMPT_TEMPLATE, name: name), @cwd
     )
-    @mcp = Riffer::Rig::Runtime::McpRegistrar.new(client: mcp_client, host: @host, env: env, auth_path: auth_path)
+    @mcp = Riffer::Rig::Runtime::McpRegistrar.new(
+      client: mcp_client, cwd: @cwd, host: @host, env: env, auth_path: auth_path
+    )
     assembly = Riffer::Rig::Runtime::Assembly.new(extensions, settings, tools)
     assembly.failures.each do |failure|
       @host.notify("Extension #{failure.extension.name} failed to load: #{failure.error.message}", level: :error)
     end
-    mcp_servers = @mcp.register(assembly.mcp_declarations)
-    hooks = Riffer::Rig::Runtime::Hooks.new(assembly.hooks, @host)
-    config = agent_config(assembly, hooks, max_steps, mcp_servers)
-    agent = saved ? restore(saved, model, config) : build_agent(model, config)
-    install(assembly, hooks, agent)
+    @mcp.register(assembly.mcp_declarations) do |mcp_servers|
+      hooks = Riffer::Rig::Runtime::Hooks.new(assembly.hooks, @host)
+      config = agent_config(assembly, hooks, max_steps, mcp_servers)
+      agent = saved ? restore(saved, model, config) : build_agent(model, config)
+      install(assembly, hooks, agent)
+    end
     restored = @model_override
     rederive_provider_options(restored) if restored && options.provider_for(restored) != options.provider_for(model)
     @agent.session.on_message do |message|
@@ -339,11 +342,13 @@ class Riffer::Rig::Runtime
     @concurrency.claim_rebuild
     begin
       assembly = Riffer::Rig::Runtime::Assembly.new(extensions, settings, @tool_allowlist, strict: true)
-      mcp_servers = @mcp.register(assembly.mcp_declarations)
-      hooks = Riffer::Rig::Runtime::Hooks.new(assembly.hooks, @host)
-      agent = successor(model, agent_config(assembly, hooks, @agent.config.max_steps, mcp_servers))
-      lifecycle(:session_end, Riffer::Rig::Events::SessionEnd.new(:reload))
-      install(assembly, hooks, agent)
+      @mcp.register(assembly.mcp_declarations) do |mcp_servers|
+        hooks = Riffer::Rig::Runtime::Hooks.new(assembly.hooks, @host)
+        agent = successor(model, agent_config(assembly, hooks, @agent.config.max_steps, mcp_servers))
+        lifecycle(:session_end, Riffer::Rig::Events::SessionEnd.new(:reload))
+        install(assembly, hooks, agent)
+      end
+      @mcp.stop_replaced unless @turn
       lifecycle(:session_start, Riffer::Rig::Events::SessionStart.new(@id, :reload))
     ensure
       @concurrency.release
@@ -435,6 +440,7 @@ class Riffer::Rig::Runtime
     @concurrency.close
     @job_inbox.close
     @jobs.shutdown
+    @mcp.close
     @hooks.observe(:session_end, Riffer::Rig::Events::SessionEnd.new(:close)) unless @session_start_pending
   end
 
@@ -669,6 +675,7 @@ class Riffer::Rig::Runtime
       turn.run(session_start, &)
     ensure
       @turn = nil
+      @mcp.stop_replaced
     end
   end
 

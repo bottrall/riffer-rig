@@ -286,6 +286,48 @@ describe Riffer::Rig::Loader do
       end
     end
 
+    it 'asks for no trust when the project settings run no command' do
+      write_settings(@cwd, { mcp: { servers: { docs: { url: 'http://docs.test' } } } })
+      host = ConfirmingHost.new([true])
+      build(host: host, model: 'mock/test')
+
+      assert_empty host.questions
+    end
+
+    describe 'a project MCP server with a command' do
+      before do
+        write_settings(@home, { mcp: { servers: { local: { url: 'http://home.test' } } } })
+        write_settings(@cwd, { mcp: { servers: { local: { command: 'no-such-server' } } } })
+      end
+
+      def local_server(host)
+        build(host: host, model: 'mock/test').settings.dig(:mcp, :servers, :local)
+      end
+
+      it 'raises the configuration error when trust.json is malformed' do
+        malform_trust
+
+        assert_raises_with_message(Riffer::Rig::Loader::ConfigurationError, malformed_trust) do
+          build(model: 'mock/test')
+        end
+      end
+
+      it 'asks to trust the project settings' do
+        host = ConfirmingHost.new([true])
+        build(host: host, model: 'mock/test')
+
+        assert_equal ["Trust #{settings_path(@cwd)}? It runs commands to start MCP servers."], host.questions
+      end
+
+      it 'is left out when the project settings are not trusted' do
+        assert_equal({ url: 'http://home.test' }, local_server(ConfirmingHost.new([false])))
+      end
+
+      it 'is kept when the project settings are trusted' do
+        assert_equal({ command: 'no-such-server' }, local_server(ConfirmingHost.new([true])))
+      end
+    end
+
     describe 'model selection' do
       it 'rejects a bare model keyword' do
         assert_raises_with_message(
@@ -1104,6 +1146,36 @@ describe Riffer::Rig::Loader do
       turn(runtime)
 
       assert_empty tool_names(runtime).grep(/\Aprobe_next/)
+    end
+
+    it 'skips the check when the setting turned manual' do
+      _loader, runtime = built_with(ConfirmingHost.new([true, true]))
+      write_settings(@home, { reload: 'manual' })
+      File.write(project_rig_path, probe_rig('probe_next'))
+      turn(runtime)
+
+      assert_empty tool_names(runtime).grep(/\Aprobe_next/)
+    end
+
+    it 'asks for no trust when the setting turned manual' do
+      host = ConfirmingHost.new([true, nil])
+      _loader, runtime = built_with(host)
+      write_settings(@cwd, { reload: 'manual', mcp: { servers: { local: { command: 'no-such-server' } } } })
+      asked = host.questions.length
+      File.write(project_rig_path, probe_rig('probe_next'))
+      turn(runtime)
+
+      assert_equal asked, host.questions.length
+    end
+
+    it 'reports settings that turned malformed' do
+      host = ConfirmingHost.new([true])
+      _loader, runtime = built_with(host)
+      File.write(project_rig_path, probe_rig('probe_next'))
+      message = malform_settings(@home)
+      turn(runtime)
+
+      assert_equal [[:error, message]], host.notifications
     end
 
     it 'lets the project setting override home' do

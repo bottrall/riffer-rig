@@ -140,7 +140,7 @@ describe Riffer::Rig::Mcp::Auth do
   describe '.expand' do
     it 'reports a placeholder that is not an auth field' do
       assert_equal(
-        'header references ${token}, which the auth block does not declare',
+        'the auth block does not declare ${token}',
         Riffer::Rig::Mcp::Auth.expand({ 'Authorization' => 'Bearer ${token}' }, { api_key: 'secret' })
       )
     end

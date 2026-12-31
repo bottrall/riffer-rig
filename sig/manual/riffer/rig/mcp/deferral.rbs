@@ -1,0 +1,3 @@
+module Riffer::Rig::Mcp::Deferral
+  extend ::Riffer::Rig::Mcp::Deferral
+end

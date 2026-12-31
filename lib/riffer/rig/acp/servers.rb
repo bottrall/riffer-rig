@@ -29,7 +29,10 @@ module Riffer::Rig::ACP::Servers
     [
       server.name,
       Riffer::Rig::Mcp::Declaration.new(
-        command: server.command, args: server.args, env: server.env.to_h { |variable| [variable.name, variable.value] }
+        command: server.command,
+        args: server.args,
+        env: server.env.to_h { |variable| [variable.name, variable.value] },
+        defer: true
       )
     ]
   end

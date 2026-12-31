@@ -74,7 +74,7 @@ A prompt starting with `/name` runs that command instead of prompting the model,
 
 ## Questions
 
-When riffer-rig needs an answer — trusting a project `rig.rb`, a missing credential during `/auth`, an extension's own question — it asks the client:
+When riffer-rig needs an answer — trusting a project `rig.rb` or [MCP command](MCP.md#local-servers), a missing credential during `/auth`, an extension's own question — it asks the client:
 
 | riffer-rig asks                 | The client gets                                                     | The answer                         |
 | ------------------------------- | ------------------------------------------------------------------- | ---------------------------------- |
@@ -85,11 +85,18 @@ When riffer-rig needs an answer — trusting a project `rig.rb`, a missing crede
 
 Each question appears in the session as a pending tool call titled with the question, closed when it is answered. Anything other than a selected option or a submitted form — cancelling, an error, a disconnect — declines the question.
 
-Questions can't be asked while a session is starting. A project `rig.rb` that isn't trusted yet is therefore skipped at `session/new`, and the client is asked about it the next time the file changes. To avoid that, trust it once in the terminal.
+Questions can't be asked while a session is starting. A project `rig.rb` that isn't trusted yet is therefore skipped at `session/new`, and the client is asked about it the next time the file changes. A project's [MCP servers with a `command`](MCP.md#local-servers) are skipped too, and asked about at the next [reload](RELOADING.md#when-it-reloads). To avoid that, trust them once in the terminal.
 
-## Limits
+## MCP servers
 
-MCP servers the client sends with `session/new` or `session/load` aren't used: stdio servers can't be registered, because riffer-rig's [MCP client](MCP.md#limits) speaks only HTTPS, and servers in ACP's `http` or `sse` shape are skipped. Each is reported.
+A session can use the MCP servers the client sends with `session/new` or `session/load`:
+
+| ACP shape       | What happens                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| stdio           | runs as a [local server](MCP.md#local-servers), with its tools [deferred](MCP.md#deferred-tools) |
+| `http` or `sse` | skipped, and reported                                                                          |
+
+A `session/load` that [`adopt:`](#serving-connections-from-your-own-process) answers keeps the servers its Runtime already has.
 
 ## Serving connections from your own process
 

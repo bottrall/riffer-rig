@@ -75,7 +75,7 @@ class Riffer::Rig::Loader
   # @rbs snapshot: (Riffer::Rig::Runtime::Snapshot | Hash[Symbol, untyped])?
   # @rbs return: Riffer::Rig::Runtime
   def runtime(options = Options.new, reload: nil, extra_extensions: [], snapshot: nil)
-    settings = merged_settings
+    settings = trusted_settings
     raise ConfigurationError, settings if settings.is_a?(String)
 
     document = Riffer::Rig::Settings::Document.new(settings)
@@ -119,11 +119,11 @@ class Riffer::Rig::Loader
     reloader = Riffer::Rig::Loader::Reloader.new(
       source: @source,
       host: @host,
-      settings: -> { merged_settings },
+      settings: -> { trusted_settings },
       credentials: ->(name) { install_credentials(name) },
       extensions: ->(current, found) { bundled(current, stripped) + extra_extensions + found + recording },
       rediscovers: options.extensions,
-      mode: reload
+      manual: -> { manual_reload?(reload) }
     )
     @reloaders[built] = reloader
     built.install_command(Riffer::Rig::Commands::Reload.command(reloader))
@@ -197,15 +197,45 @@ class Riffer::Rig::Loader
 
   private
 
+  # @rbs project: Hash[Symbol, untyped] | String
   # @rbs return: (Hash[Symbol, untyped] | String)
-  def merged_settings
+  def merged_settings(project = read_settings(project_settings_path))
     home = read_settings(home_settings_path)
     return home if home.is_a?(String)
-
-    project = read_settings(Riffer::Rig::Directories.riffer(@cwd, 'settings.json'))
     return project if project.is_a?(String)
 
     Riffer::Rig::Settings.merge(home, project)
+  end
+
+  # @rbs mode: (:auto | :manual | nil)
+  # @rbs return: bool
+  def manual_reload?(mode)
+    return mode == :manual if mode
+
+    settings = merged_settings
+    settings.is_a?(Hash) && Riffer::Rig::Settings::Document.new(settings).reload == :manual
+  end
+
+  # @rbs return: (Hash[Symbol, untyped] | String)
+  def trusted_settings
+    merged_settings(trusted_project_settings)
+  end
+
+  # @rbs return: (Hash[Symbol, untyped] | String)
+  def trusted_project_settings
+    path = project_settings_path
+    project = read_settings(path)
+    return project if project.is_a?(String)
+
+    commandless = Riffer::Rig::Settings.without_mcp_commands(project)
+    return project if commandless == project
+
+    trusted = Riffer::Rig::Loader::ProjectTrust.verdict(
+      path, home: @home, host: @host, question: "Trust #{path}? It runs commands to start MCP servers."
+    )
+    return trusted if trusted.is_a?(String)
+
+    trusted ? project : commandless
   end
 
   # @rbs path: String
@@ -284,6 +314,11 @@ class Riffer::Rig::Loader
   # @rbs return: String
   def home_settings_path
     Riffer::Rig::Directories.riffer(@home, 'settings.json')
+  end
+
+  # @rbs return: String
+  def project_settings_path
+    File.expand_path(Riffer::Rig::Directories.riffer(@cwd, 'settings.json'))
   end
 
   # @rbs return: String

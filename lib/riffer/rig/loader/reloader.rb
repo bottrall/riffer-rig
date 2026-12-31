@@ -7,7 +7,7 @@ class Riffer::Rig::Loader::Reloader
   # @rbs @credentials: ^(String) -> (Hash[Symbol, String] | String)
   # @rbs @extensions: ^(Riffer::Rig::Settings::Document, Array[Riffer::Rig::Extension]) -> Array[Riffer::Rig::Extension]
   # @rbs @rediscovers: bool
-  # @rbs @mode: (:auto | :manual | nil)
+  # @rbs @manual: ^() -> bool
   # @rbs @file_state: Hash[String, Time?]
 
   # @rbs source: Riffer::Rig::Loader::ExtensionSource
@@ -16,16 +16,16 @@ class Riffer::Rig::Loader::Reloader
   # @rbs credentials: ^(String) -> (Hash[Symbol, String] | String)
   # @rbs extensions: ^(Riffer::Rig::Settings::Document, Array[Riffer::Rig::Extension]) -> Array[Riffer::Rig::Extension]
   # @rbs rediscovers: bool
-  # @rbs mode: (:auto | :manual | nil)
+  # @rbs manual: ^() -> bool
   # @rbs return: void
-  def initialize(source:, host:, settings:, credentials:, extensions:, rediscovers:, mode:)
+  def initialize(source:, host:, settings:, credentials:, extensions:, rediscovers:, manual:)
     @source = source
     @host = host
     @settings = settings
     @credentials = credentials
     @extensions = extensions
     @rediscovers = rediscovers
-    @mode = mode
+    @manual = manual
     @file_state = file_state
   end
 
@@ -34,7 +34,7 @@ class Riffer::Rig::Loader::Reloader
   # @rbs return: (Riffer::Rig::Runtime | String)
   def reload(runtime, force: false)
     return runtime if !force && file_state == @file_state
-    return runtime if !force && manual?
+    return runtime if !force && @manual.call
 
     outcome = perform(runtime)
     @file_state = file_state
@@ -42,14 +42,6 @@ class Riffer::Rig::Loader::Reloader
   end
 
   private
-
-  # @rbs return: bool
-  def manual?
-    return @mode == :manual if @mode
-
-    settings = @settings.call
-    settings.is_a?(Hash) && Riffer::Rig::Settings::Document.new(settings).reload == :manual
-  end
 
   # @rbs runtime: Riffer::Rig::Runtime
   # @rbs return: (Riffer::Rig::Runtime | String)

@@ -104,11 +104,11 @@ class Riffer::Rig::Runtime::Assembly
   # @rbs return: Array[String]
   def overrides_of(registrars)
     registrars
-      .flat_map { |registrar| registrar.registrations.map { |registration| [registration, registrar.extension] } }
+      .flat_map { |registrar| registrar.registrations.map { |name, value| [name, registrar.extension, value] } }
       .group_by(&:first)
-      .flat_map do |registration, claims|
-        claims.map(&:last).each_cons(2).map do |earlier, later|
-          "Extension #{later} replaces #{registration} from #{earlier}"
+      .flat_map do |name, claims|
+        claims.each_cons(2).filter_map do |(_, earlier, before), (_, later, after)|
+          "Extension #{later} replaces #{name} from #{earlier}" unless before.equal?(after)
         end
       end
   end

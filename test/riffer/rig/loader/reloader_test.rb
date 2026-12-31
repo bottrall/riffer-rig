@@ -22,7 +22,7 @@ describe Riffer::Rig::Loader::Reloader do
     end.new
   end
 
-  def reloader(mode: nil, rediscovers: true)
+  def reloader(manual: false, rediscovers: true)
     Riffer::Rig::Loader::Reloader.new(
       source: source,
       host: @host,
@@ -30,7 +30,7 @@ describe Riffer::Rig::Loader::Reloader do
       credentials: ->(_provider) { @credentials },
       extensions: ->(_document, found) { [@fresh, *found] },
       rediscovers: rediscovers,
-      mode: mode
+      manual: -> { manual }
     )
   end
 
@@ -57,34 +57,16 @@ describe Riffer::Rig::Loader::Reloader do
       assert_empty tool_names(@runtime)
     end
 
-    it 'leaves the runtime alone under a manual mode' do
-      subject = reloader(mode: :manual)
+    it 'leaves the runtime alone when reloads are manual' do
+      subject = reloader(manual: true)
       change_files
       subject.reload(@runtime)
 
       assert_empty tool_names(@runtime)
     end
 
-    it 'leaves the runtime alone when the setting says manual' do
-      subject = reloader
-      @settings = { reload: 'manual' }
-      change_files
-      subject.reload(@runtime)
-
-      assert_empty tool_names(@runtime)
-    end
-
-    it 'rebuilds unchanged files when forced' do
-      reloader.reload(@runtime, force: true)
-
-      assert_equal %w[read], tool_names(@runtime)
-    end
-
-    it 'lets an auto mode override a manual setting' do
-      subject = reloader(mode: :auto)
-      @settings = { reload: 'manual' }
-      change_files
-      subject.reload(@runtime)
+    it 'rebuilds unchanged files when forced, manual or not' do
+      reloader(manual: true).reload(@runtime, force: true)
 
       assert_equal %w[read], tool_names(@runtime)
     end

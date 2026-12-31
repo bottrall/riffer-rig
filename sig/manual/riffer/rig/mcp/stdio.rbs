@@ -1,0 +1,5 @@
+class Riffer::Rig::Mcp::Stdio
+  interface _Transport
+    def close: () -> void
+  end
+end

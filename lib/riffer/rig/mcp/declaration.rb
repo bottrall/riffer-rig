@@ -34,10 +34,15 @@ class Riffer::Rig::Mcp::Declaration
     freeze
   end
 
-  # @rbs headers: Hash[String, String]
+  # @rbs return: Hash[String, String]
+  def templates
+    command ? env : headers
+  end
+
+  # @rbs values: Hash[String, String]
   # @rbs return: Riffer::Rig::Mcp::Declaration
-  def with_headers(headers)
-    self.class.new(url: url, headers: headers, auth: auth, command: command, args: args, env: env, defer: defer)
+  def with_templates(values)
+    self.class.new(**to_h, **(command ? { env: values } : { headers: values }))
   end
 
   # @rbs return: Hash[Symbol, untyped]

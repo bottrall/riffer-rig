@@ -17,14 +17,14 @@ module Riffer::Rig::Mcp::Auth
     )
   end
 
-  # @rbs headers: Hash[String, String]
+  # @rbs templates: Hash[String, String]
   # @rbs values: Hash[Symbol, String]
   # @rbs return: (Hash[String, String] | String)
-  def expand(headers, values)
-    undeclared = headers.values.flat_map { |template| undeclared(template, values) }
-    return "header references ${#{undeclared.first}}, which the auth block does not declare" if undeclared.any?
+  def expand(templates, values)
+    undeclared = templates.values.flat_map { |template| undeclared(template, values) }
+    return "the auth block does not declare ${#{undeclared.first}}" if undeclared.any?
 
-    headers.to_h do |name, template|
+    templates.to_h do |name, template|
       [name, template.gsub(PLACEHOLDER) { |token| values.fetch(token.delete_prefix('${').delete_suffix('}').to_sym) }]
     end
   end

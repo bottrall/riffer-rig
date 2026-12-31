@@ -2,24 +2,20 @@
 
 module Riffer::Rig::Bundled
   Mcp = Riffer::Rig::Extension.new('mcp') do |rig|
-    servers = rig.settings[:servers].to_h
+    servers = rig.settings[:servers].to_h.transform_keys(&:to_s)
     servers.each do |name, server|
       rig.mcp(
-        name.to_s,
-        url: server.fetch(:url),
+        name,
+        url: server[:url],
         headers: server[:headers].to_h.transform_keys(&:to_s),
         auth: Hash(server[:auth]),
+        command: server[:command],
+        args: server[:args].to_a,
+        env: server[:env].to_h.transform_keys(&:to_s),
         defer: server.fetch(:defer, true)
       )
     end
     deferring = servers.select { |_name, server| server.fetch(:defer, true) }.keys
-    unless deferring.empty?
-      search = Riffer::Rig::Tools::McpSearch
-      rig.tool search
-      rig.prompt(:mcp) do
-        "The tools of these MCP servers are not in your tool list: #{deferring.join(', ')}. " \
-          "Load the ones a task needs with #{search.identifier} before calling them."
-      end
-    end
+    Riffer::Rig::Mcp::Deferral.register(rig, :mcp, deferring)
   end #: Riffer::Rig::Extension
 end

@@ -1,6 +1,6 @@
 # Tools
 
-riffer-rig ships six coding tools: `read`, `write`, `edit`, `bash`, and `bash`'s two background-job companions, `bash_output` and `bash_kill`. Each comes from a bundled extension, so you can leave any of them out or replace it. The `mcp` extension adds a seventh, `mcp_search`, when an [MCP server defers its tools](MCP.md#deferred-tools).
+riffer-rig ships six coding tools: `read`, `write`, `edit`, `bash`, and `bash`'s two background-job companions, `bash_output` and `bash_kill`. Each comes from a bundled extension, so you can leave any of them out or replace it. A seventh, `mcp_search`, is added when an [MCP server defers its tools](MCP.md#deferred-tools).
 
 ## The six tools
 
@@ -34,6 +34,7 @@ riffer-rig has no permission prompts for tool calls. Every call the model makes 
 riffer-rig asks only before:
 
 - loading a project's `.riffer/rig.rb` for the first time, or after it changes ([trust](EXTENSIONS.md#the-rigrb-files));
+- running an [MCP server's `command`](MCP.md#local-servers) from a project's settings, on the same terms;
 - installing a provider's [SDK gem](PROVIDERS.md#sdk-gems);
 - storing a credential you type.
 

@@ -102,4 +102,40 @@ describe Riffer::Rig::Settings do
       assert_equal %w[mcp], merged.dig(:extensions, :disabled)
     end
   end
+
+  describe '.without_mcp_commands' do
+    def without(settings)
+      Riffer::Rig::Settings.without_mcp_commands(settings)
+    end
+
+    it 'keeps settings whose mcp value is not a namespace' do
+      assert_equal({ mcp: 'off' }, without({ mcp: 'off' }))
+    end
+
+    it 'keeps an mcp table without servers' do
+      assert_equal({ mcp: { other: 1 } }, without({ mcp: { other: 1 } }))
+    end
+
+    it 'drops servers written as pairs, because the mcp extension reads them as a table' do
+      pairs = [['local', { command: 'npx' }]]
+
+      assert_equal({ mcp: { servers: {} } }, without({ mcp: { servers: pairs } }))
+    end
+
+    it 'keeps a server that is not a table' do
+      assert_equal({ mcp: { servers: { local: 'npx' } } }, without({ mcp: { servers: { local: 'npx' } } }))
+    end
+
+    it 'drops the servers with a command' do
+      servers = { local: { command: 'npx' }, docs: { url: 'https://docs.test' } }
+
+      assert_equal({ mcp: { servers: servers.slice(:docs) } }, without({ mcp: { servers: servers } }))
+    end
+
+    it 'keeps the other settings' do
+      settings = { model: 'mock/test', mcp: { other: 1, servers: { local: { command: 'npx' } } } }
+
+      assert_equal({ model: 'mock/test', mcp: { other: 1, servers: {} } }, without(settings))
+    end
+  end
 end
