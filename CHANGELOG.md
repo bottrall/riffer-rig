@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.25.0](https://github.com/bottrall/riffer-rig/compare/v0.24.0...v0.25.0) (2026-12-31)
+
+
+### Features
+
+* connect to MCP servers over stdio ([#735](https://github.com/bottrall/riffer-rig/issues/735)) ([655fda3](https://github.com/bottrall/riffer-rig/commit/655fda3e004ecaf785d51644409d59f730e0999f))
+* let ACP clients pick the model, reasoning level and web search ([#733](https://github.com/bottrall/riffer-rig/issues/733)) ([c641bf6](https://github.com/bottrall/riffer-rig/commit/c641bf6a72714fe1aaf300b84d859dd70def31f6))
+
 ## [0.24.0](https://github.com/bottrall/riffer-rig/compare/v0.23.0...v0.24.0) (2026-12-26)
 
 
