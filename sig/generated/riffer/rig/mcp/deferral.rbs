@@ -1,0 +1,9 @@
+# Generated from lib/riffer/rig/mcp/deferral.rb with RBS::Inline
+
+module Riffer::Rig::Mcp::Deferral
+  # @rbs rig: Riffer::Rig::Registrar
+  # @rbs section: Symbol
+  # @rbs deferring: Array[String]
+  # @rbs return: void
+  def register: (Riffer::Rig::Registrar rig, Symbol section, Array[String] deferring) -> void
+end

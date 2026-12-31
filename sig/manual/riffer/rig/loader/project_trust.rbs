@@ -1,0 +1,3 @@
+module Riffer::Rig::Loader::ProjectTrust
+  extend ::Riffer::Rig::Loader::ProjectTrust
+end

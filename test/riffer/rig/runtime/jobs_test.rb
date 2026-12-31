@@ -2,8 +2,11 @@
 
 require 'shellwords'
 require 'test_helper'
+require_relative '../../../support/processes'
 
 describe Riffer::Rig::Runtime::Jobs do
+  include Processes
+
   def setup
     @inbox = Class.new do
       def initialize
@@ -60,13 +63,6 @@ describe Riffer::Rig::Runtime::Jobs do
     job = start("sleep #{lifetime} >/dev/null 2>&1 & echo $!")
     @inbox.await
     child_of(job)
-  end
-
-  def alive?(pid)
-    Process.kill(0, pid)
-    true
-  rescue Errno::ESRCH
-    false
   end
 
   def eventually

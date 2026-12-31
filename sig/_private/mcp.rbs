@@ -13,7 +13,13 @@ module MCP
       def initialize: (url: String, ?headers: Hash[String, String]) -> void
     end
 
-    def initialize: (transport: HTTP) -> void
+    class Stdio
+      def initialize: (command: String, ?args: Array[String], ?env: Hash[String, String]?) -> void
+      def close: () -> void
+    end
+
+    def initialize: (transport: HTTP | Riffer::Rig::Mcp::Stdio::_Transport) -> void
+    def connect: (?client_info: Hash[Symbol, String]?) -> Hash[String, untyped]?
     def tools: () -> Array[Tool]
     def call_tool: (?name: String?, ?arguments: Hash[Symbol, untyped]?) -> Hash[String, untyped]
   end

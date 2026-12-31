@@ -102,8 +102,8 @@ class Riffer::Rig::Registrar
   # @rbs return: Hash[String, Riffer::Rig::Mcp::Declaration]
   def mcp_servers: () -> Hash[String, Riffer::Rig::Mcp::Declaration]
 
-  # @rbs return: Array[String]
-  def registrations: () -> Array[String]
+  # @rbs return: Hash[String, untyped]
+  def registrations: () -> Hash[String, untyped]
 
   # @rbs return: Hash[Symbol, Array[^(Riffer::Rig::Events::_Event | ::Riffer::StreamEvents::Base) -> untyped]]
   def hooks: () -> Hash[Symbol, Array[^(Riffer::Rig::Events::_Event | ::Riffer::StreamEvents::Base) -> untyped]]

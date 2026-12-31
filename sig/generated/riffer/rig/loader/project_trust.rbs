@@ -1,0 +1,10 @@
+# Generated from lib/riffer/rig/loader/project_trust.rb with RBS::Inline
+
+module Riffer::Rig::Loader::ProjectTrust
+  # @rbs path: String
+  # @rbs home: String
+  # @rbs host: Riffer::Rig::Hosts::_Host
+  # @rbs question: String
+  # @rbs return: (bool | String)
+  def verdict: (String path, home: String, host: Riffer::Rig::Hosts::_Host, ?question: String) -> (bool | String)
+end

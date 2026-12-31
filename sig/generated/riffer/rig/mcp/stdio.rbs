@@ -1,0 +1,41 @@
+# Generated from lib/riffer/rig/mcp/stdio.rb with RBS::Inline
+
+class Riffer::Rig::Mcp::Stdio
+  class NotExecutableError < StandardError
+  end
+
+  # The gem's transport takes no working directory, so a shell enters it and then becomes the server:
+  # https://github.com/modelcontextprotocol/ruby-sdk/blob/v1.15.0/lib/mcp/client/stdio.rb#L201
+  EXEC_IN_DIRECTORY: ::String
+
+  @command: String
+
+  @cwd: String
+
+  @path: String
+
+  @start_seconds: Numeric
+
+  @transport: Riffer::Rig::Mcp::Stdio::_Transport
+
+  # @rbs command: String
+  # @rbs args: Array[String]
+  # @rbs env: Hash[String, String]
+  # @rbs cwd: String
+  # @rbs path: String
+  # @rbs start_seconds: Numeric
+  # @rbs return: void
+  def initialize: (command: String, args: Array[String], env: Hash[String, String], cwd: String, ?path: String, ?start_seconds: Numeric) -> void
+
+  # @rbs name: String
+  # @rbs return: Array[singleton(Riffer::Tool)]
+  def tools: (String name) -> Array[singleton(Riffer::Tool)]
+
+  # @rbs return: void
+  def close: () -> void
+
+  private
+
+  # @rbs return: bool
+  def executable?: () -> bool
+end

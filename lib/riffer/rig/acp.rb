@@ -53,7 +53,8 @@ class Riffer::Rig::ACP
     return [] if servers.empty?
 
     extension = Riffer::Rig::Extension.new(SESSION_EXTENSION) do |rig|
-      servers.each { |name, server| rig.mcp(name, command: server.command, args: server.args, env: server.env) }
+      servers.each { |name, server| rig.mcp(name, **server.to_h) }
+      Riffer::Rig::Mcp::Deferral.register(rig, :acp_mcp, servers.select { |_name, server| server.defer }.keys)
     end
     [extension]
   end

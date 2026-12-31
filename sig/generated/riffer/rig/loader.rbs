@@ -81,8 +81,19 @@ class Riffer::Rig::Loader
 
   private
 
+  # @rbs project: Hash[Symbol, untyped] | String
   # @rbs return: (Hash[Symbol, untyped] | String)
-  def merged_settings: () -> (Hash[Symbol, untyped] | String)
+  def merged_settings: (?Hash[Symbol, untyped] | String project) -> (Hash[Symbol, untyped] | String)
+
+  # @rbs mode: (:auto | :manual | nil)
+  # @rbs return: bool
+  def manual_reload?: (:auto | :manual | nil mode) -> bool
+
+  # @rbs return: (Hash[Symbol, untyped] | String)
+  def trusted_settings: () -> (Hash[Symbol, untyped] | String)
+
+  # @rbs return: (Hash[Symbol, untyped] | String)
+  def trusted_project_settings: () -> (Hash[Symbol, untyped] | String)
 
   # @rbs path: String
   # @rbs return: (Hash[Symbol, untyped] | String)
@@ -116,6 +127,9 @@ class Riffer::Rig::Loader
 
   # @rbs return: String
   def home_settings_path: () -> String
+
+  # @rbs return: String
+  def project_settings_path: () -> String
 
   # @rbs return: String
   def home_auth_path: () -> String

@@ -21,33 +21,27 @@ describe Riffer::Rig::Mcp::Declaration do
     end
   end
 
-  describe '#with_headers' do
-    it 'replaces the headers of a url declaration' do
+  describe '#templates' do
+    it 'returns the env of a stdio declaration' do
+      assert_equal({ 'FOO' => 'bar' }, stdio.templates)
+    end
+
+    it 'returns the headers of a url declaration' do
       declaration = Riffer::Rig::Mcp::Declaration.new(url: 'https://x.test', headers: { 'A' => 'a' })
 
-      assert_equal({ 'B' => 'b' }, declaration.with_headers({ 'B' => 'b' }).headers)
+      assert_equal({ 'A' => 'a' }, declaration.templates)
+    end
+  end
+
+  describe '#with_templates' do
+    it 'replaces the env alone of a stdio declaration' do
+      assert_equal stdio.to_h.merge(env: { 'B' => 'b' }), stdio.with_templates({ 'B' => 'b' }).to_h
     end
 
-    it 'keeps the url of a url declaration' do
-      declaration = Riffer::Rig::Mcp::Declaration.new(url: 'https://x.test')
+    it 'replaces the headers alone of a url declaration' do
+      declaration = Riffer::Rig::Mcp::Declaration.new(url: 'https://x.test', headers: { 'A' => 'a' }, defer: true)
 
-      assert_equal 'https://x.test', declaration.with_headers({ 'B' => 'b' }).url
-    end
-
-    it 'preserves the auth of a stdio declaration' do
-      assert_equal({ api_key: ['MY_KEY'] }, stdio.with_headers({ 'X-Y' => 'z' }).auth)
-    end
-
-    it 'preserves whether the declaration defers its tools' do
-      declaration = Riffer::Rig::Mcp::Declaration.new(url: 'https://x.test', defer: true)
-
-      assert declaration.with_headers({ 'B' => 'b' }).defer
-    end
-
-    it 'preserves the command, args and env of a stdio declaration' do
-      rebuilt = stdio.with_headers({ 'X-Y' => 'z' })
-
-      assert_equal ['some-server', ['--x'], { 'FOO' => 'bar' }], [rebuilt.command, rebuilt.args, rebuilt.env]
+      assert_equal declaration.to_h.merge(headers: { 'B' => 'b' }), declaration.with_templates({ 'B' => 'b' }).to_h
     end
   end
 

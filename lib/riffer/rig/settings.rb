@@ -24,6 +24,17 @@ module Riffer::Rig::Settings
     merged.merge(extensions: extensions.merge(disabled: disabled))
   end
 
+  # @rbs settings: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
+  def without_mcp_commands(settings)
+    mcp = settings[:mcp]
+    return settings unless mcp.is_a?(Hash) && mcp.key?(:servers)
+
+    servers = mcp[:servers].is_a?(Hash) ? mcp[:servers] : {} #: Hash[Symbol, untyped]
+    urls = servers.reject { |_name, server| server.is_a?(Hash) && server.key?(:command) }
+    settings.merge(mcp: mcp.merge(servers: urls))
+  end
+
   private
 
   # @rbs home: Hash[Symbol, untyped]

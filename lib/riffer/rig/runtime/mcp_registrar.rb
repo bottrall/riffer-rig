@@ -4,38 +4,79 @@ require 'uri'
 
 class Riffer::Rig::Runtime::McpRegistrar
   # @rbs @client: Riffer::Rig::Mcp::_Client
+  # @rbs @stdio: singleton(Riffer::Rig::Mcp::Stdio)
+  # @rbs @cwd: String
   # @rbs @host: Riffer::Rig::Hosts::_Host
   # @rbs @env: Riffer::Rig::Env
   # @rbs @auth_path: String
   # @rbs @servers: Hash[String, Riffer::Rig::Mcp::Server]
+  # @rbs @replaced: Array[Riffer::Rig::Mcp::Server]
 
   # @rbs client: Riffer::Rig::Mcp::_Client
+  # @rbs cwd: String
   # @rbs host: Riffer::Rig::Hosts::_Host
   # @rbs env: Riffer::Rig::Env
   # @rbs auth_path: String
+  # @rbs stdio: singleton(Riffer::Rig::Mcp::Stdio)
   # @rbs return: void
-  def initialize(client:, host:, env:, auth_path:)
+  def initialize(client:, cwd:, host:, env:, auth_path:, stdio: Riffer::Rig::Mcp::Stdio)
     @client = client
+    @stdio = stdio
+    @cwd = cwd
     @host = host
     @env = env
     @auth_path = auth_path
     @servers = {}
+    @replaced = []
   end
 
   # @rbs declarations: Hash[String, Riffer::Rig::Mcp::Declaration]
-  # @rbs return: Hash[String, Riffer::Rig::Mcp::Server]
+  # @rbs &: (Hash[String, Riffer::Rig::Mcp::Server]) -> void
+  # @rbs return: void
   def register(declarations)
-    @servers = declarations.filter_map do |name, declaration|
-      resolved = resolve(name, declaration)
-      next nil unless resolved
+    servers = {} #: Hash[String, Riffer::Rig::Mcp::Server]
+    begin
+      declarations.each do |name, declaration|
+        server = connect(name, declaration)
+        servers[name] = server if server
+      end
+      yield servers
+      @replaced += @servers.values - servers.values
+      @servers = servers
+    ensure
+      stop(servers.values - @servers.values)
+    end
+  end
 
-      live = @servers[name]
-      server = live && live.declaration == resolved ? live : register_server(name, resolved)
-      [name, server] if server
-    end.to_h
+  # @rbs return: void
+  def stop_replaced
+    stop(@replaced)
+    @replaced = []
+  end
+
+  # @rbs return: void
+  def close
+    stop(@replaced + @servers.values)
   end
 
   private
+
+  # @rbs name: String
+  # @rbs declaration: Riffer::Rig::Mcp::Declaration
+  # @rbs return: Riffer::Rig::Mcp::Server?
+  def connect(name, declaration)
+    resolved = resolve(name, declaration)
+    return unless resolved
+
+    live = @servers[name]
+    live && live.declaration == resolved ? live : register_server(name, resolved)
+  end
+
+  # @rbs servers: Array[Riffer::Rig::Mcp::Server]
+  # @rbs return: void
+  def stop(servers)
+    servers.each { |server| server.process&.close }
+  end
 
   # @rbs name: String
   # @rbs declaration: Riffer::Rig::Mcp::Declaration
@@ -44,10 +85,10 @@ class Riffer::Rig::Runtime::McpRegistrar
     return declaration if declaration.auth.empty?
 
     values = Riffer::Rig::Mcp::Auth.resolve(name, declaration.auth, host: @host, env: @env, auth_path: @auth_path)
-    headers = values.is_a?(String) ? values : Riffer::Rig::Mcp::Auth.expand(declaration.headers, values)
-    return declaration.with_headers(headers) unless headers.is_a?(String)
+    expanded = values.is_a?(String) ? values : Riffer::Rig::Mcp::Auth.expand(declaration.templates, values)
+    return declaration.with_templates(expanded) unless expanded.is_a?(String)
 
-    @host.notify("MCP server #{name} failed to register: #{headers}", level: :error)
+    @host.notify("MCP server #{name} failed to register: #{expanded}", level: :error)
     nil
   end
 
@@ -55,11 +96,10 @@ class Riffer::Rig::Runtime::McpRegistrar
   # @rbs declaration: Riffer::Rig::Mcp::Declaration
   # @rbs return: Riffer::Rig::Mcp::Server?
   def register_server(name, declaration)
-    url = declaration.url
-    unless url
-      @host.notify("MCP server #{name} runs over stdio, which riffer-rig cannot connect to", level: :error)
-      return nil
-    end
+    command = declaration.command
+    return start(name, command, declaration) if command
+
+    url = declaration.url #: String
     unless https?(url)
       @host.notify("MCP server #{name} failed to register: its url is not a valid https:// URL", level: :error)
       return nil
@@ -67,11 +107,21 @@ class Riffer::Rig::Runtime::McpRegistrar
 
     Riffer::Rig::Mcp::Server.new(
       declaration: declaration,
-      tools: @client.tools(name:, url:, headers: declaration.headers)
+      tools: @client.tools(name:, url:, headers: declaration.headers),
+      process: nil
     )
   rescue StandardError => e
     @host.notify("MCP server #{name} failed to register: #{e.message}", level: :error)
     nil
+  end
+
+  # @rbs name: String
+  # @rbs command: String
+  # @rbs declaration: Riffer::Rig::Mcp::Declaration
+  # @rbs return: Riffer::Rig::Mcp::Server
+  def start(name, command, declaration)
+    process = @stdio.new(command:, args: declaration.args, env: declaration.env, cwd: @cwd)
+    Riffer::Rig::Mcp::Server.new(declaration:, tools: process.tools(name), process:)
   end
 
   # @rbs url: String

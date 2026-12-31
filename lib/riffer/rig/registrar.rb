@@ -152,12 +152,10 @@ class Riffer::Rig::Registrar
     @mcp_servers.dup
   end
 
-  # @rbs return: Array[String]
+  # @rbs return: Hash[String, untyped]
   def registrations
-    @tools.keys.map { |identifier| "tool #{identifier}" } +
-      @prompts.keys.map { |name| "prompt section #{name}" } +
-      @commands.keys.map { |name| "command #{name}" } +
-      @mcp_servers.keys.map { |name| "MCP server #{name}" }
+    { 'tool' => @tools, 'prompt section' => @prompts, 'command' => @commands, 'MCP server' => @mcp_servers }
+      .flat_map { |kind, registered| registered.map { |name, value| ["#{kind} #{name}", value] } }.to_h
   end
 
   # @rbs return: Hash[Symbol, Array[^(Riffer::Rig::Events::_Event | ::Riffer::StreamEvents::Base) -> untyped]]

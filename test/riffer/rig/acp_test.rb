@@ -289,7 +289,7 @@ describe Riffer::Rig::ACP do
   end
 
   describe '.build_runtime' do
-    it 'declares the client servers to the Runtime it builds, which refuses the stdio one' do
+    it 'declares the client servers to the Runtime it builds' do
       host = ConfirmingHost.new
       declaration = Riffer::Rig::Mcp::Declaration.new(command: File.join(@cwd, 'mcp_stub.rb'))
       Riffer::Rig::ACP.build_runtime(@cwd, host, { 'acp-build-stub' => declaration }, env: @env, home: @home).close
@@ -308,6 +308,18 @@ describe Riffer::Rig::ACP do
       registrar = Riffer::Rig::ACP.session_extensions({ 'stub' => declaration }).first.trial({})
 
       assert_equal({ 'stub' => declaration }, registrar.mcp_servers)
+    end
+
+    it 'adds no prompt section for a server that gives its tools up front' do
+      servers = { 'stub' => Riffer::Rig::Mcp::Declaration.new(command: 'stub') }
+
+      assert_empty Riffer::Rig::ACP.session_extensions(servers).first.trial({}).prompts
+    end
+
+    it 'defers the servers in a prompt section of their own' do
+      servers = { 'stub' => Riffer::Rig::Mcp::Declaration.new(command: 'stub', defer: true) }
+
+      assert_equal %i[acp_mcp], Riffer::Rig::ACP.session_extensions(servers).first.trial({}).prompts.keys
     end
   end
 
@@ -712,12 +724,12 @@ describe Riffer::Rig::ACP do
       assert_includes texts_of(updates), warning.content.text
     end
 
-    it 'declares the client stdio mcpServers to the Runtime it restores, which refuses them' do
+    it 'declares the client stdio mcpServers to the Runtime it restores' do
       session = save_session('first prompt')
       stub = { 'name' => 'acp-load-stub', 'command' => File.join(@cwd, 'mcp_stub.rb'), 'args' => [], 'env' => [] }
       _response, updates = load(session.session_id, mcp_servers: [stub])
 
-      assert(texts_of(updates).any? { |text| text.include?('acp-load-stub runs over stdio') })
+      assert(texts_of(updates).any? { |text| text.include?('MCP server acp-load-stub failed to register') })
     end
 
     it 'replays the stored messages of a loaded session in order' do
@@ -931,6 +943,7 @@ describe Riffer::Rig::ACP do
         Hosts::Null
         Loader
         Mcp::Declaration
+        Mcp::Deferral
         Runtime
         Runtime::BusyError
         Runtime::ContextUpdate::MARKER

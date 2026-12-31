@@ -16,7 +16,9 @@ describe Riffer::Rig::ACP::Servers do
 
   describe '.declarations' do
     it 'declares a stdio server under its name' do
-      declaration = Riffer::Rig::Mcp::Declaration.new(command: '/bin/stub', args: ['--flag'], env: { 'TOKEN' => 't' })
+      declaration = Riffer::Rig::Mcp::Declaration.new(
+        command: '/bin/stub', args: ['--flag'], env: { 'TOKEN' => 't' }, defer: true
+      )
 
       assert_equal({ 'stub' => declaration }, Riffer::Rig::ACP::Servers.declarations([stdio('stub')]))
     end

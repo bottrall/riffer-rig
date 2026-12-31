@@ -274,14 +274,14 @@ describe Riffer::Rig::Registrar do
     registrar.prompt(:branch) { 'main' }
     registrar.command('log', description: 'Recent commits') { |_ctx| nil }
 
-    assert_equal ['tool bash', 'prompt section branch', 'command log'], registrar.registrations
+    assert_equal ['tool bash', 'prompt section branch', 'command log'], registrar.registrations.keys
   end
 
   it 'lists a declared MCP server among the registrations' do
     registrar = Riffer::Rig::Registrar.new('docs')
     registrar.mcp('docs', url: 'https://docs.example/mcp')
 
-    assert_equal ['MCP server docs'], registrar.registrations
+    assert_equal ['MCP server docs'], registrar.registrations.keys
   end
 
   it 'returns fresh arrays from hooks' do

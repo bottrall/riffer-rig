@@ -3,8 +3,13 @@
 require 'test_helper'
 require_relative '../../fixtures/mcp_https_server'
 require_relative '../../support/listing_mcp_client'
+require_relative '../../support/processes'
+require_relative '../../support/stdio_server'
 
 describe Riffer::Rig::Runtime do
+  include Processes
+  include StdioServer
+
   before do
     @extension = Riffer::Rig.extension('test_runtime_tools') do |rig|
       rig.tool Riffer::Rig::Tools::Read
@@ -295,6 +300,67 @@ describe Riffer::Rig::Runtime do
       notice = 'Extension later replaces MCP server web from serves_web'
 
       assert_equal [Riffer::Rig::Events::Notify.new(notice, :info)], notifies(runtime([serving, later]))
+    end
+
+    describe 'over stdio' do
+      let(:local) do
+        command = stdio_command
+        args = stdio_args
+        Riffer::Rig::Extension.new('local') { |rig| rig.mcp('local', command: command, args: args) }
+      end
+
+      def report(runtime, tool)
+        runtime.agent.tools.find { |klass| klass.name == "local__#{tool}" }.new.call(context: nil).content
+      end
+
+      def dropped_mid_turn(built)
+        checks = 0
+        built.install_reload_check(->(running) { running.rebuild(extensions: [], settings: {}) if (checks += 1) == 2 })
+        provider = built.agent.provider
+        2.times { provider.stub_response('', tool_calls: [{ name: 'local__echo', arguments: '{"text":"hi"}' }]) }
+        provider.stub_response('Done.')
+        built.ask('echo hi twice').messages.grep(Riffer::Messages::Tool).last
+      end
+
+      it 'runs the server in the cwd of the Runtime' do
+        assert_equal File.realpath(skills_dir), report(runtime([local], cwd: skills_dir), 'cwd')
+      end
+
+      it 'keeps the server running across a rebuild that declares it unchanged' do
+        built = runtime([local])
+        pid = report(built, 'pid')
+        built.rebuild(extensions: [local], settings: {})
+
+        assert_equal pid, report(built, 'pid')
+      end
+
+      it 'stops the server when a rebuild between turns drops it' do
+        built = runtime([local])
+        pid = Integer(report(built, 'pid'))
+        built.rebuild(extensions: [], settings: {})
+
+        refute alive?(pid)
+      end
+
+      it 'keeps a server dropped during a turn running until the turn ends' do
+        assert_equal 'hi', dropped_mid_turn(runtime([local])).content
+      end
+
+      it 'stops a server dropped during a turn when the turn ends' do
+        built = runtime([local])
+        pid = Integer(report(built, 'pid'))
+        dropped_mid_turn(built)
+
+        refute alive?(pid)
+      end
+
+      it 'stops the server when it closes' do
+        built = runtime([local])
+        pid = Integer(report(built, 'pid'))
+        built.close
+
+        refute alive?(pid)
+      end
     end
 
     describe 'that defers its tools' do

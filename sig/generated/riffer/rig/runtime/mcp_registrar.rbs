@@ -1,28 +1,52 @@
 # Generated from lib/riffer/rig/runtime/mcp_registrar.rb with RBS::Inline
 
 class Riffer::Rig::Runtime::McpRegistrar
-  @client: Riffer::Rig::Mcp::_Client
-
-  @host: Riffer::Rig::Hosts::_Host
-
-  @env: Riffer::Rig::Env
-
-  @auth_path: String
+  @replaced: Array[Riffer::Rig::Mcp::Server]
 
   @servers: Hash[String, Riffer::Rig::Mcp::Server]
 
+  @auth_path: String
+
+  @env: Riffer::Rig::Env
+
+  @host: Riffer::Rig::Hosts::_Host
+
+  @cwd: String
+
+  @stdio: singleton(Riffer::Rig::Mcp::Stdio)
+
+  @client: Riffer::Rig::Mcp::_Client
+
   # @rbs client: Riffer::Rig::Mcp::_Client
+  # @rbs cwd: String
   # @rbs host: Riffer::Rig::Hosts::_Host
   # @rbs env: Riffer::Rig::Env
   # @rbs auth_path: String
+  # @rbs stdio: singleton(Riffer::Rig::Mcp::Stdio)
   # @rbs return: void
-  def initialize: (client: Riffer::Rig::Mcp::_Client, host: Riffer::Rig::Hosts::_Host, env: Riffer::Rig::Env, auth_path: String) -> void
+  def initialize: (client: Riffer::Rig::Mcp::_Client, cwd: String, host: Riffer::Rig::Hosts::_Host, env: Riffer::Rig::Env, auth_path: String, ?stdio: singleton(Riffer::Rig::Mcp::Stdio)) -> void
 
   # @rbs declarations: Hash[String, Riffer::Rig::Mcp::Declaration]
-  # @rbs return: Hash[String, Riffer::Rig::Mcp::Server]
-  def register: (Hash[String, Riffer::Rig::Mcp::Declaration] declarations) -> Hash[String, Riffer::Rig::Mcp::Server]
+  # @rbs &: (Hash[String, Riffer::Rig::Mcp::Server]) -> void
+  # @rbs return: void
+  def register: (Hash[String, Riffer::Rig::Mcp::Declaration] declarations) { (Hash[String, Riffer::Rig::Mcp::Server]) -> void } -> void
+
+  # @rbs return: void
+  def stop_replaced: () -> void
+
+  # @rbs return: void
+  def close: () -> void
 
   private
+
+  # @rbs name: String
+  # @rbs declaration: Riffer::Rig::Mcp::Declaration
+  # @rbs return: Riffer::Rig::Mcp::Server?
+  def connect: (String name, Riffer::Rig::Mcp::Declaration declaration) -> Riffer::Rig::Mcp::Server?
+
+  # @rbs servers: Array[Riffer::Rig::Mcp::Server]
+  # @rbs return: void
+  def stop: (Array[Riffer::Rig::Mcp::Server] servers) -> void
 
   # @rbs name: String
   # @rbs declaration: Riffer::Rig::Mcp::Declaration
@@ -33,6 +57,12 @@ class Riffer::Rig::Runtime::McpRegistrar
   # @rbs declaration: Riffer::Rig::Mcp::Declaration
   # @rbs return: Riffer::Rig::Mcp::Server?
   def register_server: (String name, Riffer::Rig::Mcp::Declaration declaration) -> Riffer::Rig::Mcp::Server?
+
+  # @rbs name: String
+  # @rbs command: String
+  # @rbs declaration: Riffer::Rig::Mcp::Declaration
+  # @rbs return: Riffer::Rig::Mcp::Server
+  def start: (String name, String command, Riffer::Rig::Mcp::Declaration declaration) -> Riffer::Rig::Mcp::Server
 
   # @rbs url: String
   # @rbs return: bool

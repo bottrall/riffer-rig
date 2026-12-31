@@ -42,7 +42,7 @@ end
 runtime.close
 ```
 
-`cancel` is called from a new thread because it takes a lock, which Ruby doesn't allow inside a signal handler. This host can't ask questions, so a missing model or credential raises a [`ConfigurationError`](EMBEDDING.md#building-a-runtime-with-the-loader) at startup, and an untrusted project `rig.rb` is skipped.
+`cancel` is called from a new thread because it takes a lock, which Ruby doesn't allow inside a signal handler. This host can't ask questions, so a missing model or credential raises a [`ConfigurationError`](EMBEDDING.md#building-a-runtime-with-the-loader) at startup, and an untrusted project `rig.rb` or [MCP server `command`](MCP.md#local-servers) is skipped.
 
 ## The host object
 

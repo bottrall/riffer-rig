@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'digest'
-
 class Riffer::Rig::Loader::ExtensionSource
   EXTENSION_FEATURE = 'riffer/rig/extension'
 
@@ -115,33 +113,11 @@ class Riffer::Rig::Loader::ExtensionSource
   def rig_file(path, confirm_trust:)
     return [] unless File.file?(path)
 
-    trusted = confirm_trust ? trust(path) : true
+    trusted = confirm_trust ? Riffer::Rig::Loader::ProjectTrust.verdict(path, home: @home, host: @host) : true
     return trusted if trusted.is_a?(String)
     return [] unless trusted
 
     load_file(path, track: true)
-  end
-
-  # @rbs path: String
-  # @rbs return: (bool | String)
-  def trust(path)
-    decisions = Riffer::Rig::Trust.read(trust_path)
-    return decisions if decisions.is_a?(String)
-
-    sha256 = Digest::SHA256.file(path).hexdigest
-    stored = decisions[path]
-    return stored.trusted if stored && stored.sha256 == sha256
-
-    answer = @host.confirm("Trust #{path}?") if @host.capabilities.include?(:confirm)
-    return false if answer.nil?
-
-    decision = Riffer::Rig::Trust::Decision.new(sha256: sha256, trusted: answer)
-    Riffer::Rig::Trust.store(trust_path, path, decision) || answer
-  end
-
-  # @rbs return: String
-  def trust_path
-    Riffer::Rig::Directories.riffer(@home, 'trust.json')
   end
 
   # @rbs path: String

@@ -145,6 +145,12 @@ describe Riffer::Rig::Runtime::Assembly do
       assert_equal ['Extension later replaces prompt section branch from earlier'], assembly([earlier, later]).overrides
     end
 
+    it 'reports nothing when a later extension registers the same tool' do
+      again = extension('again') { |rig| rig.tool Riffer::Rig::Tools::Bash }
+
+      assert_empty assembly([@bash, again]).overrides
+    end
+
     it 'reports nothing when no registration is replaced' do
       assert_empty assembly(Riffer::Rig.bundled).overrides
     end

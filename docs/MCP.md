@@ -1,6 +1,6 @@
 # MCP
 
-riffer-rig can give the model the tools of [Model Context Protocol](https://modelcontextprotocol.io) servers reached over HTTPS.
+riffer-rig can give the model the tools of [Model Context Protocol](https://modelcontextprotocol.io) servers, reached over HTTPS or run as a local command over stdio.
 
 ## Declaring servers
 
@@ -14,17 +14,42 @@ The bundled `mcp` extension reads servers from `mcp.servers` in either [settings
       "tracker": {
         "url": "https://tracker.example.com/mcp",
         "headers": { "X-Team": "platform" }
+      },
+      "files": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
+        "env": { "LOG_LEVEL": "warn" }
       }
     }
   }
 }
 ```
 
-`url` is required and must be `https://`; `headers` are sent with every request. [Scopes and merging](CONFIGURATION.md#scopes-and-merging) covers a server declared in both files. An entry without a `url` stops the whole `mcp` extension from loading, and the session reports it.
+Each server has either a `url` or a `command`:
 
-## Secret headers
+| Key       | Meaning                                                                    |
+| --------- | -------------------------------------------------------------------------- |
+| `url`     | the server's address, which must be `https://`                             |
+| `headers` | sent with every request to the `url`                                       |
+| `command` | the program to run, found on the `PATH` or given as a path                 |
+| `args`    | its arguments                                                              |
+| `env`     | environment variables to [set for it](#local-servers)                      |
+| `auth`    | the [credentials](#secrets) that `headers` or `env` refer to        |
+| `defer`   | whether its tools are [deferred](#deferred-tools), `true` by default       |
 
-Keep tokens out of `settings.json`: declare an `auth` block naming the environment variables that hold each credential, and reference the fields from the headers as `${field}`:
+[Scopes and merging](CONFIGURATION.md#scopes-and-merging) covers a server declared in both files. An entry with neither a `url` nor a `command`, or with both, stops the whole `mcp` extension from loading, and the session reports it.
+
+## Local servers
+
+A server with a `command` starts with the session, in the session's working directory, and stops when the session ends. It must answer within 30 seconds.
+
+It doesn't inherit your whole environment: only `HOME`, `LOGNAME`, `PATH`, `SHELL`, `TERM`, `USER`, `GEM_HOME` and `GEM_PATH`, plus what `env` sets. Pass it anything else it needs, such as a token, through `env`.
+
+A `command` in a project's `settings.json` can run anything, so riffer-rig asks before using it, as it does for a project `rig.rb`: the [same answers](EXTENSIONS.md#the-rigrb-files) apply, and any change to the settings file asks again. Until you say yes, the project's servers with a `command` are left out and the rest of the file still applies.
+
+## Secrets
+
+Keep tokens out of `settings.json`: declare an `auth` block naming the environment variables that hold each credential, and reference the fields from the headers, or from the `env` of a server with a `command`, as `${field}`:
 
 ```json
 {
@@ -42,7 +67,7 @@ Keep tokens out of `settings.json`: declare an `auth` block naming the environme
 
 Each field resolves like a [provider credential](CONFIGURATION.md#where-each-value-comes-from), and is stored in `~/.riffer/auth.json` under the server's name. A field may list several variables, tried in order. A `${field}` that names no declared field is an error.
 
-Put a server with a literal secret header in your home settings rather than a project file, which is usually committed.
+Put a server with a literal secret in your home settings rather than a project file, which is usually committed.
 
 ## Tool names
 
@@ -72,21 +97,21 @@ The model calls a loaded tool through a `riffer_gateway` tool on every provider,
 
 ## When a server fails
 
-A server whose URL isn't `https://`, whose tools can't be listed, or whose credential can't be resolved when riffer can't ask (headless) is [reported](TROUBLESHOOTING.md), and the session runs without its tools. A tool call that fails on the server comes back to the model as a tool error.
+A server whose URL isn't `https://`, whose command can't start or doesn't answer in time, whose tools can't be listed, or whose credential can't be resolved when riffer can't ask (headless) is [reported](TROUBLESHOOTING.md), and the session runs without its tools. A tool call that fails on the server comes back to the model as a tool error.
 
 ## Reloading
 
 On a [reload](RELOADING.md):
 
-| Server                                   | Its tools                                   |
-| ---------------------------------------- | ------------------------------------------- |
-| name, URL, headers and `defer` unchanged | kept as listed                              |
-| changed                                  | listed again                                |
-| removed                                  | dropped, including any the model had loaded |
+| Server            | Its tools                                   | Its process, if it has a `command` |
+| ----------------- | ------------------------------------------- | ---------------------------------- |
+| declared the same | kept as listed                              | keeps running                      |
+| changed           | listed again                                | started again                      |
+| removed           | dropped, including any the model had loaded | stopped                            |
 
 ## Limits
 
-- **HTTPS only.** Servers that run as a local command over stdio, and plain `http://` URLs, are not supported. An [ACP](ACP.md) client's stdio servers are reported as unsupported.
-- **No session handshake.** Each request is sent on its own, without MCP's `initialize`, so a server that requires a session before `tools/list` can't be used.
+- **No plain `http://`.** A server is reached over HTTPS or run as a local command.
+- **No session handshake over HTTPS.** Each request is sent on its own, without MCP's `initialize`, so a server that requires a session before `tools/list` can't be used.
 
 Extensions can declare servers in Ruby with [`rig.mcp`](EXTENSIONS.md#the-rigmcp-seam).

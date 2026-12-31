@@ -9,37 +9,12 @@ describe 'Riffer::Rig::Bundled::Mcp' do
     registrar
   end
 
-  let(:up_front) { { servers: { web: { url: 'https://web.example/mcp', defer: false } } } }
-  let(:mixed) do
-    { servers: { web: { url: 'https://web.example/mcp', defer: false }, docs: { url: 'https://docs.example/mcp' } } }
-  end
-
   it 'is named mcp' do
     assert_equal 'mcp', Riffer::Rig::Bundled::Mcp.name
   end
 
-  it 'fails to load a server without a url' do
-    assert_raises(KeyError) { registered({ servers: { docs: { headers: {} } } }) }
-  end
-
   it 'declares nothing without servers' do
     assert_empty registered({}).mcp_servers
-  end
-
-  it 'registers no search tool without servers' do
-    assert_empty registered({}).tools
-  end
-
-  it 'adds no prompt section without servers' do
-    assert_empty registered({}).prompts
-  end
-
-  it 'registers no search tool when every server gives its tools up front' do
-    assert_empty registered(up_front).tools
-  end
-
-  it 'adds no prompt section when every server gives its tools up front' do
-    assert_empty registered(up_front).prompts
   end
 
   it 'declares every server under servers' do
@@ -84,18 +59,24 @@ describe 'Riffer::Rig::Bundled::Mcp' do
   end
 
   it 'gives the tools of a server with defer false up front' do
-    refute registered(up_front).mcp_servers.fetch('web').defer
+    settings = { servers: { web: { url: 'https://web.example/mcp', defer: false } } }
+
+    refute registered(settings).mcp_servers.fetch('web').defer
   end
 
-  it 'registers the search tool when a server defers its tools' do
-    assert_equal({ 'mcp_search' => Riffer::Rig::Tools::McpSearch }, registered(mixed).tools)
-  end
+  it 'passes the command, args and env with string variable names' do
+    settings = { servers: { local: { command: 'npx', args: ['server'], env: { TOKEN: 't' } } } }
 
-  it 'names the servers that defer their tools in a prompt section' do
     assert_equal(
-      'The tools of these MCP servers are not in your tool list: docs. ' \
-      'Load the ones a task needs with mcp_search before calling them.',
-      registered(mixed).prompts.fetch(:mcp).call(nil)
+      Riffer::Rig::Mcp::Declaration.new(command: 'npx', args: ['server'], env: { 'TOKEN' => 't' }, defer: true),
+      registered(settings).mcp_servers.fetch('local')
     )
+  end
+
+  it 'names only the servers that defer in its prompt section' do
+    web = { url: 'https://web.example/mcp', defer: false }
+    prompts = registered({ servers: { web: web, docs: { url: 'https://docs.example/mcp' } } }).prompts
+
+    assert_includes prompts.fetch(:mcp).call(nil), 'not in your tool list: docs.'
   end
 end

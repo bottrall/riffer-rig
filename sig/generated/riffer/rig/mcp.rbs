@@ -6,11 +6,13 @@ module Riffer::Rig::Mcp
 
     attr_reader tools(): Array[singleton(Riffer::Tool)]
 
-    def self.new: (Riffer::Rig::Mcp::Declaration declaration, Array[singleton(Riffer::Tool)] tools) -> instance
-                | (declaration: Riffer::Rig::Mcp::Declaration, tools: Array[singleton(Riffer::Tool)]) -> instance
+    attr_reader process(): Riffer::Rig::Mcp::Stdio?
 
-    def self.members: () -> [ :declaration, :tools ]
+    def self.new: (Riffer::Rig::Mcp::Declaration declaration, Array[singleton(Riffer::Tool)] tools, Riffer::Rig::Mcp::Stdio? process) -> instance
+                | (declaration: Riffer::Rig::Mcp::Declaration, tools: Array[singleton(Riffer::Tool)], process: Riffer::Rig::Mcp::Stdio?) -> instance
 
-    def members: () -> [ :declaration, :tools ]
+    def self.members: () -> [ :declaration, :tools, :process ]
+
+    def members: () -> [ :declaration, :tools, :process ]
   end
 end

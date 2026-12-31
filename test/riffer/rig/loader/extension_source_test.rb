@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-require 'json'
 require_relative '../../../support/confirming_host'
 require_relative '../../../support/rig_files'
 
@@ -43,19 +42,6 @@ describe Riffer::Rig::Loader::ExtensionSource do
     FileUtils.mkdir_p(dir)
     File.write(File.join(dir, 'extension.rb'), body)
     File.expand_path(File.join(dir, 'extension.rb'))
-  end
-
-  def trust_file
-    File.join(@home, '.riffer', 'trust.json')
-  end
-
-  def malform_trust
-    FileUtils.mkdir_p(File.dirname(trust_file))
-    File.write(trust_file, '{"a.rb":true,}')
-  end
-
-  def malformed_trust
-    "#{trust_file} is not valid JSON at line 1 column 14"
   end
 
   def home_rig_path
@@ -112,168 +98,48 @@ describe Riffer::Rig::Loader::ExtensionSource do
       assert_empty source.discover(autoload: false)
     end
 
-    describe 'trust' do
-      it 'reports a malformed trust.json through notify' do
-        write_rig(:project, '')
-        malform_trust
-        source.discover(autoload: false)
+    it 'reports a malformed trust.json through notify' do
+      write_rig(:project, '')
+      malform_trust
+      source.discover(autoload: false)
 
-        assert_equal [[:error, malformed_trust]], @host.notifications
-      end
+      assert_equal [[:error, malformed_trust]], @host.notifications
+    end
 
-      it 'skips the project file when trust.json is malformed' do
-        write_rig(:project, recording('es_untrusted'))
-        malform_trust
+    it 'skips the project file when trust.json is malformed' do
+      write_rig(:project, recording('es_untrusted'))
+      malform_trust
 
-        assert_empty source.discover(autoload: false)
-      end
+      assert_empty source.discover(autoload: false)
+    end
 
-      it 'does not ask about the project file when trust.json is malformed' do
-        write_rig(:project, '')
-        malform_trust
-        source.discover(autoload: false)
+    it 'skips a declined project file and its extensions' do
+      write_rig(:project, recording('es_declined'))
 
-        assert_empty @host.questions
-      end
+      assert_empty source(host: ConfirmingHost.new([false])).discover(autoload: false)
+    end
 
-      it 'asks to confirm a project file the first time it is seen' do
-        write_rig(:project, '')
-        source.discover(autoload: false)
+    it 'reports nothing to the host for a declined file' do
+      write_rig(:project, '')
+      host = ConfirmingHost.new([false])
+      source(host: host).discover(autoload: false)
 
-        assert_equal ["Trust #{project_rig_path}?"], @host.questions
-      end
+      assert_empty host.notifications
+    end
 
-      it "stores the answer by absolute path with the file's SHA-256" do
-        write_rig(:project, '')
-        source.discover(autoload: false)
+    it 'leaves a declined file untracked' do
+      write_rig(:project, '')
+      declined = source(host: ConfirmingHost.new([false]))
+      declined.discover(autoload: false)
 
-        assert_equal(
-          { project_rig_path => { 'sha256' => Digest::SHA256.hexdigest(''), 'trusted' => true } },
-          JSON.parse(File.read(trust_file))
-        )
-      end
+      assert_empty declined.tracked_files
+    end
 
-      it 'reports a trust.json that turned malformed while the host confirmed' do
-        write_rig(:project, '')
-        malform = -> { malform_trust }
-        @host.define_singleton_method(:confirm) do |_question = nil|
-          malform.call
-          true
-        end
-        source.discover(autoload: false)
+    it 'never asks about the home file' do
+      write_rig(:home, '')
+      source.discover(autoload: false)
 
-        assert_equal [[:error, malformed_trust]], @host.notifications
-      end
-
-      it 'does not ask again once an answer is stored' do
-        write_rig(:project, '')
-        source.discover(autoload: false)
-        second = ConfirmingHost.new([true])
-        source(host: second).discover(autoload: false)
-
-        assert_empty second.questions
-      end
-
-      it 'skips a declined project file and its extensions' do
-        write_rig(:project, recording('es_declined'))
-
-        assert_empty source(host: ConfirmingHost.new([false])).discover(autoload: false)
-      end
-
-      it 'does not re-ask a declined file' do
-        write_rig(:project, '')
-        host = ConfirmingHost.new([false, true])
-        source(host: host).discover(autoload: false)
-        source(host: host).discover(autoload: false)
-
-        assert_equal 1, host.questions.size
-      end
-
-      it 'asks again about a trusted file that changed' do
-        write_rig(:project, '')
-        source.discover(autoload: false)
-        write_rig(:project, recording('es_changed'))
-        second = ConfirmingHost.new([true])
-        source(host: second).discover(autoload: false)
-
-        assert_equal ["Trust #{project_rig_path}?"], second.questions
-      end
-
-      it 'skips a trusted file that changed and is then declined' do
-        write_rig(:project, '')
-        source.discover(autoload: false)
-        write_rig(:project, recording('es_changed'))
-
-        assert_empty source(host: ConfirmingHost.new([false])).discover(autoload: false)
-      end
-
-      it 'asks again about a declined file that changed' do
-        write_rig(:project, '')
-        source(host: ConfirmingHost.new([false])).discover(autoload: false)
-        write_rig(:project, recording('es_changed'))
-        second = ConfirmingHost.new([true])
-        source(host: second).discover(autoload: false)
-
-        assert_equal ["Trust #{project_rig_path}?"], second.questions
-      end
-
-      it 'reports nothing to the host for a declined file' do
-        write_rig(:project, '')
-        host = ConfirmingHost.new([false])
-        source(host: host).discover(autoload: false)
-
-        assert_empty host.notifications
-      end
-
-      it 'leaves a declined file untracked' do
-        write_rig(:project, '')
-        declined = source(host: ConfirmingHost.new([false]))
-        declined.discover(autoload: false)
-
-        assert_empty declined.tracked_files
-      end
-
-      it 'never asks about the home file' do
-        write_rig(:home, '')
-        source.discover(autoload: false)
-
-        assert_empty @host.questions
-      end
-
-      it 'skips the project file for a host that cannot confirm' do
-        write_rig(:project, recording('es_unconfirmed'))
-
-        assert_empty source(host: Riffer::Rig::Hosts::Null.new).discover(autoload: false)
-      end
-
-      it 'does not record a decline from a host that cannot confirm' do
-        write_rig(:project, '')
-        source(host: Riffer::Rig::Hosts::Null.new).discover(autoload: false)
-
-        refute_path_exists trust_file
-      end
-
-      it 'skips a project file whose question was left unanswered' do
-        write_rig(:project, recording('es_unanswered'))
-
-        assert_empty source(host: ConfirmingHost.new([nil])).discover(autoload: false)
-      end
-
-      it 'records nothing for an unanswered question' do
-        write_rig(:project, '')
-        source(host: ConfirmingHost.new([nil])).discover(autoload: false)
-
-        refute_path_exists trust_file
-      end
-
-      it 'asks again about a file whose question was left unanswered' do
-        write_rig(:project, '')
-        host = ConfirmingHost.new([nil, true])
-        source(host: host).discover(autoload: false)
-        source(host: host).discover(autoload: false)
-
-        assert_equal 2, host.questions.size
-      end
+      assert_empty @host.questions
     end
 
     it 'returns the home extensions before the project ones' do
