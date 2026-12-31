@@ -30,7 +30,7 @@ The Loader reads the [settings](/guides/configuration.md), picks the [model](/gu
 
 `Riffer::Rig::Loader.new(cwd:, host:, env:, home:, riffer_config:, store:)` keeps the Loader around: build with `runtime(options, reload:, extra_extensions:, snapshot:)`, reload with `reload(runtime, force: false)`, and find saved sessions with the [store methods](/guides/stores.md#finding-sessions).
 
-The host is asked only when its `capabilities` include `:ask`. Anything the Loader can't settle raises `Riffer::Rig::Loader::ConfigurationError`, whose message is written for the user: no model and no way to ask, an unknown provider, an invalid `RIFFER_MODEL` or reasoning level, a missing credential or SDK gem, or a settings or `auth.json` file that doesn't parse.
+The host is asked only when its `capabilities` include `:ask`. Anything the Loader can't settle raises `Riffer::Rig::Loader::ConfigurationError`, whose message is written for the user: no model and no way to ask, an unknown provider, an invalid `RIFFER_MODEL` or reasoning level, a missing credential or SDK gem, a settings or `auth.json` file that doesn't parse, or a `trust.json` that doesn't when the project's settings have an [MCP `command`](/guides/mcp.md#local-servers).
 
 ```ruby
 begin
@@ -87,8 +87,8 @@ The model is positional; everything else is an optional keyword. Provider creden
 | `native_tools:`  | the [provider-native tool](/guides/tools.md#provider-native-tools) switches: `{ web_search: true }`  | `{}`    |
 | `max_tokens:`    | the [output limit](/guides/configuration.md#max_tokens) | `nil` |
 | `credentials:`   | each provider's resolved values, `{ anthropic: { api_key: '…' } }`, used by `/model` and when [restoring](#snapshots) | `{}` |
-| `env:`, `auth_path:`, `settings_path:` | where `/auth`, `/model` and [MCP `auth` fields](/guides/mcp.md#secret-headers) read and store credentials, and where `--save` writes | `Env.new`, `~/.riffer/auth.json`, `~/.riffer/settings.json` |
-| `mcp_client:`    | lists each [MCP](/guides/mcp.md) server's tools: any object whose `tools(name:, url:, headers:)` returns a `Riffer::Tool` class per server tool | `Riffer::Rig::Mcp::Client` |
+| `env:`, `auth_path:`, `settings_path:` | where `/auth`, `/model` and [MCP `auth` fields](/guides/mcp.md#secrets) read and store credentials, and where `--save` writes | `Env.new`, `~/.riffer/auth.json`, `~/.riffer/settings.json` |
+| `mcp_client:`    | lists the tools of each [MCP](/guides/mcp.md) server with a `url`: any object whose `tools(name:, url:, headers:)` returns a `Riffer::Tool` class per server tool | `Riffer::Rig::Mcp::Client` |
 | `clock:`         | a callable returning seconds, which stamps [tool call events](/guides/events.md#tool-call-events) and times [background jobs](#background-jobs) | the monotonic clock |
 | `snapshot:`      | a [snapshot](#snapshots) to restore                                                          | `nil`   |
 
@@ -277,7 +277,7 @@ runtime.close
 | `pending_job_exit_count`    | the exits the model hasn't been told of yet                                               |
 | `await_job_exit(timeout:)`  | blocks until an exit is waiting (`true`) or the timeout passes (`false`); `close` ends it |
 | `follow_up`                 | runs a turn with no user text that tells the model of every waiting exit, streaming like `prompt` |
-| `close`                     | kills running jobs, deletes their output files, and refuses further prompts              |
+| `close`                     | kills running jobs, deletes their output files, stops [local MCP servers](/guides/mcp.md#local-servers), and refuses further prompts              |
 
 ### Starting jobs from your own tool
 

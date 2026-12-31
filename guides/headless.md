@@ -28,7 +28,7 @@ Every terminal flag works here, plus `--json`, `--verbose` and `--job-idle-timeo
 
 `-c` and `-r <id>` continue a session across runs: `riffer -p -c "now run the tests"` carries on the most recent session in this directory ([Resuming](/guides/sessions.md#resuming)).
 
-Headless never asks anything. A missing model, credential or [SDK gem](/guides/providers/overview.md#sdk-gems) prints what to set or install on stderr and exits 2, as does a settings or `auth.json` file that doesn't parse. A project `rig.rb` you haven't trusted in the terminal is skipped.
+Headless never asks anything. A missing model, credential or [SDK gem](/guides/providers/overview.md#sdk-gems) prints what to set or install on stderr and exits 2, as does a settings or `auth.json` file that doesn't parse, or a `trust.json` that doesn't when the project's settings have an MCP `command`. A project `rig.rb`, or a project [MCP server's `command`](/guides/mcp.md#local-servers), you haven't trusted in the terminal is skipped.
 
 ## Background jobs
 

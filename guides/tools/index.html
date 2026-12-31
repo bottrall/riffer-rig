@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.24.0</span>
+            <span class="version">v0.25.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -181,7 +181,7 @@
             </ul>
           </nav>
           
-<p>riffer-rig ships six coding tools: <code>read</code>, <code>write</code>, <code>edit</code>, <code>bash</code>, and <code>bash</code>’s two background-job companions, <code>bash_output</code> and <code>bash_kill</code>. Each comes from a bundled extension, so you can leave any of them out or replace it. The <code>mcp</code> extension adds a seventh, <code>mcp_search</code>, when an <a href="/guides/mcp/#deferred-tools">MCP server defers its tools</a>.</p>
+<p>riffer-rig ships six coding tools: <code>read</code>, <code>write</code>, <code>edit</code>, <code>bash</code>, and <code>bash</code>’s two background-job companions, <code>bash_output</code> and <code>bash_kill</code>. Each comes from a bundled extension, so you can leave any of them out or replace it. A seventh, <code>mcp_search</code>, is added when an <a href="/guides/mcp/#deferred-tools">MCP server defers its tools</a>.</p>
 
 <h2 id="the-six-tools">The six tools</h2>
 
@@ -272,6 +272,7 @@
 
 <ul>
   <li>loading a project’s <code>.riffer/rig.rb</code> for the first time, or after it changes (<a href="/guides/extensions/#the-rigrb-files">trust</a>);</li>
+  <li>running an <a href="/guides/mcp/#local-servers">MCP server’s <code>command</code></a> from a project’s settings, on the same terms;</li>
   <li>installing a provider’s <a href="/guides/providers/overview/#sdk-gems">SDK gem</a>;</li>
   <li>storing a credential you type.</li>
 </ul>
@@ -395,7 +396,7 @@ done
 
 <h2 id="provider-native-tools">Provider-native tools</h2>
 
-<p>Web search runs inside the provider’s own request, so it is part of the core rather than an extension. <a href="/guides/configuration/#toolsnative"><code>tools.native</code></a> switches it on. <code>anthropic</code>, <code>openai</code> and <code>azure</code> support it, and a <code>/model</code> switch turns the tool on or off to match the new provider.</p>
+<p>Web search runs inside the provider’s own request, so it is part of the core rather than an extension. <a href="/guides/configuration/#toolsnative"><code>tools.native</code></a> switches it on, and an <a href="/guides/acp/#session-options">ACP client</a> can switch it for a session. <code>anthropic</code>, <code>openai</code> and <code>azure</code> support it, and a model switch turns the tool on or off to match the new provider.</p>
 
 <h2 id="replacing-a-tool">Replacing a tool</h2>
 

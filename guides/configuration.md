@@ -13,15 +13,15 @@ The highest source that is set wins.
 
 | Value            | 1             | 2                                       | 3                  | 4                                     | 5                                  |
 | ---------------- | ------------- | --------------------------------------- | ------------------ | ------------------------------------- | ---------------------------------- |
-| Model            | `--model`     | a resumed session's `/model` switch[^1] | `RIFFER_MODEL`     | `model` in project, then home settings | asked on first run, saved to home[^2] |
-| Reasoning level  | `--reasoning` | a resumed session's `/reasoning` switch | `RIFFER_REASONING` | `reasoning` in project, then home settings | the model's own default        |
+| Model            | `--model`     | a resumed session's model switch[^1]    | `RIFFER_MODEL`     | `model` in project, then home settings | asked on first run, saved to home[^2] |
+| Reasoning level  | `--reasoning` | a resumed session's reasoning level switch | `RIFFER_REASONING` | `reasoning` in project, then home settings | the model's own default        |
 | Provider credential[^3] | the provider's environment variables | `auth.json` (secrets) or the `providers` block (plain values) | a provider fallback, such as [Bedrock's region](/guides/providers/overview.md#amazon-bedrock) | asked for, then stored (required fields only) | — |
 
 [^1]: Restored only when its provider still has credentials.
 [^2]: Headless and ACP never ask: a missing model is a configuration error.
 [^3]: Each field resolves on its own. A field with several variables tries them in the order [Providers](/guides/providers/overview.md) lists them, and a blank value counts as unset. A secret is asked for without echo. A required secret that resolves nowhere is neither asked for nor reported missing while the provider's [SDK credential chain](/guides/providers/custom.md#the-setup) is configured: the SDK authenticates instead. A secret that does resolve wins over the chain.
 
-Inside a session, `/model` and `/reasoning` override all of these until the session ends ([below](#model)). A flag beats a resumed session's switch for that run only: resuming again without it restores the switch. [Providers](/guides/providers/overview.md) lists each provider's fields and variables.
+Inside a session, `/model`, `/reasoning` and an [ACP client's pickers](/guides/acp.md#session-options) override all of these until the session ends ([below](#model)). A flag beats a resumed session's switch for that run only: resuming again without it restores the switch. [Providers](/guides/providers/overview.md) lists each provider's fields and variables.
 
 ## Scopes and merging
 
@@ -43,6 +43,7 @@ Every core key is top level and optional. Every other top-level key is an [exten
 | Key             | What it sets |
 | --------------- | ------------ |
 | `model`         | the model new sessions start with, as `"provider/name"` ([below](#model)) |
+| `models`        | more models for an ACP client's model picker ([below](#models)) |
 | `reasoning`     | the reasoning effort ([below](#reasoning)) |
 | `max_tokens`    | the most output tokens one reply may use ([below](#max_tokens)) |
 | `catalog_files` | the model catalog files holding pricing and reasoning maps ([below](#catalog_files)) |
@@ -65,6 +66,14 @@ A name without a known provider prefix is rejected with the list of providers; r
 `/model provider/name` switches the model for the current session, keeping the conversation. It sets up the new provider the way startup does — offering its [SDK gem](/guides/providers/overview.md#sdk-gems) and asking for missing credentials — and leaves the model unchanged if that fails. `/model` alone shows the model in use.
 
 `/model --save` writes the model in effect to the home `settings.json`, so new sessions start with it; `/model provider/name --save` switches and saves in one step. A switch that fails saves nothing.
+
+## `models`
+
+```json
+{ "model": "anthropic/claude-sonnet-4-6", "models": ["anthropic/claude-opus-4-6", "openai/gpt-5"] }
+```
+
+The models an [ACP client's picker](/guides/acp.md#session-options) offers besides `model`, each as `"provider/name"`. The list limits nothing: `/model` still takes any model.
 
 ## `reasoning`
 

@@ -24,6 +24,7 @@ Each session loads exactly as the terminal does — settings, credentials, trust
 | `session/prompt`              | runs a turn, or a [command](#commands) when the text starts with `/`                             |
 | `session/cancel`              | cancels the running turn; it ends with `cancelled`                                               |
 | `session/load`                | resumes a [saved session](/guides/sessions.md), replaying its messages first; an unknown id is "resource not found" |
+| `session/set_config_option`   | changes the session's [model, reasoning level or web search](#session-options)                   |
 | `session/list`                | lists saved sessions for the client's `cwd` (all of them without one), titled by their first prompt, most recently updated first |
 | `session/request_permission`  | sent only to [relay a question](#questions); tool calls never wait for permission                |
 | `elicitation/create`          | sent only to [relay a free-text question](#questions)                                           |
@@ -42,6 +43,7 @@ Prompts may contain text and resource links; a resource link is passed to the mo
 | a notice or warning                             | `agent_message_chunk`, as a paragraph of its own                                             |
 | a [background job](/guides/tools.md#background-jobs) exiting between prompts | `agent_message_chunk`: `Background job <id> exited with status <status>: <command>`; the model hears at the next prompt |
 | the available commands                          | `available_commands_update`, after `session/new`, after a `session/load` replay, and when a reload changes them |
+| a [session option](#session-options) changing   | `config_option_update`, after a prompt whose [command](#commands) or reload changed them |
 
 | How the turn ended                                     | `stopReason`         |
 | ------------------------------------------------------ | -------------------- |
@@ -52,13 +54,27 @@ Prompts may contain text and resource links; a resource link is passed to the mo
 
 A turn that fails — a provider or network error — answers with an internal error carrying the same message the terminal would print, and the session stays usable.
 
+## Session options
+
+`session/new` and `session/load` return these select options, which the client shows as pickers:
+
+| Option      | Category        | Values offered                                                                                   |
+| ----------- | --------------- | ------------------------------------------------------------------------------------------------ |
+| `model`     | `model`         | the settings' [`model`](/guides/configuration.md#model) and [`models`](/guides/configuration.md#models), the model the session started with, and the current one |
+| `reasoning` | `thought_level` | the [reasoning levels](/guides/configuration.md#reasoning), plus `default` until one is set              |
+| `web_search` | `model_config` | `off` and `on`; offered only while the model's provider [supports it](/guides/tools.md#provider-native-tools) |
+
+`session/set_config_option` changes one for the session and saves nothing to the settings. For `model` it also takes a `provider/name` the list doesn't offer. A change sent while a turn is running applies from the next turn. A session restored from the store keeps its model and reasoning level switches, while `web_search` starts from [`tools.native`](/guides/configuration.md#toolsnative) again.
+
+A model whose provider's SDK gem or credentials are missing is refused with the reason, and the session keeps its model. The client isn't asked for them: set them up in the terminal or the environment first.
+
 ## Commands
 
 A prompt starting with `/name` runs that command instead of prompting the model, with the rest of the text as its arguments: `/reload`, `/trace`, `/auth`, `/model`, `/reasoning`, `/cost`, every `/skill:<name>`, and commands from extensions. Output arrives as `agent_message_chunk` updates; an unknown name is [reported](/guides/troubleshooting.md) the same way.
 
 ## Questions
 
-When riffer-rig needs an answer — trusting a project `rig.rb`, a missing credential during `/auth`, an extension's own question — it asks the client:
+When riffer-rig needs an answer — trusting a project `rig.rb` or [MCP command](/guides/mcp.md#local-servers), a missing credential during `/auth`, an extension's own question — it asks the client:
 
 | riffer-rig asks                 | The client gets                                                     | The answer                         |
 | ------------------------------- | ------------------------------------------------------------------- | ---------------------------------- |
@@ -69,11 +85,18 @@ When riffer-rig needs an answer — trusting a project `rig.rb`, a missing crede
 
 Each question appears in the session as a pending tool call titled with the question, closed when it is answered. Anything other than a selected option or a submitted form — cancelling, an error, a disconnect — declines the question.
 
-Questions can't be asked while a session is starting. A project `rig.rb` that isn't trusted yet is therefore skipped at `session/new`, and the client is asked about it the next time the file changes. To avoid that, trust it once in the terminal.
+Questions can't be asked while a session is starting. A project `rig.rb` that isn't trusted yet is therefore skipped at `session/new`, and the client is asked about it the next time the file changes. A project's [MCP servers with a `command`](/guides/mcp.md#local-servers) are skipped too, and asked about at the next [reload](/guides/reloading.md#when-it-reloads). To avoid that, trust them once in the terminal.
 
-## Limits
+## MCP servers
 
-MCP servers the client sends with `session/new` or `session/load` aren't used: stdio servers can't be registered, because riffer-rig's [MCP client](/guides/mcp.md#limits) speaks only HTTPS, and servers in ACP's `http` or `sse` shape are skipped. Each is reported.
+A session can use the MCP servers the client sends with `session/new` or `session/load`:
+
+| ACP shape       | What happens                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| stdio           | runs as a [local server](/guides/mcp.md#local-servers), with its tools [deferred](/guides/mcp.md#deferred-tools) |
+| `http` or `sse` | skipped, and reported                                                                          |
+
+A `session/load` that [`adopt:`](#serving-connections-from-your-own-process) answers keeps the servers its Runtime already has.
 
 ## Serving connections from your own process
 

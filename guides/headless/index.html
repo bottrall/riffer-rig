@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.24.0</span>
+            <span class="version">v0.25.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -211,7 +211,7 @@ git diff | riffer <span class="nt">-p</span> <span class="s2">"review this diff"
 
 <p><code>-c</code> and <code>-r &lt;id&gt;</code> continue a session across runs: <code>riffer -p -c "now run the tests"</code> carries on the most recent session in this directory (<a href="/guides/sessions/#resuming">Resuming</a>).</p>
 
-<p>Headless never asks anything. A missing model, credential or <a href="/guides/providers/overview/#sdk-gems">SDK gem</a> prints what to set or install on stderr and exits 2, as does a settings or <code>auth.json</code> file that doesn’t parse. A project <code>rig.rb</code> you haven’t trusted in the terminal is skipped.</p>
+<p>Headless never asks anything. A missing model, credential or <a href="/guides/providers/overview/#sdk-gems">SDK gem</a> prints what to set or install on stderr and exits 2, as does a settings or <code>auth.json</code> file that doesn’t parse, or a <code>trust.json</code> that doesn’t when the project’s settings have an MCP <code>command</code>. A project <code>rig.rb</code>, or a project <a href="/guides/mcp/#local-servers">MCP server’s <code>command</code></a>, you haven’t trusted in the terminal is skipped.</p>
 
 <h2 id="background-jobs">Background jobs</h2>
 

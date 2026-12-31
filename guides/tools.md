@@ -1,6 +1,6 @@
 # Tools
 
-riffer-rig ships six coding tools: `read`, `write`, `edit`, `bash`, and `bash`'s two background-job companions, `bash_output` and `bash_kill`. Each comes from a bundled extension, so you can leave any of them out or replace it. The `mcp` extension adds a seventh, `mcp_search`, when an [MCP server defers its tools](/guides/mcp.md#deferred-tools).
+riffer-rig ships six coding tools: `read`, `write`, `edit`, `bash`, and `bash`'s two background-job companions, `bash_output` and `bash_kill`. Each comes from a bundled extension, so you can leave any of them out or replace it. A seventh, `mcp_search`, is added when an [MCP server defers its tools](/guides/mcp.md#deferred-tools).
 
 ## The six tools
 
@@ -34,6 +34,7 @@ riffer-rig has no permission prompts for tool calls. Every call the model makes 
 riffer-rig asks only before:
 
 - loading a project's `.riffer/rig.rb` for the first time, or after it changes ([trust](/guides/extensions.md#the-rigrb-files));
+- running an [MCP server's `command`](/guides/mcp.md#local-servers) from a project's settings, on the same terms;
 - installing a provider's [SDK gem](/guides/providers/overview.md#sdk-gems);
 - storing a credential you type.
 
@@ -97,7 +98,7 @@ The allowlist names tools, not extensions: `--tools bash` gives the model `bash`
 
 ## Provider-native tools
 
-Web search runs inside the provider's own request, so it is part of the core rather than an extension. [`tools.native`](/guides/configuration.md#toolsnative) switches it on. `anthropic`, `openai` and `azure` support it, and a `/model` switch turns the tool on or off to match the new provider.
+Web search runs inside the provider's own request, so it is part of the core rather than an extension. [`tools.native`](/guides/configuration.md#toolsnative) switches it on, and an [ACP client](/guides/acp.md#session-options) can switch it for a session. `anthropic`, `openai` and `azure` support it, and a model switch turns the tool on or off to match the new provider.
 
 ## Replacing a tool
 

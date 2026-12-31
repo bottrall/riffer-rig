@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.24.0</span>
+            <span class="version">v0.25.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -175,9 +175,10 @@
               <li><a href="#registering-with-an-editor">Registering with an editor</a></li>
               <li><a href="#what-the-agent-supports">What the agent supports</a></li>
               <li><a href="#what-the-client-sees">What the client sees</a></li>
+              <li><a href="#session-options">Session options</a></li>
               <li><a href="#commands">Commands</a></li>
               <li><a href="#questions">Questions</a></li>
-              <li><a href="#limits">Limits</a></li>
+              <li><a href="#mcp-servers">MCP servers</a></li>
               <li><a href="#serving-connections-from-your-own-process">Serving connections from your own process</a></li>
             </ul>
           </nav>
@@ -224,6 +225,10 @@
     <tr>
       <td><code>session/load</code></td>
       <td>resumes a <a href="/guides/sessions/">saved session</a>, replaying its messages first; an unknown id is “resource not found”</td>
+    </tr>
+    <tr>
+      <td><code>session/set_config_option</code></td>
+      <td>changes the session’s <a href="#session-options">model, reasoning level or web search</a></td>
     </tr>
     <tr>
       <td><code>session/list</code></td>
@@ -284,6 +289,10 @@
       <td>the available commands</td>
       <td><code>available_commands_update</code>, after <code>session/new</code>, after a <code>session/load</code> replay, and when a reload changes them</td>
     </tr>
+    <tr>
+      <td>a <a href="#session-options">session option</a> changing</td>
+      <td><code>config_option_update</code>, after a prompt whose <a href="#commands">command</a> or reload changed them</td>
+    </tr>
   </tbody>
 </table>
 
@@ -316,13 +325,48 @@
 
 <p>A turn that fails — a provider or network error — answers with an internal error carrying the same message the terminal would print, and the session stays usable.</p>
 
+<h2 id="session-options">Session options</h2>
+
+<p><code>session/new</code> and <code>session/load</code> return these select options, which the client shows as pickers:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Category</th>
+      <th>Values offered</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>model</code></td>
+      <td><code>model</code></td>
+      <td>the settings’ <a href="/guides/configuration/#model"><code>model</code></a> and <a href="/guides/configuration/#models"><code>models</code></a>, the model the session started with, and the current one</td>
+    </tr>
+    <tr>
+      <td><code>reasoning</code></td>
+      <td><code>thought_level</code></td>
+      <td>the <a href="/guides/configuration/#reasoning">reasoning levels</a>, plus <code>default</code> until one is set</td>
+    </tr>
+    <tr>
+      <td><code>web_search</code></td>
+      <td><code>model_config</code></td>
+      <td><code>off</code> and <code>on</code>; offered only while the model’s provider <a href="/guides/tools/#provider-native-tools">supports it</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code>session/set_config_option</code> changes one for the session and saves nothing to the settings. For <code>model</code> it also takes a <code>provider/name</code> the list doesn’t offer. A change sent while a turn is running applies from the next turn. A session restored from the store keeps its model and reasoning level switches, while <code>web_search</code> starts from <a href="/guides/configuration/#toolsnative"><code>tools.native</code></a> again.</p>
+
+<p>A model whose provider’s SDK gem or credentials are missing is refused with the reason, and the session keeps its model. The client isn’t asked for them: set them up in the terminal or the environment first.</p>
+
 <h2 id="commands">Commands</h2>
 
 <p>A prompt starting with <code>/name</code> runs that command instead of prompting the model, with the rest of the text as its arguments: <code>/reload</code>, <code>/trace</code>, <code>/auth</code>, <code>/model</code>, <code>/reasoning</code>, <code>/cost</code>, every <code>/skill:&lt;name&gt;</code>, and commands from extensions. Output arrives as <code>agent_message_chunk</code> updates; an unknown name is <a href="/guides/troubleshooting/">reported</a> the same way.</p>
 
 <h2 id="questions">Questions</h2>
 
-<p>When riffer-rig needs an answer — trusting a project <code>rig.rb</code>, a missing credential during <code>/auth</code>, an extension’s own question — it asks the client:</p>
+<p>When riffer-rig needs an answer — trusting a project <code>rig.rb</code> or <a href="/guides/mcp/#local-servers">MCP command</a>, a missing credential during <code>/auth</code>, an extension’s own question — it asks the client:</p>
 
 <table>
   <thead>
@@ -358,11 +402,32 @@
 
 <p>Each question appears in the session as a pending tool call titled with the question, closed when it is answered. Anything other than a selected option or a submitted form — cancelling, an error, a disconnect — declines the question.</p>
 
-<p>Questions can’t be asked while a session is starting. A project <code>rig.rb</code> that isn’t trusted yet is therefore skipped at <code>session/new</code>, and the client is asked about it the next time the file changes. To avoid that, trust it once in the terminal.</p>
+<p>Questions can’t be asked while a session is starting. A project <code>rig.rb</code> that isn’t trusted yet is therefore skipped at <code>session/new</code>, and the client is asked about it the next time the file changes. A project’s <a href="/guides/mcp/#local-servers">MCP servers with a <code>command</code></a> are skipped too, and asked about at the next <a href="/guides/reloading/#when-it-reloads">reload</a>. To avoid that, trust them once in the terminal.</p>
 
-<h2 id="limits">Limits</h2>
+<h2 id="mcp-servers">MCP servers</h2>
 
-<p>MCP servers the client sends with <code>session/new</code> or <code>session/load</code> aren’t used: stdio servers can’t be registered, because riffer-rig’s <a href="/guides/mcp/#limits">MCP client</a> speaks only HTTPS, and servers in ACP’s <code>http</code> or <code>sse</code> shape are skipped. Each is reported.</p>
+<p>A session can use the MCP servers the client sends with <code>session/new</code> or <code>session/load</code>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>ACP shape</th>
+      <th>What happens</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>stdio</td>
+      <td>runs as a <a href="/guides/mcp/#local-servers">local server</a>, with its tools <a href="/guides/mcp/#deferred-tools">deferred</a></td>
+    </tr>
+    <tr>
+      <td><code>http</code> or <code>sse</code></td>
+      <td>skipped, and reported</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A <code>session/load</code> that <a href="#serving-connections-from-your-own-process"><code>adopt:</code></a> answers keeps the servers its Runtime already has.</p>
 
 <h2 id="serving-connections-from-your-own-process">Serving connections from your own process</h2>
 

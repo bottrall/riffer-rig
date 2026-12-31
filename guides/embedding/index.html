@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.24.0</span>
+            <span class="version">v0.25.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -270,7 +270,7 @@
 
 <p><code>Riffer::Rig::Loader.new(cwd:, host:, env:, home:, riffer_config:, store:)</code> keeps the Loader around: build with <code>runtime(options, reload:, extra_extensions:, snapshot:)</code>, reload with <code>reload(runtime, force: false)</code>, and find saved sessions with the <a href="/guides/stores/#finding-sessions">store methods</a>.</p>
 
-<p>The host is asked only when its <code>capabilities</code> include <code>:ask</code>. Anything the Loader can’t settle raises <code>Riffer::Rig::Loader::ConfigurationError</code>, whose message is written for the user: no model and no way to ask, an unknown provider, an invalid <code>RIFFER_MODEL</code> or reasoning level, a missing credential or SDK gem, or a settings or <code>auth.json</code> file that doesn’t parse.</p>
+<p>The host is asked only when its <code>capabilities</code> include <code>:ask</code>. Anything the Loader can’t settle raises <code>Riffer::Rig::Loader::ConfigurationError</code>, whose message is written for the user: no model and no way to ask, an unknown provider, an invalid <code>RIFFER_MODEL</code> or reasoning level, a missing credential or SDK gem, a settings or <code>auth.json</code> file that doesn’t parse, or a <code>trust.json</code> that doesn’t when the project’s settings have an <a href="/guides/mcp/#local-servers">MCP <code>command</code></a>.</p>
 
 <div class="code-block" data-language="ruby">
   <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">begin</span>
@@ -428,12 +428,12 @@
     </tr>
     <tr>
       <td><code>env:</code>, <code>auth_path:</code>, <code>settings_path:</code></td>
-      <td>where <code>/auth</code>, <code>/model</code> and <a href="/guides/mcp/#secret-headers">MCP <code>auth</code> fields</a> read and store credentials, and where <code>--save</code> writes</td>
+      <td>where <code>/auth</code>, <code>/model</code> and <a href="/guides/mcp/#secrets">MCP <code>auth</code> fields</a> read and store credentials, and where <code>--save</code> writes</td>
       <td><code>Env.new</code>, <code>~/.riffer/auth.json</code>, <code>~/.riffer/settings.json</code></td>
     </tr>
     <tr>
       <td><code>mcp_client:</code></td>
-      <td>lists each <a href="/guides/mcp/">MCP</a> server’s tools: any object whose <code>tools(name:, url:, headers:)</code> returns a <code>Riffer::Tool</code> class per server tool</td>
+      <td>lists the tools of each <a href="/guides/mcp/">MCP</a> server with a <code>url</code>: any object whose <code>tools(name:, url:, headers:)</code> returns a <code>Riffer::Tool</code> class per server tool</td>
       <td><code>Riffer::Rig::Mcp::Client</code></td>
     </tr>
     <tr>
@@ -709,7 +709,7 @@ turn 2    ↑1500 · ↓12 · ~$0.0046
     </tr>
     <tr>
       <td><code>close</code></td>
-      <td>kills running jobs, deletes their output files, and refuses further prompts</td>
+      <td>kills running jobs, deletes their output files, stops <a href="/guides/mcp/#local-servers">local MCP servers</a>, and refuses further prompts</td>
     </tr>
   </tbody>
 </table>

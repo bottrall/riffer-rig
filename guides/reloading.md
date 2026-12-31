@@ -1,6 +1,6 @@
 # Reloading
 
-You can edit your extensions and settings without restarting the session. A reload re-runs both `rig.rb` files and re-reads the settings, credentials and trust, then swaps the result in. The conversation, its token tally, any `/model` or `/reasoning` switch and the session id are kept.
+You can edit your extensions and settings without restarting the session. A reload re-runs both `rig.rb` files and re-reads the settings, credentials and trust, then swaps the result in. The conversation, its token tally, any model or reasoning level switch and the session id are kept.
 
 ## What reloads
 
@@ -11,7 +11,7 @@ You can edit your extensions and settings without restarting the session. A relo
 | `auth.json` and `trust.json`                                                         | a method you deleted or a constant you renamed     |
 | the skills directories                                                               |                                                    |
 
-The settings' `model` and `max_tokens` keys are not re-read: the model and output limit in effect are kept until you restart. AGENTS.md never needs a reload; it is read every turn. The system message is kept too: a changed AGENTS.md or prompt section reaches the model as a [context update](/guides/instructions.md#changes-during-a-session). A project `rig.rb` that appears or changes mid-session asks to be [trusted](/guides/extensions.md#the-rigrb-files), as at startup.
+The settings' `model` and `max_tokens` keys are not re-read: the model and output limit in effect are kept until you restart. AGENTS.md never needs a reload; it is read every turn. The system message is kept too: a changed AGENTS.md or prompt section reaches the model as a [context update](/guides/instructions.md#changes-during-a-session). A project `rig.rb`, or a project [MCP `command`](/guides/mcp.md#local-servers), that appears or changes mid-session asks to be [trusted](/guides/extensions.md#the-rigrb-files), as at startup.
 
 Plain `require` and `require_relative` reload with nothing extra for you to do. Classes are reopened rather than replaced, so edited and added methods take effect, but deleted methods and renamed constants linger until you restart.
 

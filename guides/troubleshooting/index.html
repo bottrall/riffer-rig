@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.24.0</span>
+            <span class="version">v0.25.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -227,12 +227,22 @@
     <tr>
       <td><code>MCP server NAME failed to register: …</code></td>
       <td>the server isn’t <code>https://</code>, didn’t answer, or is missing a credential</td>
-      <td>use an <code>https://</code> URL, check the server is up, or set the credential (<a href="/guides/mcp/#secret-headers">Secret headers</a>)</td>
+      <td>use an <code>https://</code> URL, check the server is up, or set the credential (<a href="/guides/mcp/#secrets">Secrets</a>)</td>
     </tr>
     <tr>
-      <td><code>MCP server NAME runs over stdio, which riffer-rig cannot connect to</code></td>
-      <td>the server is declared with a command, such as one an <a href="/guides/acp/">ACP</a> client sends</td>
-      <td>declare the server by its <code>https://</code> URL, if it has one (<a href="/guides/mcp/#limits">Limits</a>)</td>
+      <td><code>MCP server NAME failed to register: COMMAND is not an executable command</code></td>
+      <td>the server’s <code>command</code> isn’t on the <code>PATH</code>, or isn’t executable</td>
+      <td>install it, or give its full path (<a href="/guides/mcp/#local-servers">Local servers</a>)</td>
+    </tr>
+    <tr>
+      <td><code>MCP server NAME failed to register: it did not answer within 30 seconds</code></td>
+      <td>the server started but didn’t answer, or is still downloading</td>
+      <td>run its command yourself to see why; if it was downloading, start riffer again</td>
+    </tr>
+    <tr>
+      <td><code>MCP server NAME failed to register: Server process …</code></td>
+      <td>the server exited while starting</td>
+      <td>run its command yourself to see the error; it may need a variable passed in <a href="/guides/mcp/#local-servers"><code>env</code></a></td>
     </tr>
     <tr>
       <td><code>Unknown command: NAME</code></td>
@@ -253,6 +263,11 @@
       <td>your project’s <code>rig.rb</code> doesn’t load in headless or ACP</td>
       <td>it hasn’t been trusted, and those hosts can’t ask</td>
       <td>run <code>riffer</code> once in the project and answer yes (<a href="/guides/extensions/#the-rigrb-files">trust</a>)</td>
+    </tr>
+    <tr>
+      <td>a project’s MCP server with a <code>command</code> doesn’t start in headless or ACP</td>
+      <td>its <code>settings.json</code> hasn’t been trusted; headless can’t ask, and ACP can’t while a session starts</td>
+      <td>run <code>riffer</code> once in the project and answer yes (<a href="/guides/mcp/#local-servers">Local servers</a>)</td>
     </tr>
     <tr>
       <td>an edit to <code>settings.json</code> has no effect mid-session</td>

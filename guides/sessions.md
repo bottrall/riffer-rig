@@ -19,8 +19,8 @@ A resumed session keeps its id and carries on in the same file. What comes back:
 | ------------------------------------------------- | ------------------------------------------------------ |
 | the conversation                                  | settings, credentials and extensions                   |
 | the system message it started with                | the tools                                              |
-| a `/model` switch, if its provider still has credentials | prompt sections, AGENTS.md and the date, which reach the model as a [context update](/guides/instructions.md#changes-during-a-session) if they changed |
-| a `/reasoning` switch                             |                                                        |
+| a model switch, if its provider still has credentials | prompt sections, AGENTS.md and the date, which reach the model as a [context update](/guides/instructions.md#changes-during-a-session) if they changed |
+| a reasoning level switch                          |                                                        |
 | the skills the model activated, if they still exist |                                                      |
 
 Whether a flag or a restored switch wins is in [Configuration](/guides/configuration.md#where-each-value-comes-from). If a crash cut off a turn mid-tool-call, the unfinished calls are marked as interrupted rather than run again.

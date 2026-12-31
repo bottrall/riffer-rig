@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.24.0</span>
+            <span class="version">v0.25.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -224,7 +224,7 @@
 </code></pre></div>  </div>
 </div>
 
-<p><code>cancel</code> is called from a new thread because it takes a lock, which Ruby doesn’t allow inside a signal handler. This host can’t ask questions, so a missing model or credential raises a <a href="/guides/embedding/#building-a-runtime-with-the-loader"><code>ConfigurationError</code></a> at startup, and an untrusted project <code>rig.rb</code> is skipped.</p>
+<p><code>cancel</code> is called from a new thread because it takes a lock, which Ruby doesn’t allow inside a signal handler. This host can’t ask questions, so a missing model or credential raises a <a href="/guides/embedding/#building-a-runtime-with-the-loader"><code>ConfigurationError</code></a> at startup, and an untrusted project <code>rig.rb</code> or <a href="/guides/mcp/#local-servers">MCP server <code>command</code></a> is skipped.</p>
 
 <h2 id="the-host-object">The host object</h2>
 

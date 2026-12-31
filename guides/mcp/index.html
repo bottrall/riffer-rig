@@ -23,7 +23,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/bottrall/riffer-rig">GitHub</a>
-            <span class="version">v0.24.0</span>
+            <span class="version">v0.25.0</span>
           </div>
           <search class="search" data-index="/search.json" hidden>
             <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
@@ -173,7 +173,8 @@
             <span class="toc-label">On this page</span>
             <ul>
               <li><a href="#declaring-servers">Declaring servers</a></li>
-              <li><a href="#secret-headers">Secret headers</a></li>
+              <li><a href="#local-servers">Local servers</a></li>
+              <li><a href="#secrets">Secrets</a></li>
               <li><a href="#tool-names">Tool names</a></li>
               <li><a href="#deferred-tools">Deferred tools</a></li>
               <li><a href="#when-a-server-fails">When a server fails</a></li>
@@ -182,7 +183,7 @@
             </ul>
           </nav>
           
-<p>riffer-rig can give the model the tools of <a href="https://modelcontextprotocol.io">Model Context Protocol</a> servers reached over HTTPS.</p>
+<p>riffer-rig can give the model the tools of <a href="https://modelcontextprotocol.io">Model Context Protocol</a> servers, reached over HTTPS or run as a local command over stdio.</p>
 
 <h2 id="declaring-servers">Declaring servers</h2>
 
@@ -196,6 +197,11 @@
       </span><span class="nl">"tracker"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
         </span><span class="nl">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://tracker.example.com/mcp"</span><span class="p">,</span><span class="w">
         </span><span class="nl">"headers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"X-Team"</span><span class="p">:</span><span class="w"> </span><span class="s2">"platform"</span><span class="w"> </span><span class="p">}</span><span class="w">
+      </span><span class="p">},</span><span class="w">
+      </span><span class="nl">"files"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+        </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"npx"</span><span class="p">,</span><span class="w">
+        </span><span class="nl">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"-y"</span><span class="p">,</span><span class="w"> </span><span class="s2">"@modelcontextprotocol/server-filesystem"</span><span class="p">,</span><span class="w"> </span><span class="s2">"."</span><span class="p">],</span><span class="w">
+        </span><span class="nl">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"LOG_LEVEL"</span><span class="p">:</span><span class="w"> </span><span class="s2">"warn"</span><span class="w"> </span><span class="p">}</span><span class="w">
       </span><span class="p">}</span><span class="w">
     </span><span class="p">}</span><span class="w">
   </span><span class="p">}</span><span class="w">
@@ -203,11 +209,60 @@
 </span></code></pre></div>  </div>
 </div>
 
-<p><code>url</code> is required and must be <code>https://</code>; <code>headers</code> are sent with every request. <a href="/guides/configuration/#scopes-and-merging">Scopes and merging</a> covers a server declared in both files. An entry without a <code>url</code> stops the whole <code>mcp</code> extension from loading, and the session reports it.</p>
+<p>Each server has either a <code>url</code> or a <code>command</code>:</p>
 
-<h2 id="secret-headers">Secret headers</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>url</code></td>
+      <td>the server’s address, which must be <code>https://</code></td>
+    </tr>
+    <tr>
+      <td><code>headers</code></td>
+      <td>sent with every request to the <code>url</code></td>
+    </tr>
+    <tr>
+      <td><code>command</code></td>
+      <td>the program to run, found on the <code>PATH</code> or given as a path</td>
+    </tr>
+    <tr>
+      <td><code>args</code></td>
+      <td>its arguments</td>
+    </tr>
+    <tr>
+      <td><code>env</code></td>
+      <td>environment variables to <a href="#local-servers">set for it</a></td>
+    </tr>
+    <tr>
+      <td><code>auth</code></td>
+      <td>the <a href="#secrets">credentials</a> that <code>headers</code> or <code>env</code> refer to</td>
+    </tr>
+    <tr>
+      <td><code>defer</code></td>
+      <td>whether its tools are <a href="#deferred-tools">deferred</a>, <code>true</code> by default</td>
+    </tr>
+  </tbody>
+</table>
 
-<p>Keep tokens out of <code>settings.json</code>: declare an <code>auth</code> block naming the environment variables that hold each credential, and reference the fields from the headers as <code>${field}</code>:</p>
+<p><a href="/guides/configuration/#scopes-and-merging">Scopes and merging</a> covers a server declared in both files. An entry with neither a <code>url</code> nor a <code>command</code>, or with both, stops the whole <code>mcp</code> extension from loading, and the session reports it.</p>
+
+<h2 id="local-servers">Local servers</h2>
+
+<p>A server with a <code>command</code> starts with the session, in the session’s working directory, and stops when the session ends. It must answer within 30 seconds.</p>
+
+<p>It doesn’t inherit your whole environment: only <code>HOME</code>, <code>LOGNAME</code>, <code>PATH</code>, <code>SHELL</code>, <code>TERM</code>, <code>USER</code>, <code>GEM_HOME</code> and <code>GEM_PATH</code>, plus what <code>env</code> sets. Pass it anything else it needs, such as a token, through <code>env</code>.</p>
+
+<p>A <code>command</code> in a project’s <code>settings.json</code> can run anything, so riffer-rig asks before using it, as it does for a project <code>rig.rb</code>: the <a href="/guides/extensions/#the-rigrb-files">same answers</a> apply, and any change to the settings file asks again. Until you say yes, the project’s servers with a <code>command</code> are left out and the rest of the file still applies.</p>
+
+<h2 id="secrets">Secrets</h2>
+
+<p>Keep tokens out of <code>settings.json</code>: declare an <code>auth</code> block naming the environment variables that hold each credential, and reference the fields from the headers, or from the <code>env</code> of a server with a <code>command</code>, as <code>${field}</code>:</p>
 
 <div class="code-block" data-language="json">
   <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
@@ -226,7 +281,7 @@
 
 <p>Each field resolves like a <a href="/guides/configuration/#where-each-value-comes-from">provider credential</a>, and is stored in <code>~/.riffer/auth.json</code> under the server’s name. A field may list several variables, tried in order. A <code>${field}</code> that names no declared field is an error.</p>
 
-<p>Put a server with a literal secret header in your home settings rather than a project file, which is usually committed.</p>
+<p>Put a server with a literal secret in your home settings rather than a project file, which is usually committed.</p>
 
 <h2 id="tool-names">Tool names</h2>
 
@@ -257,7 +312,7 @@
 
 <h2 id="when-a-server-fails">When a server fails</h2>
 
-<p>A server whose URL isn’t <code>https://</code>, whose tools can’t be listed, or whose credential can’t be resolved when riffer can’t ask (headless) is <a href="/guides/troubleshooting/">reported</a>, and the session runs without its tools. A tool call that fails on the server comes back to the model as a tool error.</p>
+<p>A server whose URL isn’t <code>https://</code>, whose command can’t start or doesn’t answer in time, whose tools can’t be listed, or whose credential can’t be resolved when riffer can’t ask (headless) is <a href="/guides/troubleshooting/">reported</a>, and the session runs without its tools. A tool call that fails on the server comes back to the model as a tool error.</p>
 
 <h2 id="reloading">Reloading</h2>
 
@@ -268,20 +323,24 @@
     <tr>
       <th>Server</th>
       <th>Its tools</th>
+      <th>Its process, if it has a <code>command</code></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>name, URL, headers and <code>defer</code> unchanged</td>
+      <td>declared the same</td>
       <td>kept as listed</td>
+      <td>keeps running</td>
     </tr>
     <tr>
       <td>changed</td>
       <td>listed again</td>
+      <td>started again</td>
     </tr>
     <tr>
       <td>removed</td>
       <td>dropped, including any the model had loaded</td>
+      <td>stopped</td>
     </tr>
   </tbody>
 </table>
@@ -289,8 +348,8 @@
 <h2 id="limits">Limits</h2>
 
 <ul>
-  <li><strong>HTTPS only.</strong> Servers that run as a local command over stdio, and plain <code>http://</code> URLs, are not supported. An <a href="/guides/acp/">ACP</a> client’s stdio servers are reported as unsupported.</li>
-  <li><strong>No session handshake.</strong> Each request is sent on its own, without MCP’s <code>initialize</code>, so a server that requires a session before <code>tools/list</code> can’t be used.</li>
+  <li><strong>No plain <code>http://</code>.</strong> A server is reached over HTTPS or run as a local command.</li>
+  <li><strong>No session handshake over HTTPS.</strong> Each request is sent on its own, without MCP’s <code>initialize</code>, so a server that requires a session before <code>tools/list</code> can’t be used.</li>
 </ul>
 
 <p>Extensions can declare servers in Ruby with <a href="/guides/extensions/#the-rigmcp-seam"><code>rig.mcp</code></a>.</p>
