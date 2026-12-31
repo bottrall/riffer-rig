@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
 class Riffer::Rig::Settings::Document
-  # @dynamic model, reasoning, max_tokens, catalog_files, providers, disabled, autoload, native_tools, save, reload
+  # @dynamic model, models, reasoning, max_tokens, catalog_files, providers
+  # @dynamic disabled, autoload, native_tools, save, reload
   attr_reader :model #: String?
+  attr_reader :models #: Array[String]
   attr_reader :reasoning #: String?
   attr_reader :max_tokens #: Integer?
   attr_reader :catalog_files #: Array[String]
@@ -17,6 +19,7 @@ class Riffer::Rig::Settings::Document
   # @rbs return: void
   def initialize(source)
     @model = source[:model].is_a?(String) ? source[:model] : nil
+    @models = strings(source[:models])
     @reasoning = source[:reasoning].is_a?(String) ? source[:reasoning] : nil
     max_tokens = source[:max_tokens]
     @max_tokens = max_tokens.is_a?(Integer) && max_tokens.positive? ? max_tokens : nil
@@ -30,9 +33,7 @@ class Riffer::Rig::Settings::Document
         end.transform_keys(&:to_s)]
       end
     end.to_h.freeze
-    disabled = hash_or_empty(source[:extensions])[:disabled]
-    names = disabled.is_a?(Array) ? disabled.grep(String) : [] #: Array[String]
-    @disabled = names.freeze
+    @disabled = strings(hash_or_empty(source[:extensions])[:disabled])
     @autoload = hash_or_empty(source[:extensions])[:autoload] == true
     @save = hash_or_empty(source[:sessions])[:save] != false
     @reload = source[:reload] == 'manual' ? :manual : :auto
@@ -43,6 +44,13 @@ class Riffer::Rig::Settings::Document
   end
 
   private
+
+  # @rbs value: untyped
+  # @rbs return: Array[String]
+  def strings(value)
+    found = value.is_a?(Array) ? value.grep(String) : [] #: Array[String]
+    found.freeze
+  end
 
   # @rbs value: untyped
   # @rbs return: Hash[Symbol, untyped]

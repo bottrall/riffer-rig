@@ -1,0 +1,52 @@
+# Generated from lib/riffer/rig/acp/config_options.rb with RBS::Inline
+
+class Riffer::Rig::ACP::ConfigOptions
+  @lock: Thread::Mutex
+
+  @announced: Array[Hash[String, untyped]]
+
+  @turns: Integer
+
+  @queued: Hash[String, [ Riffer::Rig::ACP::ConfigOptions::_Option, String ]]
+
+  @reasoning: Riffer::Rig::ACP::ConfigOptions::Reasoning
+
+  @model: Riffer::Rig::ACP::ConfigOptions::Model
+
+  @runtime: Riffer::Rig::Runtime
+
+  # @rbs runtime: Riffer::Rig::Runtime
+  # @rbs return: void
+  def initialize: (Riffer::Rig::Runtime runtime) -> void
+
+  # @rbs return: Array[::ACP::Types::SessionConfigOption]
+  def announce: () -> Array[::ACP::Types::SessionConfigOption]
+
+  # @rbs return: bool
+  def changed?: () -> bool
+
+  # @rbs id: String
+  # @rbs value: String
+  # @rbs return: String?
+  def change: (String id, String value) -> String?
+
+  # @rbs &: () -> void
+  # @rbs return: void
+  def during_turn: () { () -> void } -> void
+
+  private
+
+  # @rbs return: Array[Riffer::Rig::ACP::ConfigOptions::_Option]
+  def options: () -> Array[Riffer::Rig::ACP::ConfigOptions::_Option]
+
+  # @rbs option: Riffer::Rig::ACP::ConfigOptions::_Option
+  # @rbs return: String
+  def current: (Riffer::Rig::ACP::ConfigOptions::_Option option) -> String
+
+  # @rbs return: void
+  def apply_queued: () -> void
+
+  # @rbs option: Riffer::Rig::ACP::ConfigOptions::_Option
+  # @rbs return: ::ACP::Types::SessionConfigOption
+  def select: (Riffer::Rig::ACP::ConfigOptions::_Option option) -> ::ACP::Types::SessionConfigOption
+end

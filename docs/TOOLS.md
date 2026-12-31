@@ -97,7 +97,7 @@ The allowlist names tools, not extensions: `--tools bash` gives the model `bash`
 
 ## Provider-native tools
 
-Web search runs inside the provider's own request, so it is part of the core rather than an extension. [`tools.native`](CONFIGURATION.md#toolsnative) switches it on. `anthropic`, `openai` and `azure` support it, and a `/model` switch turns the tool on or off to match the new provider.
+Web search runs inside the provider's own request, so it is part of the core rather than an extension. [`tools.native`](CONFIGURATION.md#toolsnative) switches it on, and an [ACP client](ACP.md#session-options) can switch it for a session. `anthropic`, `openai` and `azure` support it, and a model switch turns the tool on or off to match the new provider.
 
 ## Replacing a tool
 

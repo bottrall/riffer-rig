@@ -1,0 +1,8 @@
+# Generated from lib/riffer/rig/acp/config_options/listed.rb with RBS::Inline
+
+# @rbs module-self Riffer::Rig::ACP::ConfigOptions::_Option
+module Riffer::Rig::ACP::ConfigOptions::Listed : Riffer::Rig::ACP::ConfigOptions::_Option
+  # @rbs value: String
+  # @rbs return: String?
+  def refusal: (String value) -> String?
+end

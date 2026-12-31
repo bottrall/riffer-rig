@@ -126,6 +126,32 @@ describe Riffer::Rig::Settings::ModelOptions do
     end
   end
 
+  describe '.native_tools' do
+    it 'is empty for a model without a provider' do
+      assert_empty Riffer::Rig::Settings::ModelOptions.native_tools('sonnet')
+    end
+
+    it 'is empty for a provider that supports none' do
+      assert_empty Riffer::Rig::Settings::ModelOptions.native_tools('gemini/gem-2.5-pro')
+    end
+
+    it 'lists the tools the provider supports' do
+      assert_equal %i[web_search], Riffer::Rig::Settings::ModelOptions.native_tools('mock/test')
+    end
+  end
+
+  describe '.enabled_native_tools' do
+    it 'drops a tool that is switched off' do
+      assert_empty Riffer::Rig::Settings::ModelOptions.enabled_native_tools({ web_search: false })
+    end
+
+    it 'keeps the native tools alone' do
+      options = { temperature: 1, web_search: { max_uses: 3 } }
+
+      assert_equal({ web_search: { max_uses: 3 } }, Riffer::Rig::Settings::ModelOptions.enabled_native_tools(options))
+    end
+  end
+
   describe '.native_options' do
     it 'is empty without a switch' do
       assert_empty Riffer::Rig::Settings::ModelOptions.native_options('mock/test', {})

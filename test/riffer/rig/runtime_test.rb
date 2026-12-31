@@ -1440,6 +1440,52 @@ describe Riffer::Rig::Runtime do
     assert_equal({ maxOutputTokens: 8000 }, runtime.agent.config.model_options)
   end
 
+  describe '#models' do
+    it 'is empty without models in the settings' do
+      assert_empty Riffer::Rig::Runtime.new('mock/test').models
+    end
+
+    it 'lists the settings model once, then the settings models' do
+      settings = { model: 'mock/test', models: %w[mock/other mock/test] }
+
+      assert_equal %w[mock/test mock/other], Riffer::Rig::Runtime.new('mock/test', settings: settings).models
+    end
+  end
+
+  describe '#prepare_model' do
+    before { @saved_key = Riffer.config.gemini.api_key }
+
+    after { Riffer.config.gemini.api_key = @saved_key }
+
+    it 'returns why the model cannot be used' do
+      runtime = Riffer::Rig::Runtime.new('mock/test')
+
+      assert_equal Riffer::Rig::Settings::ModelOptions.rejection('sonnet'), runtime.prepare_model('sonnet')
+    end
+
+    it 'holds the credentials it resolved' do
+      Dir.mktmpdir do |home|
+        env = Riffer::Rig::Env.new('GEMINI_API_KEY' => 'sk-gem')
+        runtime = Riffer::Rig::Runtime.new(
+          'mock/test',
+          env: env,
+          auth_path: File.join(home, 'auth.json'),
+          settings_path: File.join(home, 'settings.json')
+        )
+        runtime.prepare_model('gemini/gem-2.5-pro')
+
+        assert_equal({ gemini: { api_key: 'sk-gem' } }, runtime.credentials)
+      end
+    end
+
+    it 'leaves the model unchanged' do
+      runtime = Riffer::Rig::Runtime.new('mock/test')
+      runtime.prepare_model('mock/other')
+
+      assert_equal 'mock/test', runtime.model
+    end
+  end
+
   describe '#reasoning' do
     it 'is the level from the settings' do
       assert_equal 'high', Riffer::Rig::Runtime.new('mock/test', settings: { reasoning: 'high' }).reasoning
@@ -1509,6 +1555,67 @@ describe Riffer::Rig::Runtime do
       runtime.reasoning = 'high'
 
       assert_same session, runtime.agent.session
+    end
+  end
+
+  describe '#native_tool?' do
+    it 'is false for a tool native_tools switches off' do
+      runtime = Riffer::Rig::Runtime.new(
+        'mock/test', model_options: { web_search: true }, native_tools: { web_search: false }
+      )
+
+      refute runtime.native_tool?(:web_search)
+    end
+
+    it 'is true for a tool model_options switches on' do
+      assert Riffer::Rig::Runtime.new('mock/test', model_options: { web_search: true }).native_tool?(:web_search)
+    end
+  end
+
+  describe '#switch_native_tool' do
+    it 'sends the tool with the next request once switched on' do
+      runtime = Riffer::Rig::Runtime.new('mock/test', model_options: { temperature: 1 })
+      runtime.switch_native_tool(:web_search, true)
+
+      assert_equal({ temperature: 1, web_search: true }, runtime.agent.config.model_options)
+    end
+
+    it 'leaves the tool out once switched off' do
+      runtime = Riffer::Rig::Runtime.new('mock/test', native_tools: { web_search: true })
+      runtime.switch_native_tool(:web_search, false)
+
+      assert_empty runtime.agent.config.model_options
+    end
+
+    it 'switches on a tool native_tools switches off' do
+      runtime = Riffer::Rig::Runtime.new('mock/test', native_tools: { web_search: false })
+      runtime.switch_native_tool(:web_search, true)
+
+      assert_equal({ web_search: true }, runtime.agent.config.model_options)
+    end
+
+    it 'restores the configured options when switched back on' do
+      runtime = Riffer::Rig::Runtime.new('mock/test', native_tools: { web_search: { max_uses: 3 } })
+      runtime.switch_native_tool(:web_search, false)
+      runtime.switch_native_tool(:web_search, true)
+
+      assert_equal({ web_search: { max_uses: 3 } }, runtime.agent.config.model_options)
+    end
+
+    it 'keeps the switch across a model switch' do
+      runtime = Riffer::Rig::Runtime.new('mock/test')
+      runtime.switch_native_tool(:web_search, true)
+      runtime.model = 'mock/other'
+
+      assert_equal({ web_search: true }, runtime.agent.config.model_options)
+    end
+
+    it 'keeps the switch across a rebuild' do
+      runtime = Riffer::Rig::Runtime.new('mock/test')
+      runtime.switch_native_tool(:web_search, true)
+      runtime.rebuild(extensions: [], settings: {})
+
+      assert_equal({ web_search: true }, runtime.agent.config.model_options)
     end
   end
 

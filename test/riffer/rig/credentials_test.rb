@@ -1,33 +1,8 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-require 'forwardable'
 require 'json'
-
-class AnsweringHost
-  extend Forwardable
-
-  def_delegators :@null, :confirm, :notify, :progress
-
-  attr_reader :asked
-
-  def initialize(answer, &while_asked)
-    @null = Riffer::Rig::Hosts::Null.new
-    @answer = answer
-    @while_asked = while_asked
-    @asked = []
-  end
-
-  def capabilities
-    Set[:ask]
-  end
-
-  def ask(question = nil, options: nil, secret: false)
-    @asked << { question: question, secret: secret }
-    @while_asked&.call
-    @answer
-  end
-end
+require_relative '../../support/answering_host'
 
 describe Riffer::Rig::Credentials do
   let(:null_host) { Riffer::Rig::Hosts::Null.new }

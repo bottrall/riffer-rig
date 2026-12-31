@@ -11,6 +11,8 @@ class Riffer::Rig::ACP
 
   @owned: Array[Riffer::Rig::Runtime]
 
+  @config_options: Hash[String, Riffer::Rig::ACP::ConfigOptions]
+
   @hosts: Hash[String, Riffer::Rig::ACP::Host]
 
   @sessions: Hash[String, Riffer::Rig::Runtime]
@@ -79,6 +81,10 @@ class Riffer::Rig::ACP
   # @rbs return: (::ACP::Types::LoadSessionResponse | ::ACP::RequestError)
   def load_session: (::ACP::Types::LoadSessionRequest request) -> (::ACP::Types::LoadSessionResponse | ::ACP::RequestError)
 
+  # @rbs request: ::ACP::Types::SetSessionConfigOptionRequest
+  # @rbs return: (::ACP::Types::SetSessionConfigOptionResponse | ::ACP::RequestError)
+  def change_session_config_option: (::ACP::Types::SetSessionConfigOptionRequest request) -> (::ACP::Types::SetSessionConfigOptionResponse | ::ACP::RequestError)
+
   # @rbs request: ::ACP::Types::ListSessionsRequest
   # @rbs return: (::ACP::Types::ListSessionsResponse | ::ACP::RequestError)
   def list_sessions: (::ACP::Types::ListSessionsRequest request) -> (::ACP::Types::ListSessionsResponse | ::ACP::RequestError)
@@ -99,6 +105,16 @@ class Riffer::Rig::ACP
   # @rbs id: String
   # @rbs return: Riffer::Rig::Runtime?
   def session: (String id) -> Riffer::Rig::Runtime?
+
+  # @rbs id: String
+  # @rbs runtime: Riffer::Rig::Runtime
+  # @rbs return: Array[::ACP::Types::SessionConfigOption]
+  def register: (String id, Riffer::Rig::Runtime runtime) -> Array[::ACP::Types::SessionConfigOption]
+
+  # @rbs id: String
+  # @rbs options: Riffer::Rig::ACP::ConfigOptions
+  # @rbs return: void
+  def announce_config_options: (String id, Riffer::Rig::ACP::ConfigOptions options) -> void
 
   # @rbs error: StandardError
   # @rbs return: ::ACP::RequestError

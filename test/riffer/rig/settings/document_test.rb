@@ -11,6 +11,14 @@ describe Riffer::Rig::Settings::Document do
     assert_equal 'openai/o3', Riffer::Rig::Settings::Document.new({ model: 'openai/o3' }).model
   end
 
+  it 'has no models when the value is not an array' do
+    assert_empty Riffer::Rig::Settings::Document.new({ models: 'openai/o3' }).models
+  end
+
+  it 'drops models that are not strings' do
+    assert_equal ['openai/o3'], Riffer::Rig::Settings::Document.new({ models: ['openai/o3', 3] }).models
+  end
+
   it 'ignores a reasoning level that is not a string' do
     assert_nil Riffer::Rig::Settings::Document.new({ reasoning: 3 }).reasoning
   end

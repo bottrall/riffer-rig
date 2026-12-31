@@ -19,6 +19,7 @@ class Riffer::Rig::ACP
   # @rbs @client: ::ACP::AgentConnection::Client?
   # @rbs @sessions: Hash[String, Riffer::Rig::Runtime]
   # @rbs @hosts: Hash[String, Riffer::Rig::ACP::Host]
+  # @rbs @config_options: Hash[String, Riffer::Rig::ACP::ConfigOptions]
   # @rbs @owned: Array[Riffer::Rig::Runtime]
   # @rbs @lock: Thread::Mutex
 
@@ -78,6 +79,7 @@ class Riffer::Rig::ACP
     @client = nil
     @sessions = {}
     @hosts = {}
+    @config_options = {}
     @owned = []
     @lock = Mutex.new
   end
@@ -112,11 +114,8 @@ class Riffer::Rig::ACP
     host = Riffer::Rig::ACP::Host.new(client: client)
     servers = declarations(request.mcp_servers, host)
     runtime = announcing_job_exits(@build.call(request.cwd, host, servers), host)
-    @lock.synchronize do
-      @sessions[runtime.id] = runtime
-      @hosts[runtime.id] = host
-    end
-    ::ACP::Types::NewSessionResponse.new(session_id: runtime.id)
+    @lock.synchronize { @hosts[runtime.id] = host }
+    ::ACP::Types::NewSessionResponse.new(session_id: runtime.id, config_options: register(runtime.id, runtime))
   rescue StandardError => e
     internal_error(e)
   end
@@ -127,17 +126,21 @@ class Riffer::Rig::ACP
     runtime = session(request.session_id)
     return ::ACP::RequestError.resource_not_found unless runtime
 
+    options = @lock.synchronize { @config_options.fetch(request.session_id) }
     commands_before = available_commands(runtime).to_set(&:to_h)
     stop_reason = :completed
-    dispatch(runtime, Riffer::Rig::ACP::Mapper.prompt_text(request.prompt)) do |event|
-      case event
-      when Riffer::Rig::Events::TurnEnd then stop_reason = event.stop_reason
+    options.during_turn do
+      dispatch(runtime, Riffer::Rig::ACP::Mapper.prompt_text(request.prompt)) do |event|
+        case event
+        when Riffer::Rig::Events::TurnEnd then stop_reason = event.stop_reason
+        end
+        update = Riffer::Rig::ACP::Mapper.update_for(event)
+        client.update(request.session_id, update) if update
       end
-      update = Riffer::Rig::ACP::Mapper.update_for(event)
-      client.update(request.session_id, update) if update
     end
     reloaded = available_commands(runtime)
     client.available_commands(request.session_id, reloaded) unless reloaded.to_set(&:to_h) == commands_before
+    announce_config_options(request.session_id, options) if options.changed?
     ::ACP::Types::PromptResponse.new(stop_reason: Riffer::Rig::ACP::Mapper.stop_reason_of(stop_reason))
   rescue Riffer::Rig::Runtime::BusyError
     ::ACP::RequestError.new(
@@ -157,12 +160,26 @@ class Riffer::Rig::ACP
     return ::ACP::RequestError.resource_not_found unless runtime
 
     host.session_id = request.session_id
-    @lock.synchronize { @sessions[request.session_id] = runtime }
+    config_options = register(request.session_id, runtime)
     loader.messages(request.session_id)
           .filter_map { |message| Riffer::Rig::ACP::Mapper.replay_of(message) }
           .each { |update| client.update(request.session_id, update) }
     client.available_commands(request.session_id, available_commands(runtime))
-    ::ACP::Types::LoadSessionResponse.new
+    ::ACP::Types::LoadSessionResponse.new(config_options: config_options)
+  rescue StandardError => e
+    internal_error(e)
+  end
+
+  # @rbs request: ::ACP::Types::SetSessionConfigOptionRequest
+  # @rbs return: (::ACP::Types::SetSessionConfigOptionResponse | ::ACP::RequestError)
+  def change_session_config_option(request)
+    options = @lock.synchronize { @config_options.fetch(request.session_id, nil) }
+    return ::ACP::RequestError.resource_not_found unless options
+
+    refusal = options.change(request.config_id, request.value.to_h['value'].to_s)
+    return ::ACP::RequestError.new(code: ::ACP::RequestError::INVALID_PARAMS, message: refusal) if refusal
+
+    ::ACP::Types::SetSessionConfigOptionResponse.new(config_options: options.announce)
   rescue StandardError => e
     internal_error(e)
   end
@@ -213,6 +230,25 @@ class Riffer::Rig::ACP
   # @rbs return: Riffer::Rig::Runtime?
   def session(id)
     @lock.synchronize { @sessions[id] }
+  end
+
+  # @rbs id: String
+  # @rbs runtime: Riffer::Rig::Runtime
+  # @rbs return: Array[::ACP::Types::SessionConfigOption]
+  def register(id, runtime)
+    options = Riffer::Rig::ACP::ConfigOptions.new(runtime)
+    @lock.synchronize do
+      @sessions[id] = runtime
+      @config_options[id] = options
+    end
+    options.announce
+  end
+
+  # @rbs id: String
+  # @rbs options: Riffer::Rig::ACP::ConfigOptions
+  # @rbs return: void
+  def announce_config_options(id, options)
+    client.update(id, ::ACP::Types::SessionUpdate::ConfigOptionUpdate.new(config_options: options.announce))
   end
 
   # @rbs error: StandardError

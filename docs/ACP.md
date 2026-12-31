@@ -24,6 +24,7 @@ Each session loads exactly as the terminal does — settings, credentials, trust
 | `session/prompt`              | runs a turn, or a [command](#commands) when the text starts with `/`                             |
 | `session/cancel`              | cancels the running turn; it ends with `cancelled`                                               |
 | `session/load`                | resumes a [saved session](SESSIONS.md), replaying its messages first; an unknown id is "resource not found" |
+| `session/set_config_option`   | changes the session's [model, reasoning level or web search](#session-options)                   |
 | `session/list`                | lists saved sessions for the client's `cwd` (all of them without one), titled by their first prompt, most recently updated first |
 | `session/request_permission`  | sent only to [relay a question](#questions); tool calls never wait for permission                |
 | `elicitation/create`          | sent only to [relay a free-text question](#questions)                                           |
@@ -42,6 +43,7 @@ Prompts may contain text and resource links; a resource link is passed to the mo
 | a notice or warning                             | `agent_message_chunk`, as a paragraph of its own                                             |
 | a [background job](TOOLS.md#background-jobs) exiting between prompts | `agent_message_chunk`: `Background job <id> exited with status <status>: <command>`; the model hears at the next prompt |
 | the available commands                          | `available_commands_update`, after `session/new`, after a `session/load` replay, and when a reload changes them |
+| a [session option](#session-options) changing   | `config_option_update`, after a prompt whose [command](#commands) or reload changed them |
 
 | How the turn ended                                     | `stopReason`         |
 | ------------------------------------------------------ | -------------------- |
@@ -51,6 +53,20 @@ Prompts may contain text and resource links; a resource link is passed to the mo
 | cancelled                                              | `cancelled`          |
 
 A turn that fails — a provider or network error — answers with an internal error carrying the same message the terminal would print, and the session stays usable.
+
+## Session options
+
+`session/new` and `session/load` return these select options, which the client shows as pickers:
+
+| Option      | Category        | Values offered                                                                                   |
+| ----------- | --------------- | ------------------------------------------------------------------------------------------------ |
+| `model`     | `model`         | the settings' [`model`](CONFIGURATION.md#model) and [`models`](CONFIGURATION.md#models), the model the session started with, and the current one |
+| `reasoning` | `thought_level` | the [reasoning levels](CONFIGURATION.md#reasoning), plus `default` until one is set              |
+| `web_search` | `model_config` | `off` and `on`; offered only while the model's provider [supports it](TOOLS.md#provider-native-tools) |
+
+`session/set_config_option` changes one for the session and saves nothing to the settings. For `model` it also takes a `provider/name` the list doesn't offer. A change sent while a turn is running applies from the next turn. A session restored from the store keeps its model and reasoning level switches, while `web_search` starts from [`tools.native`](CONFIGURATION.md#toolsnative) again.
+
+A model whose provider's SDK gem or credentials are missing is refused with the reason, and the session keeps its model. The client isn't asked for them: set them up in the terminal or the environment first.
 
 ## Commands
 
