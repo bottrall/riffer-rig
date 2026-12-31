@@ -1,0 +1,13 @@
+# Generated from lib/riffer/rig/runtime/model_setup.rb with RBS::Inline
+
+module Riffer::Rig::Runtime::ModelSetup
+  # @rbs model: String
+  # @rbs known: Hash[Symbol, Hash[Symbol, String]]
+  # @rbs host: Riffer::Rig::Hosts::_Host
+  # @rbs env: Riffer::Rig::Env
+  # @rbs auth_path: String
+  # @rbs settings_path: String
+  # @rbs sdk: singleton(Riffer::Rig::SDK)
+  # @rbs return: (Hash[Symbol, Hash[Symbol, String]] | String)
+  def credentials: (String model, known: Hash[Symbol, Hash[Symbol, String]], host: Riffer::Rig::Hosts::_Host, env: Riffer::Rig::Env, auth_path: String, settings_path: String, sdk: singleton(Riffer::Rig::SDK)) -> (Hash[Symbol, Hash[Symbol, String]] | String)
+end

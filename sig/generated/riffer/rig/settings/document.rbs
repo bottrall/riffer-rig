@@ -1,8 +1,11 @@
 # Generated from lib/riffer/rig/settings/document.rb with RBS::Inline
 
 class Riffer::Rig::Settings::Document
-  # @dynamic model, reasoning, max_tokens, catalog_files, providers, disabled, autoload, native_tools, save, reload
+  # @dynamic model, models, reasoning, max_tokens, catalog_files, providers
+  # @dynamic disabled, autoload, native_tools, save, reload
   attr_reader model: String?
+
+  attr_reader models: Array[String]
 
   attr_reader reasoning: String?
 
@@ -27,6 +30,10 @@ class Riffer::Rig::Settings::Document
   def initialize: (Hash[Symbol, untyped] source) -> void
 
   private
+
+  # @rbs value: untyped
+  # @rbs return: Array[String]
+  def strings: (untyped value) -> Array[String]
 
   # @rbs value: untyped
   # @rbs return: Hash[Symbol, untyped]

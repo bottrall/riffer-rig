@@ -1440,6 +1440,52 @@ describe Riffer::Rig::Runtime do
     assert_equal({ maxOutputTokens: 8000 }, runtime.agent.config.model_options)
   end
 
+  describe '#models' do
+    it 'is empty without models in the settings' do
+      assert_empty Riffer::Rig::Runtime.new('mock/test').models
+    end
+
+    it 'lists the settings model once, then the settings models' do
+      settings = { model: 'mock/test', models: %w[mock/other mock/test] }
+
+      assert_equal %w[mock/test mock/other], Riffer::Rig::Runtime.new('mock/test', settings: settings).models
+    end
+  end
+
+  describe '#prepare_model' do
+    before { @saved_key = Riffer.config.gemini.api_key }
+
+    after { Riffer.config.gemini.api_key = @saved_key }
+
+    it 'returns why the model cannot be used' do
+      runtime = Riffer::Rig::Runtime.new('mock/test')
+
+      assert_equal Riffer::Rig::Settings::ModelOptions.rejection('sonnet'), runtime.prepare_model('sonnet')
+    end
+
+    it 'holds the credentials it resolved' do
+      Dir.mktmpdir do |home|
+        env = Riffer::Rig::Env.new('GEMINI_API_KEY' => 'sk-gem')
+        runtime = Riffer::Rig::Runtime.new(
+          'mock/test',
+          env: env,
+          auth_path: File.join(home, 'auth.json'),
+          settings_path: File.join(home, 'settings.json')
+        )
+        runtime.prepare_model('gemini/gem-2.5-pro')
+
+        assert_equal({ gemini: { api_key: 'sk-gem' } }, runtime.credentials)
+      end
+    end
+
+    it 'leaves the model unchanged' do
+      runtime = Riffer::Rig::Runtime.new('mock/test')
+      runtime.prepare_model('mock/other')
+
+      assert_equal 'mock/test', runtime.model
+    end
+  end
+
   describe '#reasoning' do
     it 'is the level from the settings' do
       assert_equal 'high', Riffer::Rig::Runtime.new('mock/test', settings: { reasoning: 'high' }).reasoning

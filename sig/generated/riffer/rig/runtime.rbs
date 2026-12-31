@@ -197,6 +197,15 @@ class Riffer::Rig::Runtime
   # @rbs return: void
   def model=: (String model) -> void
 
+  # @rbs return: Array[String]
+  def models: () -> Array[String]
+
+  # @rbs model: String
+  # @rbs host: Riffer::Rig::Hosts::_Host
+  # @rbs sdk: singleton(Riffer::Rig::SDK)
+  # @rbs return: String?
+  def prepare_model: (String model, ?host: Riffer::Rig::Hosts::_Host, ?sdk: singleton(Riffer::Rig::SDK)) -> String?
+
   # @rbs return: String?
   def reasoning: () -> String?
 

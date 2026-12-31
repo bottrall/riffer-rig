@@ -1,6 +1,6 @@
 # Reloading
 
-You can edit your extensions and settings without restarting the session. A reload re-runs both `rig.rb` files and re-reads the settings, credentials and trust, then swaps the result in. The conversation, its token tally, any `/model` or `/reasoning` switch and the session id are kept.
+You can edit your extensions and settings without restarting the session. A reload re-runs both `rig.rb` files and re-reads the settings, credentials and trust, then swaps the result in. The conversation, its token tally, any model or reasoning level switch and the session id are kept.
 
 ## What reloads
 

@@ -266,6 +266,26 @@ class Riffer::Rig::Runtime
     @model_observers.each { |observer| observer.call(model) }
   end
 
+  # @rbs return: Array[String]
+  def models
+    document = Riffer::Rig::Settings::Document.new(settings)
+    [document.model, *document.models].compact.uniq
+  end
+
+  # @rbs model: String
+  # @rbs host: Riffer::Rig::Hosts::_Host
+  # @rbs sdk: singleton(Riffer::Rig::SDK)
+  # @rbs return: String?
+  def prepare_model(model, host: @host, sdk: Riffer::Rig::SDK)
+    prepared = Riffer::Rig::Runtime::ModelSetup.credentials(
+      model, known: @credentials, host:, env: @env, auth_path: @auth_path, settings_path: @settings_path, sdk:
+    )
+    return prepared if prepared.is_a?(String)
+
+    @credentials = prepared
+    nil
+  end
+
   # @rbs return: String?
   def reasoning
     reasoning_over(settings)
@@ -482,7 +502,7 @@ class Riffer::Rig::Runtime
   def built_in_commands
     [
       Riffer::Rig::Commands::Auth.command(env: @env, auth_path: @auth_path, settings_path: @settings_path),
-      Riffer::Rig::Commands::Model.command(env: @env, auth_path: @auth_path, settings_path: @settings_path),
+      Riffer::Rig::Commands::Model.command(settings_path: @settings_path),
       Riffer::Rig::Commands::Reasoning.command(settings_path: @settings_path),
       Riffer::Rig::Commands::Cost.command
     ]

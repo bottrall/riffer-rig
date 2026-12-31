@@ -251,6 +251,27 @@ describe Riffer::Rig::ACP do
     end
   end
 
+  def write_home_settings(settings)
+    FileUtils.mkdir_p(File.join(@home, '.riffer'))
+    File.write(File.join(@home, '.riffer', 'settings.json'), JSON.generate(settings))
+  end
+
+  def set_option(session_id, config_id, value)
+    @connection.set_session_config_option(
+      ACP::Types::SetSessionConfigOptionRequest.new(
+        session_id: session_id, config_id: config_id, value: { 'value' => value }
+      )
+    )
+  end
+
+  def current_values(config_options)
+    config_options.to_h { |option| [option.id, option.kind.current_value] }
+  end
+
+  def sent_options(updates)
+    updates.grep(ACP::Types::SessionUpdate::ConfigOptionUpdate).map { |update| current_values(update.config_options) }
+  end
+
   def http_server(name)
     { 'name' => name, 'type' => 'http', 'url' => 'https://docs.example/mcp', 'headers' => [] }
   end
@@ -385,6 +406,10 @@ describe Riffer::Rig::ACP do
       assert_equal @built_runtimes.last.id, session.session_id
     end
 
+    it 'returns the config options with their current values' do
+      assert_equal({ 'model' => 'mock/test', 'reasoning' => 'default' }, current_values(new_session.config_options))
+    end
+
     it 'gives the session a host that relays its questions' do
       new_session
       wait_for { @updates.any? }
@@ -510,6 +535,28 @@ describe Riffer::Rig::ACP do
       _response, updates = prompt(session.session_id, '/reload')
 
       assert_empty sent_commands(updates)
+    end
+
+    it 'sends the config options a slash command changes' do
+      session = ready_session
+      _response, updates = prompt(session.session_id, '/reasoning high')
+
+      assert_equal [{ 'model' => 'mock/test', 'reasoning' => 'high' }], sent_options(updates)
+    end
+
+    it 'sends the config options a /reload changes' do
+      session = ready_session
+      write_home_settings(reasoning: 'low')
+      _response, updates = prompt(session.session_id, '/reload')
+
+      assert_equal [{ 'model' => 'mock/test', 'reasoning' => 'low' }], sent_options(updates)
+    end
+
+    it 'sends no config options after a prompt that leaves them unchanged' do
+      session = ready_session
+      _response, updates = prompt(session.session_id, '/cost')
+
+      assert_empty sent_options(updates)
     end
 
     it 'answers a prompt on a busy session with an invalid request error' do
@@ -712,12 +759,75 @@ describe Riffer::Rig::ACP do
       assert_equal [session.session_id], @permissions.map(&:session_id)
     end
 
+    it 'returns the config options with the values the session was saved with' do
+      session = save_session('first prompt')
+      set_option(session.session_id, 'model', 'mock/other')
+      response, = load(session.session_id)
+
+      assert_equal({ 'model' => 'mock/other', 'reasoning' => 'default' }, current_values(response.config_options))
+    end
+
     it 'answers a failed load with its message' do
       error = invalid_env_connection.load_session(
         ACP::Types::LoadSessionRequest.new(cwd: @cwd, mcp_servers: [], session_id: 'any')
       )
 
       assert_equal 'RIFFER_MODEL: rejected', error.message
+    end
+  end
+
+  describe '#change_session_config_option' do
+    it 'answers an unknown session with resource not found' do
+      assert_equal ACP::RequestError::RESOURCE_NOT_FOUND, set_option('missing', 'model', 'mock/other').code
+    end
+
+    it 'answers a refused change with an invalid params error saying why' do
+      error = set_option(new_session.session_id, 'mode', 'code')
+
+      assert_equal [ACP::RequestError::INVALID_PARAMS, 'Unknown config option: mode'], [error.code, error.message]
+    end
+
+    it 'answers with every config option' do
+      response = set_option(new_session.session_id, 'model', 'mock/other')
+
+      assert_equal({ 'model' => 'mock/other', 'reasoning' => 'default' }, current_values(response.config_options))
+    end
+
+    it 'runs the next prompt on the new model' do
+      session = new_session
+      set_option(session.session_id, 'model', 'mock/other')
+      reply('Hi.')
+      prompt(session.session_id, 'hello')
+
+      assert_equal 'other', @built_runtimes.last.agent.provider.calls.last[:model]
+    end
+
+    it 'keeps the running turn on its model' do
+      session = new_session
+      reply('Slow hello.')
+      started, gate = hold_provider
+      turn = Thread.new { prompt(session.session_id, 'hello') }
+      started.pop
+      set_option(session.session_id, 'model', 'mock/other')
+      model = @built_runtimes.last.model
+      gate << true
+      turn.join
+
+      assert_equal 'mock/test', model
+    end
+
+    it 'does not save the model to the settings' do
+      set_option(new_session.session_id, 'model', 'mock/other')
+
+      refute_path_exists File.join(@home, '.riffer', 'settings.json')
+    end
+
+    it 'answers a failed change with its message' do
+      Riffer::Rig::Providers.register(:globex_broken) { raise Riffer::ArgumentError, 'globex is unusable' }
+      error = set_option(new_session.session_id, 'model', 'globex_broken/m')
+      Riffer::Rig::Providers.unregister(:globex_broken)
+
+      assert_equal 'globex is unusable', error.message
     end
   end
 
@@ -815,6 +925,7 @@ describe Riffer::Rig::ACP do
         Runtime
         Runtime::BusyError
         Runtime::ContextUpdate::MARKER
+        Runtime::DEFAULT_REASONING_LABEL
         Runtime::ErrorMessage
         Runtime::JobCompletion
         Runtime::JobNotification::MARKER
