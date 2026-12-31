@@ -1,19 +1,17 @@
 # Generated from lib/riffer/rig/acp/config_options.rb with RBS::Inline
 
 class Riffer::Rig::ACP::ConfigOptions
-  MODEL: String
-
-  REASONING: String
-
   @lock: Thread::Mutex
 
   @announced: Array[Hash[String, untyped]]
 
   @turns: Integer
 
-  @queued: Hash[String, String]
+  @queued: Hash[String, [ Riffer::Rig::ACP::ConfigOptions::_Option, String ]]
 
-  @starting_model: String
+  @reasoning: Riffer::Rig::ACP::ConfigOptions::Reasoning
+
+  @model: Riffer::Rig::ACP::ConfigOptions::Model
 
   @runtime: Riffer::Rig::Runtime
 
@@ -38,32 +36,17 @@ class Riffer::Rig::ACP::ConfigOptions
 
   private
 
-  # @rbs id: String
-  # @rbs value: String
-  # @rbs return: String?
-  def refusal_of: (String id, String value) -> String?
+  # @rbs return: Array[Riffer::Rig::ACP::ConfigOptions::_Option]
+  def options: () -> Array[Riffer::Rig::ACP::ConfigOptions::_Option]
+
+  # @rbs option: Riffer::Rig::ACP::ConfigOptions::_Option
+  # @rbs return: String
+  def current: (Riffer::Rig::ACP::ConfigOptions::_Option option) -> String
 
   # @rbs return: void
   def apply_queued: () -> void
 
-  # @rbs id: String
-  # @rbs return: String
-  def active_value: (String id) -> String
-
-  # @rbs return: Array[::ACP::Types::SessionConfigOption]
-  def current_options: () -> Array[::ACP::Types::SessionConfigOption]
-
-  # @rbs return: String
-  def active_level: () -> String
-
-  # @rbs return: Array[String]
-  def levels: () -> Array[String]
-
-  # @rbs id: String
-  # @rbs name: String
-  # @rbs category: String
-  # @rbs current: String
-  # @rbs values: Array[String]
+  # @rbs option: Riffer::Rig::ACP::ConfigOptions::_Option
   # @rbs return: ::ACP::Types::SessionConfigOption
-  def select: (String id, String name, String category, String current, Array[String] values) -> ::ACP::Types::SessionConfigOption
+  def select: (Riffer::Rig::ACP::ConfigOptions::_Option option) -> ::ACP::Types::SessionConfigOption
 end

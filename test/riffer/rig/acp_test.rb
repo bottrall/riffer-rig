@@ -407,7 +407,10 @@ describe Riffer::Rig::ACP do
     end
 
     it 'returns the config options with their current values' do
-      assert_equal({ 'model' => 'mock/test', 'reasoning' => 'default' }, current_values(new_session.config_options))
+      assert_equal(
+        { 'model' => 'mock/test', 'reasoning' => 'default', 'web_search' => 'off' },
+        current_values(new_session.config_options)
+      )
     end
 
     it 'gives the session a host that relays its questions' do
@@ -541,7 +544,7 @@ describe Riffer::Rig::ACP do
       session = ready_session
       _response, updates = prompt(session.session_id, '/reasoning high')
 
-      assert_equal [{ 'model' => 'mock/test', 'reasoning' => 'high' }], sent_options(updates)
+      assert_equal [{ 'model' => 'mock/test', 'reasoning' => 'high', 'web_search' => 'off' }], sent_options(updates)
     end
 
     it 'sends the config options a /reload changes' do
@@ -549,7 +552,7 @@ describe Riffer::Rig::ACP do
       write_home_settings(reasoning: 'low')
       _response, updates = prompt(session.session_id, '/reload')
 
-      assert_equal [{ 'model' => 'mock/test', 'reasoning' => 'low' }], sent_options(updates)
+      assert_equal [{ 'model' => 'mock/test', 'reasoning' => 'low', 'web_search' => 'off' }], sent_options(updates)
     end
 
     it 'sends no config options after a prompt that leaves them unchanged' do
@@ -764,7 +767,10 @@ describe Riffer::Rig::ACP do
       set_option(session.session_id, 'model', 'mock/other')
       response, = load(session.session_id)
 
-      assert_equal({ 'model' => 'mock/other', 'reasoning' => 'default' }, current_values(response.config_options))
+      assert_equal(
+        { 'model' => 'mock/other', 'reasoning' => 'default', 'web_search' => 'off' },
+        current_values(response.config_options)
+      )
     end
 
     it 'answers a failed load with its message' do
@@ -790,7 +796,10 @@ describe Riffer::Rig::ACP do
     it 'answers with every config option' do
       response = set_option(new_session.session_id, 'model', 'mock/other')
 
-      assert_equal({ 'model' => 'mock/other', 'reasoning' => 'default' }, current_values(response.config_options))
+      assert_equal(
+        { 'model' => 'mock/other', 'reasoning' => 'default', 'web_search' => 'off' },
+        current_values(response.config_options)
+      )
     end
 
     it 'runs the next prompt on the new model' do

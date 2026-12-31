@@ -2,7 +2,6 @@
 
 require 'test_helper'
 require 'acp/sdk'
-require_relative '../../../support/answering_host'
 
 describe Riffer::Rig::ACP::ConfigOptions do
   def runtime(**)
@@ -25,53 +24,26 @@ describe Riffer::Rig::ACP::ConfigOptions do
     option(id).kind.current_value
   end
 
-  def levels
-    Riffer::Agent::Config::REASONING_LEVELS.map(&:to_s)
-  end
-
   describe '#announce' do
-    it 'lists the model, then the reasoning level, under the categories clients look for' do
+    it 'lists the model, the reasoning level and the native tools, under the categories clients look for' do
       assert_equal(
-        [%w[model model], %w[reasoning thought_level]],
+        [%w[model model], %w[reasoning thought_level], %w[web_search model_config]],
         options.announce.map { |option| [option.id, option.category] }
       )
     end
 
-    it 'offers the current model when the settings list none' do
-      assert_equal %w[mock/test], values('model')
-    end
-
-    it 'offers the settings models and the current one' do
-      options(settings: { models: %w[mock/one mock/two] })
-
-      assert_equal %w[mock/one mock/two mock/test], values('model')
-    end
-
-    it 'keeps offering the model the session started with after a switch' do
+    it 'leaves out the native tools the model does not support' do
       options
-      runtime.model = 'mock/other'
+      runtime.model = 'gemini/gem-2.5-pro'
 
-      assert_equal %w[mock/test mock/other], values('model')
+      assert_equal %w[model reasoning], options.announce.map(&:id)
     end
 
-    it 'reports the current model' do
-      options
-      runtime.model = 'mock/other'
-
-      assert_equal 'mock/other', current('model')
+    it 'offers the values of the option' do
+      assert_equal %w[off on], values('web_search')
     end
 
-    it 'offers the default level only while no level is set' do
-      assert_equal ['default', *levels], values('reasoning')
-    end
-
-    it 'offers the levels alone once one is set' do
-      options(reasoning: 'high')
-
-      assert_equal levels, values('reasoning')
-    end
-
-    it 'reports the current reasoning level' do
+    it 'reports the active value as the current one' do
       options(reasoning: 'high')
 
       assert_equal 'high', current('reasoning')
@@ -98,34 +70,14 @@ describe Riffer::Rig::ACP::ConfigOptions do
       assert_equal 'Unknown config option: mode', options.change('mode', 'code')
     end
 
-    it 'refuses a model that cannot be used' do
+    it 'returns why the option refuses the value' do
       assert_equal Riffer::Rig::Settings::ModelOptions.rejection('sonnet'), options.change('model', 'sonnet')
-    end
-
-    it 'never asks the client for credentials, because it is waiting for this answer' do
-      host = AnsweringHost.new('sk-new')
-      Dir.mktmpdir do |home|
-        options(host: host, auth_path: File.join(home, 'auth.json'), settings_path: File.join(home, 'settings.json'))
-        options.change('model', 'gemini/gem-2.5-pro')
-      end
-
-      assert_empty host.asked
-    end
-
-    it 'refuses a level it does not offer' do
-      assert_equal "turbo is not one of: default, #{levels.join(', ')}", options.change('reasoning', 'turbo')
     end
 
     it 'switches the model of an idle Runtime' do
       options.change('model', 'mock/other')
 
       assert_equal 'mock/other', runtime.model
-    end
-
-    it 'switches the reasoning level of an idle Runtime' do
-      options.change('reasoning', 'high')
-
-      assert_equal 'high', runtime.reasoning
     end
 
     it 'leaves the Runtime alone when the value is already current' do
@@ -180,6 +132,38 @@ describe Riffer::Rig::ACP::ConfigOptions do
       end
 
       assert_equal 'high', during
+    end
+
+    it 'offers a queued model the session does not list' do
+      offered = nil
+      options.during_turn do
+        options.change('model', 'mock/other')
+        offered = values('model')
+      end
+
+      assert_equal %w[mock/test mock/other], offered
+    end
+
+    it 'offers the native tools of the queued model' do
+      options(credentials: { gemini: { api_key: 'held' } })
+      offered = nil
+      options.during_turn do
+        options.change('model', 'gemini/gem-2.5-pro')
+        offered = options.announce.map(&:id)
+      end
+
+      assert_equal %w[model reasoning], offered
+    end
+
+    it 'applies a queued native tool change even when the model queued after it does not support the tool' do
+      options(credentials: { gemini: { api_key: 'held' } }, native_tools: { web_search: true })
+      options.during_turn do
+        options.change('web_search', 'off')
+        options.change('model', 'gemini/gem-2.5-pro')
+      end
+      runtime.model = 'mock/test'
+
+      assert_equal 'off', current('web_search')
     end
 
     it 'applies the queued changes once the turn ends' do

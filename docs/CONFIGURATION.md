@@ -21,7 +21,7 @@ The highest source that is set wins.
 [^2]: Headless and ACP never ask: a missing model is a configuration error.
 [^3]: Each field resolves on its own. A field with several variables tries them in the order [Providers](PROVIDERS.md) lists them, and a blank value counts as unset. A secret is asked for without echo. A required secret that resolves nowhere is neither asked for nor reported missing while the provider's [SDK credential chain](CUSTOM_PROVIDERS.md#the-setup) is configured: the SDK authenticates instead. A secret that does resolve wins over the chain.
 
-Inside a session, `/model`, `/reasoning` and an [ACP client's pickers](ACP.md#model-and-reasoning-level) override all of these until the session ends ([below](#model)). A flag beats a resumed session's switch for that run only: resuming again without it restores the switch. [Providers](PROVIDERS.md) lists each provider's fields and variables.
+Inside a session, `/model`, `/reasoning` and an [ACP client's pickers](ACP.md#session-options) override all of these until the session ends ([below](#model)). A flag beats a resumed session's switch for that run only: resuming again without it restores the switch. [Providers](PROVIDERS.md) lists each provider's fields and variables.
 
 ## Scopes and merging
 
@@ -73,7 +73,7 @@ A name without a known provider prefix is rejected with the list of providers; r
 { "model": "anthropic/claude-sonnet-4-6", "models": ["anthropic/claude-opus-4-6", "openai/gpt-5"] }
 ```
 
-The models an [ACP client's picker](ACP.md#model-and-reasoning-level) offers besides `model`, each as `"provider/name"`. The list limits nothing: `/model` still takes any model.
+The models an [ACP client's picker](ACP.md#session-options) offers besides `model`, each as `"provider/name"`. The list limits nothing: `/model` still takes any model.
 
 ## `reasoning`
 

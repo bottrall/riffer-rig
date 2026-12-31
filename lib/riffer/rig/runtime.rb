@@ -64,6 +64,7 @@ class Riffer::Rig::Runtime
   # @rbs @tool_allowlist: Array[String]?
   # @rbs @mcp: Riffer::Rig::Runtime::McpRegistrar
   # @rbs @model_options: Hash[Symbol, untyped]
+  # @rbs @configured_native_tools: Hash[Symbol, untyped]
   # @rbs @native_tools: Hash[Symbol, untyped]
   # @rbs @max_tokens: Integer?
   # @rbs @reload_check: (^(::Riffer::Rig::Runtime) -> void)?
@@ -151,9 +152,10 @@ class Riffer::Rig::Runtime
     @reasoning_observers = []
     @reasoning = (saved && Riffer::Rig::Settings::ModelOptions.reasoning_level(saved.reasoning)) || reasoning
     @tool_allowlist = tools
-    @native_tools = native_tools
-    @max_tokens = max_tokens
     options = Riffer::Rig::Settings::ModelOptions
+    @configured_native_tools = options.enabled_native_tools(model_options.merge(native_tools))
+    @native_tools = @configured_native_tools
+    @max_tokens = max_tokens
     @model_options = options.max_tokens_options(model, max_tokens)
                             .merge(model_options, options.native_options(model, native_tools))
     @system_prompt = Riffer::Rig::Runtime::SystemPrompt.new(
@@ -297,6 +299,30 @@ class Riffer::Rig::Runtime
     @agent.config.reasoning = level
     @reasoning = level
     @reasoning_observers.each { |observer| observer.call(level) }
+  end
+
+  # @rbs model: String
+  # @rbs return: Array[Symbol]
+  def native_tools(model)
+    Riffer::Rig::Settings::ModelOptions.native_tools(model)
+  end
+
+  # @rbs tool: Symbol
+  # @rbs return: bool
+  def native_tool?(tool)
+    @native_tools.key?(tool)
+  end
+
+  # @rbs tool: Symbol
+  # @rbs enabled: bool
+  # @rbs return: void
+  def switch_native_tool(tool, enabled)
+    others = @native_tools.except(tool)
+    @native_tools = enabled ? others.merge(tool => @configured_native_tools.fetch(tool, true)) : others
+    @model_options = @model_options.except(tool).merge(
+      Riffer::Rig::Settings::ModelOptions.native_options(model, @native_tools)
+    )
+    @agent.config.model_options = @model_options
   end
 
   # @rbs provider: Symbol

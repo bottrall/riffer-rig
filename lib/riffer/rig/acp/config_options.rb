@@ -3,12 +3,10 @@
 require 'acp/sdk'
 
 class Riffer::Rig::ACP::ConfigOptions
-  MODEL = 'model' #: String
-  REASONING = 'reasoning' #: String
-
   # @rbs @runtime: Riffer::Rig::Runtime
-  # @rbs @starting_model: String
-  # @rbs @queued: Hash[String, String]
+  # @rbs @model: Riffer::Rig::ACP::ConfigOptions::Model
+  # @rbs @reasoning: Riffer::Rig::ACP::ConfigOptions::Reasoning
+  # @rbs @queued: Hash[String, [Riffer::Rig::ACP::ConfigOptions::_Option, String]]
   # @rbs @turns: Integer
   # @rbs @announced: Array[Hash[String, untyped]]
   # @rbs @lock: Thread::Mutex
@@ -17,7 +15,8 @@ class Riffer::Rig::ACP::ConfigOptions
   # @rbs return: void
   def initialize(runtime)
     @runtime = runtime
-    @starting_model = runtime.model
+    @model = Riffer::Rig::ACP::ConfigOptions::Model.new(runtime)
+    @reasoning = Riffer::Rig::ACP::ConfigOptions::Reasoning.new(runtime)
     @queued = {}
     @turns = 0
     @announced = []
@@ -27,26 +26,30 @@ class Riffer::Rig::ACP::ConfigOptions
   # @rbs return: Array[::ACP::Types::SessionConfigOption]
   def announce
     @lock.synchronize do
-      options = current_options
-      @announced = options.map(&:to_h)
-      options
+      selects = options.map { |option| select(option) }
+      @announced = selects.map(&:to_h)
+      selects
     end
   end
 
   # @rbs return: bool
   def changed?
-    @lock.synchronize { current_options.map(&:to_h) != @announced }
+    @lock.synchronize { options.map { |option| select(option).to_h } != @announced }
   end
 
   # @rbs id: String
   # @rbs value: String
   # @rbs return: String?
   def change(id, value)
-    refusal = refusal_of(id, value)
+    option = @lock.synchronize { options.find { |offered| offered.id == id } }
+    return "Unknown config option: #{id}" unless option
+
+    refusal = option.refusal(value)
     return refusal if refusal
 
     @lock.synchronize do
-      @queued = value == active_value(id) ? @queued.except(id) : @queued.merge(id => value)
+      queued = [option, value] #: [Riffer::Rig::ACP::ConfigOptions::_Option, String]
+      @queued = value == option.active ? @queued.except(id) : @queued.merge(id => queued)
       apply_queued
     end
     nil
@@ -71,75 +74,43 @@ class Riffer::Rig::ACP::ConfigOptions
 
   private
 
-  # @rbs id: String
-  # @rbs value: String
-  # @rbs return: String?
-  def refusal_of(id, value)
-    case id
-    when MODEL then @runtime.prepare_model(value, host: Riffer::Rig::Hosts::Null.new)
-    when REASONING then "#{value} is not one of: #{levels.join(', ')}" unless levels.include?(value)
-    else "Unknown config option: #{id}"
+  # @rbs return: Array[Riffer::Rig::ACP::ConfigOptions::_Option]
+  def options
+    tools = @runtime.native_tools(current(@model)).map do |tool|
+      Riffer::Rig::ACP::ConfigOptions::NativeTool.new(@runtime, tool)
     end
+    [@model, @reasoning, *tools]
+  end
+
+  # @rbs option: Riffer::Rig::ACP::ConfigOptions::_Option
+  # @rbs return: String
+  def current(option)
+    _option, value = @queued.fetch(option.id) { [option, option.active] }
+    value
   end
 
   # @rbs return: void
   def apply_queued
     return if @turns.positive? || @runtime.busy?
 
-    model = @queued[MODEL]
-    level = @queued[REASONING]
+    changes = @queued.values
     @queued = {}
-    @runtime.model = model if model
-    @runtime.reasoning = level if level
+    changes.each { |option, value| option.apply(value) }
   end
 
-  # @rbs id: String
-  # @rbs return: String
-  def active_value(id)
-    id == MODEL ? @runtime.model : active_level
-  end
-
-  # @rbs return: Array[::ACP::Types::SessionConfigOption]
-  def current_options
-    model = @queued.fetch(MODEL) { @runtime.model }
-    level = @queued.fetch(REASONING) { active_level }
-    [
-      select(
-        MODEL,
-        'Model',
-        ::ACP::Types::SessionConfigOptionCategory::MODEL,
-        model,
-        @runtime.models | [@starting_model, model]
-      ),
-      select(REASONING, 'Reasoning', ::ACP::Types::SessionConfigOptionCategory::THOUGHT_LEVEL, level, levels)
-    ]
-  end
-
-  # @rbs return: String
-  def active_level
-    @runtime.reasoning || Riffer::Rig::Runtime::DEFAULT_REASONING_LABEL
-  end
-
-  # @rbs return: Array[String]
-  def levels
-    accepted = Riffer::Agent::Config::REASONING_LEVELS.map(&:to_s)
-    accepted.include?(active_level) ? accepted : [active_level, *accepted]
-  end
-
-  # @rbs id: String
-  # @rbs name: String
-  # @rbs category: String
-  # @rbs current: String
-  # @rbs values: Array[String]
+  # @rbs option: Riffer::Rig::ACP::ConfigOptions::_Option
   # @rbs return: ::ACP::Types::SessionConfigOption
-  def select(id, name, category, current, values)
+  def select(option)
+    value = current(option)
     ::ACP::Types::SessionConfigOption.new(
-      id: id,
-      name: name,
-      category: category,
+      id: option.id,
+      name: option.name,
+      category: option.category,
       kind: ::ACP::Types::SessionConfigOption::Kind::Select.new(
-        current_value: current,
-        options: values.map { |value| ::ACP::Types::SessionConfigSelectOption.new(value: value, name: value) }
+        current_value: value,
+        options: (option.values | [value]).map do |offered|
+          ::ACP::Types::SessionConfigSelectOption.new(value: offered, name: offered)
+        end
       )
     )
   end

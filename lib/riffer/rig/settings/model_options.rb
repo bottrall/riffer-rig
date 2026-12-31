@@ -84,14 +84,22 @@ module Riffer::Rig::Settings::ModelOptions
   end
 
   # @rbs model: String
+  # @rbs return: Array[Symbol]
+  def native_tools(model)
+    provider = provider_for(model)&.to_sym
+    NATIVE_TOOLS_BY_PROVIDER.filter_map { |tool, providers| tool if provider && providers.key?(provider) }
+  end
+
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
+  def enabled_native_tools(options)
+    options.slice(*NATIVE_TOOLS_BY_PROVIDER.keys).select { |_tool, switch| switch }
+  end
+
+  # @rbs model: String
   # @rbs switches: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def native_options(model, switches)
-    provider = provider_for(model)&.to_sym
-    switches.filter_map do |tool, switch|
-      next unless provider && NATIVE_TOOLS_BY_PROVIDER[tool]&.key?(provider)
-
-      [tool, switch]
-    end.to_h
+    switches.slice(*native_tools(model))
   end
 end

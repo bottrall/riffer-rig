@@ -1,0 +1,30 @@
+# Generated from lib/riffer/rig/acp/config_options/reasoning.rb with RBS::Inline
+
+class Riffer::Rig::ACP::ConfigOptions::Reasoning
+  include Riffer::Rig::ACP::ConfigOptions::Listed
+
+  @runtime: Riffer::Rig::Runtime
+
+  # @rbs runtime: Riffer::Rig::Runtime
+  # @rbs return: void
+  def initialize: (Riffer::Rig::Runtime runtime) -> void
+
+  # @rbs return: String
+  def id: () -> String
+
+  # @rbs return: String
+  def name: () -> String
+
+  # @rbs return: String
+  def category: () -> String
+
+  # @rbs return: String
+  def active: () -> String
+
+  # @rbs return: Array[String]
+  def values: () -> Array[String]
+
+  # @rbs value: String
+  # @rbs return: void
+  def apply: (String value) -> void
+end

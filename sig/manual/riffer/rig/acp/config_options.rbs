@@ -1,0 +1,17 @@
+class Riffer::Rig::ACP::ConfigOptions
+  interface _Option
+    def id: () -> String
+
+    def name: () -> String
+
+    def category: () -> String
+
+    def active: () -> String
+
+    def values: () -> Array[String]
+
+    def refusal: (String value) -> String?
+
+    def apply: (String value) -> void
+  end
+end

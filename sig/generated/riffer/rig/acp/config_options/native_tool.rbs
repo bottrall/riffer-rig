@@ -1,0 +1,37 @@
+# Generated from lib/riffer/rig/acp/config_options/native_tool.rb with RBS::Inline
+
+class Riffer::Rig::ACP::ConfigOptions::NativeTool
+  include Riffer::Rig::ACP::ConfigOptions::Listed
+
+  ON: String
+
+  OFF: String
+
+  @runtime: Riffer::Rig::Runtime
+
+  @tool: Symbol
+
+  # @rbs runtime: Riffer::Rig::Runtime
+  # @rbs tool: Symbol
+  # @rbs return: void
+  def initialize: (Riffer::Rig::Runtime runtime, Symbol tool) -> void
+
+  # @rbs return: String
+  def id: () -> String
+
+  # @rbs return: String
+  def name: () -> String
+
+  # @rbs return: String
+  def category: () -> String
+
+  # @rbs return: String
+  def active: () -> String
+
+  # @rbs return: Array[String]
+  def values: () -> Array[String]
+
+  # @rbs value: String
+  # @rbs return: void
+  def apply: (String value) -> void
+end

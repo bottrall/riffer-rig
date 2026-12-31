@@ -49,8 +49,6 @@ class Riffer::Rig::Runtime
 
   DEFAULT_MAX_STEPS: Integer?
 
-  @host: Riffer::Rig::Hosts::Mirror
-
   @id: String
 
   @concurrency: Riffer::Rig::Runtime::Concurrency
@@ -66,6 +64,10 @@ class Riffer::Rig::Runtime
   @message_observers: Array[^(Riffer::Messages::Base) -> void]
 
   @model_observers: Array[^(String) -> void]
+
+  @settings_path: String
+
+  @host: Riffer::Rig::Hosts::Mirror
 
   @cwd: String
 
@@ -83,8 +85,6 @@ class Riffer::Rig::Runtime
 
   @agent: Riffer::Agent
 
-  @settings_path: String
-
   @auth_path: String
 
   @env: Riffer::Rig::Env
@@ -98,6 +98,8 @@ class Riffer::Rig::Runtime
   @max_tokens: Integer?
 
   @native_tools: Hash[Symbol, untyped]
+
+  @configured_native_tools: Hash[Symbol, untyped]
 
   @model_options: Hash[Symbol, untyped]
 
@@ -212,6 +214,19 @@ class Riffer::Rig::Runtime
   # @rbs level: String
   # @rbs return: void
   def reasoning=: (String level) -> void
+
+  # @rbs model: String
+  # @rbs return: Array[Symbol]
+  def native_tools: (String model) -> Array[Symbol]
+
+  # @rbs tool: Symbol
+  # @rbs return: bool
+  def native_tool?: (Symbol tool) -> bool
+
+  # @rbs tool: Symbol
+  # @rbs enabled: bool
+  # @rbs return: void
+  def switch_native_tool: (Symbol tool, bool enabled) -> void
 
   # @rbs provider: Symbol
   # @rbs values: Hash[Symbol, String]
