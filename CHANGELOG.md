@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.1](https://github.com/bottrall/riffer-rig/compare/v0.25.0...v0.25.1) (2027-01-01)
+
+
+### Documentation
+
+* add search to the landing page and link llms.txt ([#736](https://github.com/bottrall/riffer-rig/issues/736)) ([6aefdd2](https://github.com/bottrall/riffer-rig/commit/6aefdd2fbc7c369e38192fcbf0cb5876cd8e168c))
+
 ## [0.25.0](https://github.com/bottrall/riffer-rig/compare/v0.24.0...v0.25.0) (2026-12-31)
 
 
