@@ -49,7 +49,7 @@ This builds the same agent the terminal does, from the same settings, credential
 
 ## Documentation
 
-The guides are at **<https://riffer.bottrall.dev>**, and their sources are in [`docs/`](docs/). Good places to start:
+The guides are at **<https://riffer.bottrall.dev>**, and their sources are in [`docs/`](docs/). Agents should start at <https://riffer.bottrall.dev/llms.txt>, which links to every guide as markdown. Good places to start:
 
 - [Overview](docs/OVERVIEW.md) — what riffer-rig is and how it fits together
 - [Configuration](docs/CONFIGURATION.md) — settings and where each value comes from
