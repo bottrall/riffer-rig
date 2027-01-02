@@ -85,7 +85,7 @@ What the host does at 3:
 | ------------------------- | --------------------------------------------------------------------------------------------- |
 | [terminal](TERMINAL.md#background-jobs) | starts a turn by itself, if it is waiting for your input                        |
 | [headless](HEADLESS.md#background-jobs) | waits for running jobs before exiting, giving the model a turn for each exit    |
-| [ACP](ACP.md)             | shows the exit to the client at once; the model hears at the next prompt                      |
+| [ACP](ACP.md#background-jobs) | shows the exit at once; a waiting prompt stays open for follow-up turns, otherwise the model hears at the next prompt |
 | your app                  | decides for itself ([Embedding](EMBEDDING.md#background-jobs))                                |
 
 Cancelling a turn does not stop its jobs. `bash_kill` stops one; ending the session stops them all and deletes their output files. Once the model has been told of an exit, `bash_output` and `bash_kill` no longer know the job, and the rest of its output is in the file named in the notice.

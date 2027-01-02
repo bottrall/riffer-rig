@@ -273,7 +273,7 @@ runtime.close
 
 | Method                      | Does                                                                                      |
 | --------------------------- | ----------------------------------------------------------------------------------------- |
-| `pending_jobs?`             | true while a job runs or has exited without the model being told                         |
+| `pending_jobs?`             | true while a job runs or has exited without the model being told; false once closed      |
 | `pending_job_exit_count`    | the exits the model hasn't been told of yet                                               |
 | `await_job_exit(timeout:)`  | blocks until an exit is waiting (`true`) or the timeout passes (`false`); `close` ends it |
 | `follow_up`                 | runs a turn with no user text that tells the model of every waiting exit, streaming like `prompt` |

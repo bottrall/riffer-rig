@@ -1,0 +1,31 @@
+# Generated from lib/riffer/rig/acp/prompt_queue.rb with RBS::Inline
+
+class Riffer::Rig::ACP::PromptQueue
+  @lock: Thread::Mutex
+
+  @advanced: Thread::ConditionVariable
+
+  @line: Array[Object]
+
+  @cancels: Integer
+
+  # @rbs return: void
+  def initialize: () -> void
+
+  # @rbs &: (^() -> Symbol?) -> ::ACP::Types::PromptResponse
+  # @rbs return: ::ACP::Types::PromptResponse
+  def enter: () { (^() -> Symbol?) -> ::ACP::Types::PromptResponse } -> ::ACP::Types::PromptResponse
+
+  # @rbs return: void
+  def cancel: () -> void
+
+  private
+
+  # @rbs cancels: Integer
+  # @rbs return: Symbol?
+  def interruption: (Integer cancels) -> Symbol?
+
+  # @rbs place: Object
+  # @rbs return: void
+  def leave: (Object place) -> void
+end

@@ -2373,6 +2373,13 @@ describe Riffer::Rig::Runtime do
       @runtime.close
     end
 
+    it 'is false once closed with a job still listed' do
+      spawn_group_job(@runtime)
+      @runtime.close
+
+      refute_predicate @runtime, :pending_jobs?
+    end
+
     it 'is true while a job runs' do
       spawn_group_job(@runtime)
 

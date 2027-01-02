@@ -6,6 +6,22 @@ require_relative '../../support/confirming_host'
 require_relative '../../support/host_namespace'
 require_relative '../../support/rig_files'
 
+class SignallingJobWait
+  attr_reader :waits
+  attr_writer :after_wait
+
+  def initialize
+    @job_wait = Riffer::Rig::ACP::JobWait.new
+    @waits = Queue.new
+    @after_wait = -> {}
+  end
+
+  def call(runtime, &)
+    @waits << true
+    @job_wait.call(runtime, &).tap { @after_wait.call }
+  end
+end
+
 describe Riffer::Rig::ACP do
   include HostNamespace
   include RigFiles
@@ -20,6 +36,7 @@ describe Riffer::Rig::ACP do
 
     @served = [] #: Array[[IO, Thread, IO]]
     @env = Riffer::Rig::Env.new('MOCK_API_KEY' => 'mock-key', 'RIFFER_MODEL' => 'mock/test')
+    @job_wait = SignallingJobWait.new
     @build = lambda do |cwd, host, servers|
       @servers = servers
       runtime = Riffer::Rig::ACP.build_runtime(cwd, host, servers, env: @env, home: @home)
@@ -48,11 +65,18 @@ describe Riffer::Rig::ACP do
     @agent, @connection = serve(@env, build: @build, adopt: adopt)
   end
 
-  def serve(env, build: nil, adopt: nil)
+  def serve(env, build: nil, adopt: nil, job_wait: @job_wait)
     agent_input_r, agent_input_w = IO.pipe
     agent_output_r, agent_output_w = IO.pipe
-    agent = Riffer::Rig::ACP.for(
-      input: agent_input_r, output: agent_output_w, env: env, home: @home, cwd: @cwd, build: build, adopt: adopt
+    agent = Riffer::Rig::ACP.new(
+      input: agent_input_r,
+      output: agent_output_w,
+      env: env,
+      home: @home,
+      cwd: @cwd,
+      build: build,
+      adopt: adopt,
+      job_wait: job_wait
     )
     @served << [agent_input_w, Thread.new { agent.run }, agent_output_w]
     connection = ACP::ClientConnection.build(
@@ -173,6 +197,31 @@ describe Riffer::Rig::ACP do
     @built_runtimes.last.agent.provider.stub_response(content, tool_calls: tool_calls)
   end
 
+  def job_tool_call(command)
+    { name: 'bash', arguments: { command: command, run_in_background: true }.to_json }
+  end
+
+  def kill_first_job(runtime)
+    jobs = runtime.agent.context[:jobs] #: Riffer::Rig::Runtime::Jobs
+    jobs.kill(jobs.list.fetch(0).id)
+  end
+
+  def serve_with_max_steps(max_steps)
+    hang_up
+    build = lambda do |cwd, host, _servers|
+      options = Riffer::Rig::Loader::Options.new(max_steps: max_steps)
+      runtime = Riffer::Rig::Loader.runtime(cwd: cwd, host: host, env: @env, home: @home, options: options)
+      @built_runtimes << runtime
+      runtime
+    end
+    @agent, @connection = serve(@env, build: build)
+  end
+
+  def reply_that_starts_job
+    reply('Started.', tool_calls: [job_tool_call('sleep 30')])
+    reply('Waiting.')
+  end
+
   def hold_provider
     started = Queue.new
     gate = Queue.new
@@ -185,15 +234,16 @@ describe Riffer::Rig::ACP do
   end
 
   def busy_prompt_error
-    session = new_session
-    reply('Slow hello.')
-    started, gate = hold_provider
-    first = Thread.new { prompt(session.session_id, 'hello') }
-    started.pop
-    error = prompt_past_the_client_connection(session.session_id, 'again')
-    gate << true
-    first.join
+    session = ready_session
+    error = nil
+    @built_runtimes.last.prompt('hello') { error ||= prompt_past_the_client_connection(session.session_id, 'again') }
     error
+  end
+
+  def held_prompt(session_id, text)
+    thread = Thread.new { prompt_past_the_client_connection(session_id, text) }
+    wait_for { thread.stop? && thread.backtrace.to_a.any? { |line| line.include?('prompt_queue.rb') } }
+    thread
   end
 
   def prompt_past_the_client_connection(session_id, text)
@@ -574,11 +624,11 @@ describe Riffer::Rig::ACP do
       assert_empty sent_options(updates)
     end
 
-    it 'answers a prompt on a busy session with an invalid request error' do
+    it 'answers a prompt on a Runtime busy elsewhere with an invalid request error' do
       assert_equal ACP::RequestError::INVALID_REQUEST, busy_prompt_error.code
     end
 
-    it 'tells the client to wait for or cancel the running prompt on a busy session' do
+    it 'tells the client to wait for or cancel the prompt running on a busy Runtime' do
       assert_includes busy_prompt_error.message, 'wait for it to finish or cancel it'
     end
 
@@ -606,6 +656,240 @@ describe Riffer::Rig::ACP do
       response, = prompt(session.session_id, 'hello again')
 
       assert_equal 'end_turn', response.stop_reason
+    end
+
+    describe 'with background jobs' do
+      it 'answers a held prompt cancelled without running it when the client cancels' do
+        session = ready_session
+        runtime = @built_runtimes.last
+        started, gate = hold_provider
+        first = Thread.new { prompt_past_the_client_connection(session.session_id, 'one') }
+        started.pop
+        second = held_prompt(session.session_id, 'two')
+        @agent.cancel(ACP::Types::CancelNotification.new(session_id: session.session_id))
+        gate << true
+        stops = [first, second].map { |thread| thread.join(5)&.value&.stop_reason }
+
+        assert_equal [%w[cancelled cancelled], ['one']], [stops, prompts_seen_by(runtime)]
+      ensure
+        [first, second].compact.each(&:kill).each(&:join)
+      end
+
+      it 'answers a held prompt cancelled without running it after a disconnect' do
+        session = ready_session
+        runtime = @built_runtimes.last
+        started, gate = hold_provider
+        first = Thread.new { prompt_past_the_client_connection(session.session_id, 'one') }
+        started.pop
+        second = held_prompt(session.session_id, 'two')
+        hang_up
+        gate << true
+        stops = [first, second].map { |thread| thread.join(5)&.value&.stop_reason }
+
+        assert_equal [%w[end_turn cancelled], ['one']], [stops, prompts_seen_by(runtime)]
+      ensure
+        [first, second].compact.each(&:kill).each(&:join)
+        runtime&.close
+      end
+
+      it 'does not wait after a turn that did not complete' do
+        serve_with_max_steps(1)
+        session = ready_session
+        runtime = @built_runtimes.last
+        reply('Started.', tool_calls: [job_tool_call('sleep 30')])
+
+        response, = prompt(session.session_id, 'start it')
+
+        assert_equal ['max_turn_requests', true], [response.stop_reason, @job_wait.waits.empty?]
+      ensure
+        runtime&.close
+      end
+
+      it 'does not wait after a turn with no job pending' do
+        session = ready_session
+
+        prompt(session.session_id, 'hello')
+
+        assert_empty @job_wait.waits
+      end
+
+      it 'returns with a warning when the idle timeout passes' do
+        hang_up
+        @agent, @connection = serve(@env, build: @build, job_wait: Riffer::Rig::ACP::JobWait.new(timeout: 0.01))
+        session = ready_session
+        runtime = @built_runtimes.last
+        reply_that_starts_job
+
+        response, updates = prompt(session.session_id, 'start it')
+
+        warning = 'no background job exited in 0.01s; returning with background jobs still pending'
+
+        assert_equal(
+          ['end_turn', true, 2, 1],
+          [response.stop_reason, texts_of(updates).join.include?(warning), runtime.agent.provider.calls.size,
+           runtime.running_job_count]
+        )
+      ensure
+        runtime&.close
+      end
+
+      it 'ends cancelled when the client cancels while waiting' do
+        session = ready_session
+        runtime = @built_runtimes.last
+        reply_that_starts_job
+        turn = Thread.new { prompt(session.session_id, 'start it') }
+        waited = @job_wait.waits.pop(timeout: 5)
+
+        @connection.cancel_session(ACP::Types::CancelNotification.new(session_id: session.session_id))
+
+        response, = turn.join(5)&.value
+
+        assert_equal(
+          [true, 'cancelled', 2, 1],
+          [!waited.nil?, response&.stop_reason, runtime.agent.provider.calls.size, runtime.running_job_count]
+        )
+      ensure
+        turn&.kill
+        turn&.join
+        runtime&.close
+      end
+
+      it 'leaves a pending exit for a session adopted after disconnect' do
+        session = ready_session
+        runtime = @built_runtimes.last
+        reply_that_starts_job
+        first = Thread.new { prompt_past_the_client_connection(session.session_id, 'start it') }
+        waited = @job_wait.waits.pop(timeout: 5)
+
+        hang_up
+        first_stop = first.join(5)&.value&.stop_reason
+        reconnect(adopt: ->(_id) { runtime })
+        load(session.session_id)
+        reply('Reconnected.')
+        kill_first_job(runtime)
+        exited = runtime.await_job_exit(timeout: 5)
+
+        response, = prompt(session.session_id, 'again')
+
+        assert_equal(
+          [true, 'end_turn', true, 'end_turn', 3, false],
+          [!waited.nil?, first_stop, exited, response.stop_reason, runtime.agent.provider.calls.size,
+           runtime.pending_jobs?]
+        )
+      ensure
+        first&.kill
+        first&.join
+        runtime&.close
+      end
+
+      it 'ends cancelled when the client cancels as a job exits' do
+        session = ready_session
+        runtime = @built_runtimes.last
+        reply_that_starts_job
+        cancel = ACP::Types::CancelNotification.new(session_id: session.session_id)
+        @job_wait.after_wait = -> { @agent.cancel(cancel) }
+        turn = Thread.new { prompt(session.session_id, 'start it') }
+        waited = @job_wait.waits.pop(timeout: 5)
+        kill_first_job(runtime)
+        response, = turn.join(5)&.value
+
+        assert_equal [true, 'cancelled'], [!waited.nil?, response&.stop_reason]
+      ensure
+        turn&.kill
+        turn&.join
+        runtime&.close
+      end
+
+      it 'hands the session to a second prompt while the first waits for a job' do
+        session = ready_session
+        runtime = @built_runtimes.last
+        reply_that_starts_job
+        reply('Second answered.')
+        first = Thread.new { prompt_past_the_client_connection(session.session_id, 'start it') }
+        waited = @job_wait.waits.pop(timeout: 5)
+        second = Thread.new { prompt_past_the_client_connection(session.session_id, 'and now?') }
+        first_stop = first.join(5)&.value&.stop_reason
+        second_waited = @job_wait.waits.pop(timeout: 5)
+        running = runtime.running_job_count
+        kill_first_job(runtime)
+        second_stop = second.join(5)&.value&.stop_reason
+
+        assert_equal(
+          [true, 'end_turn', true, 1, 'end_turn', ['start it', 'and now?']],
+          [!waited.nil?, first_stop, !second_waited.nil?, running, second_stop, prompts_seen_by(runtime).first(2)]
+        )
+      ensure
+        [first, second].compact.each(&:kill).each(&:join)
+        runtime&.close
+      end
+
+      it 'holds a second prompt until the running turn ends' do
+        session = ready_session
+        runtime = @built_runtimes.last
+        started, gate = hold_provider
+        first = Thread.new { prompt_past_the_client_connection(session.session_id, 'one') }
+        started.pop
+        second = held_prompt(session.session_id, 'two')
+        early = prompts_seen_by(runtime)
+        2.times { gate << true }
+        stops = [first, second].map { |thread| thread.join(5)&.value&.stop_reason }
+
+        assert_equal [['one'], %w[end_turn end_turn], %w[one two]], [early, stops, prompts_seen_by(runtime)]
+      ensure
+        [first, second].compact.each(&:kill).each(&:join)
+      end
+
+      it 'keeps the prompt open until a job exit gets a follow-up turn' do
+        session = ready_session
+        runtime = @built_runtimes.last
+        reply_that_starts_job
+        reply('It finished.')
+        turn = Thread.new { prompt(session.session_id, 'start it') }
+        waited = @job_wait.waits.pop(timeout: 5)
+        alive = turn.alive?
+        calls_before_exit = runtime.agent.provider.calls.size
+        kill_first_job(runtime)
+        response, updates = turn.join(5)&.value
+
+        assert_equal(
+          [true, true, 2, 'end_turn', true, 3, true],
+          [!waited.nil?, alive, calls_before_exit, response&.stop_reason,
+           texts_of(updates).join.include?('It finished.'), runtime.agent.provider.calls.size,
+           prompts_seen_by(runtime).any? { |text| text.include?('<background-job') }]
+        )
+      ensure
+        turn&.kill
+        turn&.join
+        runtime&.close
+      end
+
+      it 'keeps waiting for a job started by a follow-up' do
+        session = ready_session
+        runtime = @built_runtimes.last
+        reply_that_starts_job
+        reply('Still waiting.', tool_calls: [job_tool_call('sleep 30')])
+        reply('One finished.')
+        reply('Both finished.')
+        turn = Thread.new { prompt(session.session_id, 'start it') }
+        waited = @job_wait.waits.pop(timeout: 5)
+        kill_first_job(runtime)
+        followed = @job_wait.waits.pop(timeout: 5)
+        calls_before_second = runtime.agent.provider.calls.size
+        alive = turn.alive?
+        kill_first_job(runtime)
+        response, updates = turn.join(5)&.value
+        notices = prompts_seen_by(runtime).count { |text| text.include?('<background-job') }
+
+        assert_equal(
+          [true, true, 4, true, 'end_turn', 5, 2, true],
+          [!waited.nil?, !followed.nil?, calls_before_second, alive, response&.stop_reason,
+           runtime.agent.provider.calls.size, notices, texts_of(updates).join.include?('Both finished.')]
+        )
+      ensure
+        turn&.kill
+        turn&.join
+        runtime&.close
+      end
     end
   end
 
@@ -900,6 +1184,14 @@ describe Riffer::Rig::ACP do
       assert_nil @agent.cancel(ACP::Types::CancelNotification.new(session_id: 'missing'))
     end
 
+    it 'takes the next prompt after a cancel with none running' do
+      session = new_session
+      @agent.cancel(ACP::Types::CancelNotification.new(session_id: session.session_id))
+      response, = prompt(session.session_id, 'hello')
+
+      assert_equal 'end_turn', response.stop_reason
+    end
+
     it 'ends a turn the client cancelled with cancelled' do
       assert_equal 'cancelled', cancelled_prompt(new_session.session_id).stop_reason
     end
@@ -949,6 +1241,7 @@ describe Riffer::Rig::ACP do
         Runtime::ContextUpdate::MARKER
         Runtime::DEFAULT_REASONING_LABEL
         Runtime::ErrorMessage
+        Runtime::JOB_IDLE_TIMEOUT
         Runtime::JobCompletion
         Runtime::JobNotification::MARKER
         Runtime::StopReason::INTERRUPT_CANCELLED

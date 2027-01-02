@@ -3,8 +3,6 @@
 class Riffer::Rig::Headless
   USAGE_ERROR = 2 #: Integer
 
-  JOB_IDLE_TIMEOUT = 600 #: Integer
-
   STDIN_TIMEOUT = 3 #: Integer
 
   # @rbs @input: IO
@@ -33,7 +31,7 @@ class Riffer::Rig::Headless
     error:,
     verbose: false,
     json: false,
-    job_idle_timeout: JOB_IDLE_TIMEOUT,
+    job_idle_timeout: Riffer::Rig::Runtime::JOB_IDLE_TIMEOUT,
     stdin_timeout: STDIN_TIMEOUT
   )
     host = Riffer::Rig::Headless::Host.new(error: error, json: json)
@@ -65,7 +63,7 @@ class Riffer::Rig::Headless
     host:,
     verbose: false,
     json: false,
-    job_idle_timeout: JOB_IDLE_TIMEOUT,
+    job_idle_timeout: Riffer::Rig::Runtime::JOB_IDLE_TIMEOUT,
     stdin_timeout: STDIN_TIMEOUT
   )
     @input = input

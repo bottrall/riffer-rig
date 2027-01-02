@@ -49,6 +49,8 @@ class Riffer::Rig::Runtime
 
   DEFAULT_MAX_STEPS: Integer?
 
+  JOB_IDLE_TIMEOUT: Integer
+
   @id: String
 
   @concurrency: Riffer::Rig::Runtime::Concurrency

@@ -7,31 +7,37 @@ class Riffer::Rig::ACP
 
   SESSION_EXTENSION: String
 
-  @lock: Thread::Mutex
-
-  @owned: Array[Riffer::Rig::Runtime]
-
-  @config_options: Hash[String, Riffer::Rig::ACP::ConfigOptions]
-
-  @hosts: Hash[String, Riffer::Rig::ACP::Host]
-
-  @sessions: Hash[String, Riffer::Rig::Runtime]
-
-  @client: ::ACP::AgentConnection::Client?
-
-  @adopt: (^(String) -> Riffer::Rig::Runtime?)?
-
-  @build: ^(String, Riffer::Rig::Hosts::_Host, Hash[String, Riffer::Rig::Mcp::Declaration]) -> Riffer::Rig::Runtime
-
-  @cwd: String
-
-  @home: String
-
-  @env: Riffer::Rig::Env | Riffer::Rig::Env::Invalid
+  @input: IO
 
   @output: IO
 
-  @input: IO
+  @env: Riffer::Rig::Env | Riffer::Rig::Env::Invalid
+
+  @home: String
+
+  @cwd: String
+
+  @build: ^(String, Riffer::Rig::Hosts::_Host, Hash[String, Riffer::Rig::Mcp::Declaration]) -> Riffer::Rig::Runtime
+
+  @adopt: (^(String) -> Riffer::Rig::Runtime?)?
+
+  @client: ::ACP::AgentConnection::Client?
+
+  @sessions: Hash[String, Riffer::Rig::Runtime]
+
+  @hosts: Hash[String, Riffer::Rig::ACP::Host]
+
+  @config_options: Hash[String, Riffer::Rig::ACP::ConfigOptions]
+
+  @queues: Hash[String, Riffer::Rig::ACP::PromptQueue]
+
+  @disconnected: bool
+
+  @job_wait: Riffer::Rig::ACP::JobWait
+
+  @owned: Array[Riffer::Rig::Runtime]
+
+  @lock: Thread::Mutex
 
   # @rbs input: IO
   # @rbs output: IO
@@ -62,8 +68,9 @@ class Riffer::Rig::ACP
   # @rbs cwd: String
   # @rbs build: (^(String, Riffer::Rig::Hosts::_Host, Hash[String, Riffer::Rig::Mcp::Declaration]) -> Riffer::Rig::Runtime)?
   # @rbs adopt: (^(String) -> Riffer::Rig::Runtime?)?
+  # @rbs job_wait: Riffer::Rig::ACP::JobWait
   # @rbs return: void
-  def initialize: (input: IO, output: IO, env: Riffer::Rig::Env | Riffer::Rig::Env::Invalid, home: String, cwd: String, ?build: (^(String, Riffer::Rig::Hosts::_Host, Hash[String, Riffer::Rig::Mcp::Declaration]) -> Riffer::Rig::Runtime)?, ?adopt: (^(String) -> Riffer::Rig::Runtime?)?) -> void
+  def initialize: (input: IO, output: IO, env: Riffer::Rig::Env | Riffer::Rig::Env::Invalid, home: String, cwd: String, ?build: (^(String, Riffer::Rig::Hosts::_Host, Hash[String, Riffer::Rig::Mcp::Declaration]) -> Riffer::Rig::Runtime)?, ?adopt: (^(String) -> Riffer::Rig::Runtime?)?, ?job_wait: Riffer::Rig::ACP::JobWait) -> void
 
   # @rbs &: ? (::ACP::AgentConnection) -> void
   # @rbs return: Integer
@@ -120,11 +127,49 @@ class Riffer::Rig::ACP
   # @rbs return: ::ACP::RequestError
   def internal_error: (StandardError error) -> ::ACP::RequestError
 
+  # @rbs id: String
+  # @rbs return: Riffer::Rig::ACP::PromptQueue
+  def queue: (String id) -> Riffer::Rig::ACP::PromptQueue
+
+  # @rbs stop_reason: Symbol
+  # @rbs return: ::ACP::Types::PromptResponse
+  def response: (Symbol stop_reason) -> ::ACP::Types::PromptResponse
+
+  # @rbs runtime: Riffer::Rig::Runtime
+  # @rbs request: ::ACP::Types::PromptRequest
+  # @rbs &interruption: () -> Symbol?
+  # @rbs return: ::ACP::Types::PromptResponse
+  def answer: (Riffer::Rig::Runtime runtime, ::ACP::Types::PromptRequest request) { () -> Symbol? } -> ::ACP::Types::PromptResponse
+
   # @rbs runtime: Riffer::Rig::Runtime
   # @rbs text: String
   # @rbs &: (::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void
   # @rbs return: void
   def dispatch: (Riffer::Rig::Runtime runtime, String text) { (::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void } -> void
+
+  # @rbs id: String
+  # @rbs options: Riffer::Rig::ACP::ConfigOptions
+  # @rbs &: (^(::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void) -> void
+  # @rbs return: Symbol
+  def run_turn: (String id, Riffer::Rig::ACP::ConfigOptions options) { (^(::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void) -> void } -> Symbol
+
+  # @rbs runtime: Riffer::Rig::Runtime
+  # @rbs id: String
+  # @rbs stop_reason: Symbol
+  # @rbs options: Riffer::Rig::ACP::ConfigOptions
+  # @rbs &interruption: () -> Symbol?
+  # @rbs return: Symbol
+  def follow_up_jobs: (Riffer::Rig::Runtime runtime, String id, Symbol stop_reason, Riffer::Rig::ACP::ConfigOptions options) { () -> Symbol? } -> Symbol
+
+  # @rbs runtime: Riffer::Rig::Runtime
+  # @rbs interruption: ^() -> Symbol?
+  # @rbs &: (::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void
+  # @rbs return: void
+  def cancellable_follow_up: (Riffer::Rig::Runtime runtime, ^() -> Symbol? interruption) { (::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void } -> void
+
+  # @rbs id: String
+  # @rbs return: void
+  def announce_job_timeout: (String id) -> void
 
   # @rbs id: String
   # @rbs return: Riffer::Rig::Runtime?

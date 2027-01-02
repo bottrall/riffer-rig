@@ -100,7 +100,7 @@ describe Riffer::Rig::Headless do
     end
   end
 
-  def run_build(json: false, job_idle_timeout: Riffer::Rig::Headless::JOB_IDLE_TIMEOUT, &)
+  def run_build(json: false, job_idle_timeout: Riffer::Rig::Runtime::JOB_IDLE_TIMEOUT, &)
     @status = Riffer::Rig::Headless.for(
       input: piped(''), output: @output, error: @error, json: json, job_idle_timeout: job_idle_timeout
     ).run(prompt: 'hello', &)
@@ -838,6 +838,7 @@ describe Riffer::Rig::Headless do
         Loader::ConfigurationError
         Runtime
         Runtime::ErrorMessage
+        Runtime::JOB_IDLE_TIMEOUT
         Runtime::StopReason::INTERRUPT_CANCELLED
         Runtime::StopReason::STOPPED_WITHOUT_COMPLETING
       ]
