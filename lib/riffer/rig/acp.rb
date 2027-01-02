@@ -20,7 +20,7 @@ class Riffer::Rig::ACP
   # @rbs @sessions: Hash[String, Riffer::Rig::Runtime]
   # @rbs @hosts: Hash[String, Riffer::Rig::ACP::Host]
   # @rbs @config_options: Hash[String, Riffer::Rig::ACP::ConfigOptions]
-  # @rbs @running_prompts: Hash[String, bool]
+  # @rbs @queues: Hash[String, Riffer::Rig::ACP::PromptQueue]
   # @rbs @disconnected: bool
   # @rbs @job_wait: Riffer::Rig::ACP::JobWait
   # @rbs @owned: Array[Riffer::Rig::Runtime]
@@ -85,7 +85,7 @@ class Riffer::Rig::ACP
     @sessions = {}
     @hosts = {}
     @config_options = {}
-    @running_prompts = {}
+    @queues = Hash.new { |queues, id| queues[id] = Riffer::Rig::ACP::PromptQueue.new }
     @disconnected = false
     @job_wait = job_wait
     @owned = []
@@ -135,7 +135,14 @@ class Riffer::Rig::ACP
     runtime = session(request.session_id)
     return ::ACP::RequestError.resource_not_found unless runtime
 
-    claiming(request.session_id) { answer(runtime, request) }
+    queue(request.session_id).enter do |queued|
+      interruption = -> { @lock.synchronize { @disconnected } ? :disconnected : queued.call }
+      if %i[cancelled disconnected].include?(interruption.call)
+        next response(Riffer::Rig::Runtime::StopReason::INTERRUPT_CANCELLED)
+      end
+
+      answer(runtime, request, &interruption)
+    end
   rescue Riffer::Rig::Runtime::BusyError
     ::ACP::RequestError.new(
       code: ::ACP::RequestError::INVALID_REQUEST,
@@ -197,9 +204,11 @@ class Riffer::Rig::ACP
   # @rbs notification: ::ACP::Types::CancelNotification
   # @rbs return: void
   def cancel(notification)
-    id = notification.session_id
-    @lock.synchronize { @running_prompts[id] = true if @running_prompts.key?(id) }
-    session(id)&.cancel
+    runtime = session(notification.session_id)
+    return unless runtime
+
+    queue(notification.session_id).cancel
+    runtime.cancel
   end
 
   # @rbs response: ::ACP::Types::NewSessionResponse
@@ -254,36 +263,33 @@ class Riffer::Rig::ACP
   end
 
   # @rbs id: String
-  # @rbs &: () -> ::ACP::Types::PromptResponse
-  # @rbs return: ::ACP::Types::PromptResponse
-  def claiming(id)
-    @lock.synchronize do
-      raise Riffer::Rig::Runtime::BusyError if @running_prompts.key?(id)
+  # @rbs return: Riffer::Rig::ACP::PromptQueue
+  def queue(id)
+    @lock.synchronize { @queues[id] }
+  end
 
-      @running_prompts[id] = false
-    end
-    begin
-      yield
-    ensure
-      @lock.synchronize { @running_prompts.delete(id) }
-    end
+  # @rbs stop_reason: Symbol
+  # @rbs return: ::ACP::Types::PromptResponse
+  def response(stop_reason)
+    ::ACP::Types::PromptResponse.new(stop_reason: Riffer::Rig::ACP::Mapper.stop_reason_of(stop_reason))
   end
 
   # @rbs runtime: Riffer::Rig::Runtime
   # @rbs request: ::ACP::Types::PromptRequest
+  # @rbs &interruption: () -> Symbol?
   # @rbs return: ::ACP::Types::PromptResponse
-  def answer(runtime, request)
+  def answer(runtime, request, &interruption)
     id = request.session_id
     options = @lock.synchronize { @config_options.fetch(id) }
     commands_before = available_commands(runtime).to_set(&:to_h)
     first = run_turn(id, options) do |emit|
       dispatch(runtime, Riffer::Rig::ACP::Mapper.prompt_text(request.prompt), &emit)
     end
-    stop_reason = follow_up_jobs(runtime, id, first, options)
+    stop_reason = follow_up_jobs(runtime, id, first, options, &interruption)
     reloaded = available_commands(runtime)
     client.available_commands(id, reloaded) unless reloaded.to_set(&:to_h) == commands_before
     announce_config_options(id, options) if options.changed?
-    ::ACP::Types::PromptResponse.new(stop_reason: Riffer::Rig::ACP::Mapper.stop_reason_of(stop_reason))
+    response(stop_reason)
   end
 
   # @rbs runtime: Riffer::Rig::Runtime
@@ -316,14 +322,15 @@ class Riffer::Rig::ACP
   # @rbs id: String
   # @rbs stop_reason: Symbol
   # @rbs options: Riffer::Rig::ACP::ConfigOptions
+  # @rbs &interruption: () -> Symbol?
   # @rbs return: Symbol
-  def follow_up_jobs(runtime, id, stop_reason, options)
+  def follow_up_jobs(runtime, id, stop_reason, options, &interruption)
     return stop_reason unless stop_reason == :completed && runtime.pending_jobs?
 
-    case @job_wait.call(runtime) { interruption(id) }
+    case @job_wait.call(runtime, &interruption)
     when :exited
-      followed = run_turn(id, options) { |emit| cancellable_follow_up(runtime, id, &emit) }
-      follow_up_jobs(runtime, id, followed, options)
+      followed = run_turn(id, options) { |emit| cancellable_follow_up(runtime, interruption, &emit) }
+      follow_up_jobs(runtime, id, followed, options, &interruption)
     when :cancelled then Riffer::Rig::Runtime::StopReason::INTERRUPT_CANCELLED
     when :timeout
       announce_job_timeout(id)
@@ -333,25 +340,15 @@ class Riffer::Rig::ACP
   end
 
   # @rbs runtime: Riffer::Rig::Runtime
-  # @rbs id: String
+  # @rbs interruption: ^() -> Symbol?
   # @rbs &: (::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void
   # @rbs return: void
-  def cancellable_follow_up(runtime, id)
+  def cancellable_follow_up(runtime, interruption)
     runtime.follow_up do |event|
       case event
-      when Riffer::Rig::Events::JobExit then runtime.cancel if interruption(id) == :cancelled
+      when Riffer::Rig::Events::JobExit then runtime.cancel if interruption.call == :cancelled
       end
       yield event
-    end
-  end
-
-  # @rbs id: String
-  # @rbs return: Symbol?
-  def interruption(id)
-    @lock.synchronize do
-      next :cancelled if @running_prompts.fetch(id)
-
-      :disconnected if @disconnected
     end
   end
 

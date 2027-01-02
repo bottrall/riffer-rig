@@ -29,7 +29,7 @@ class Riffer::Rig::ACP
 
   @config_options: Hash[String, Riffer::Rig::ACP::ConfigOptions]
 
-  @running_prompts: Hash[String, bool]
+  @queues: Hash[String, Riffer::Rig::ACP::PromptQueue]
 
   @disconnected: bool
 
@@ -128,14 +128,18 @@ class Riffer::Rig::ACP
   def internal_error: (StandardError error) -> ::ACP::RequestError
 
   # @rbs id: String
-  # @rbs &: () -> ::ACP::Types::PromptResponse
+  # @rbs return: Riffer::Rig::ACP::PromptQueue
+  def queue: (String id) -> Riffer::Rig::ACP::PromptQueue
+
+  # @rbs stop_reason: Symbol
   # @rbs return: ::ACP::Types::PromptResponse
-  def claiming: (String id) { () -> ::ACP::Types::PromptResponse } -> ::ACP::Types::PromptResponse
+  def response: (Symbol stop_reason) -> ::ACP::Types::PromptResponse
 
   # @rbs runtime: Riffer::Rig::Runtime
   # @rbs request: ::ACP::Types::PromptRequest
+  # @rbs &interruption: () -> Symbol?
   # @rbs return: ::ACP::Types::PromptResponse
-  def answer: (Riffer::Rig::Runtime runtime, ::ACP::Types::PromptRequest request) -> ::ACP::Types::PromptResponse
+  def answer: (Riffer::Rig::Runtime runtime, ::ACP::Types::PromptRequest request) { () -> Symbol? } -> ::ACP::Types::PromptResponse
 
   # @rbs runtime: Riffer::Rig::Runtime
   # @rbs text: String
@@ -153,18 +157,15 @@ class Riffer::Rig::ACP
   # @rbs id: String
   # @rbs stop_reason: Symbol
   # @rbs options: Riffer::Rig::ACP::ConfigOptions
+  # @rbs &interruption: () -> Symbol?
   # @rbs return: Symbol
-  def follow_up_jobs: (Riffer::Rig::Runtime runtime, String id, Symbol stop_reason, Riffer::Rig::ACP::ConfigOptions options) -> Symbol
+  def follow_up_jobs: (Riffer::Rig::Runtime runtime, String id, Symbol stop_reason, Riffer::Rig::ACP::ConfigOptions options) { () -> Symbol? } -> Symbol
 
   # @rbs runtime: Riffer::Rig::Runtime
-  # @rbs id: String
+  # @rbs interruption: ^() -> Symbol?
   # @rbs &: (::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void
   # @rbs return: void
-  def cancellable_follow_up: (Riffer::Rig::Runtime runtime, String id) { (::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void } -> void
-
-  # @rbs id: String
-  # @rbs return: Symbol?
-  def interruption: (String id) -> Symbol?
+  def cancellable_follow_up: (Riffer::Rig::Runtime runtime, ^() -> Symbol? interruption) { (::Riffer::StreamEvents::Base | Riffer::Rig::Events::_Event) -> void } -> void
 
   # @rbs id: String
   # @rbs return: void

@@ -33,6 +33,16 @@ describe Riffer::Rig::ACP::JobWait do
       assert_equal :timeout, wait(WaitingRuntime.new, ticks: [0, 10])
     end
 
+    it 'returns the interruption ahead of an exit' do
+      result = wait(WaitingRuntime.new(exits: [true]), ticks: [0, 0]) { :cancelled }
+
+      assert_equal :cancelled, result
+    end
+
+    it 'stops once no job is pending' do
+      assert_equal :drained, wait(WaitingRuntime.new(pending: false), ticks: [0, 0, 10])
+    end
+
     it 'waits in short slices' do
       runtime = WaitingRuntime.new(exits: [true])
       wait(runtime, ticks: [0, 0])
@@ -45,16 +55,6 @@ describe Riffer::Rig::ACP::JobWait do
       wait(runtime, ticks: [0, 9.95])
 
       assert_in_delta 0.05, runtime.timeouts.first
-    end
-
-    it 'returns the interruption ahead of an exit' do
-      result = wait(WaitingRuntime.new(exits: [true]), ticks: [0, 0]) { :cancelled }
-
-      assert_equal :cancelled, result
-    end
-
-    it 'stops once no job is pending' do
-      assert_equal :drained, wait(WaitingRuntime.new(pending: false), ticks: [0, 0, 10])
     end
 
     it 'waits again until a job exits' do

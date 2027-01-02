@@ -234,15 +234,16 @@ describe Riffer::Rig::ACP do
   end
 
   def busy_prompt_error
-    session = new_session
-    reply('Slow hello.')
-    started, gate = hold_provider
-    first = Thread.new { prompt(session.session_id, 'hello') }
-    started.pop
-    error = prompt_past_the_client_connection(session.session_id, 'again')
-    gate << true
-    first.join
+    session = ready_session
+    error = nil
+    @built_runtimes.last.prompt('hello') { error ||= prompt_past_the_client_connection(session.session_id, 'again') }
     error
+  end
+
+  def held_prompt(session_id, text)
+    thread = Thread.new { prompt_past_the_client_connection(session_id, text) }
+    wait_for { thread.stop? && thread.backtrace.to_a.any? { |line| line.include?('prompt_queue.rb') } }
+    thread
   end
 
   def prompt_past_the_client_connection(session_id, text)
@@ -623,11 +624,11 @@ describe Riffer::Rig::ACP do
       assert_empty sent_options(updates)
     end
 
-    it 'answers a prompt on a busy session with an invalid request error' do
+    it 'answers a prompt on a Runtime busy elsewhere with an invalid request error' do
       assert_equal ACP::RequestError::INVALID_REQUEST, busy_prompt_error.code
     end
 
-    it 'tells the client to wait for or cancel the running prompt on a busy session' do
+    it 'tells the client to wait for or cancel the prompt running on a busy Runtime' do
       assert_includes busy_prompt_error.message, 'wait for it to finish or cancel it'
     end
 
@@ -658,27 +659,36 @@ describe Riffer::Rig::ACP do
     end
 
     describe 'with background jobs' do
-      it 'refuses a second prompt while the first is waiting for a job' do
+      it 'answers a held prompt cancelled without running it when the client cancels' do
         session = ready_session
         runtime = @built_runtimes.last
-        reply_that_starts_job
-        reply('First finished.')
-        first = Thread.new { prompt_past_the_client_connection(session.session_id, 'start it') }
-        waited = @job_wait.waits.pop(timeout: 5)
-        second = Thread.new { prompt_past_the_client_connection(session.session_id, '/cost') }
-        second_code = second.join(1)&.value&.code
-        kill_first_job(runtime)
-        first_stop = first.join(5)&.value&.stop_reason
+        started, gate = hold_provider
+        first = Thread.new { prompt_past_the_client_connection(session.session_id, 'one') }
+        started.pop
+        second = held_prompt(session.session_id, 'two')
+        @agent.cancel(ACP::Types::CancelNotification.new(session_id: session.session_id))
+        gate << true
+        stops = [first, second].map { |thread| thread.join(5)&.value&.stop_reason }
 
-        assert_equal(
-          [true, ACP::RequestError::INVALID_REQUEST, 'end_turn', 3],
-          [!waited.nil?, second_code, first_stop, runtime.agent.provider.calls.size]
-        )
+        assert_equal [%w[cancelled cancelled], ['one']], [stops, prompts_seen_by(runtime)]
       ensure
-        first&.kill
-        second&.kill
-        first&.join
-        second&.join
+        [first, second].compact.each(&:kill).each(&:join)
+      end
+
+      it 'answers a held prompt cancelled without running it after a disconnect' do
+        session = ready_session
+        runtime = @built_runtimes.last
+        started, gate = hold_provider
+        first = Thread.new { prompt_past_the_client_connection(session.session_id, 'one') }
+        started.pop
+        second = held_prompt(session.session_id, 'two')
+        hang_up
+        gate << true
+        stops = [first, second].map { |thread| thread.join(5)&.value&.stop_reason }
+
+        assert_equal [%w[end_turn cancelled], ['one']], [stops, prompts_seen_by(runtime)]
+      ensure
+        [first, second].compact.each(&:kill).each(&:join)
         runtime&.close
       end
 
@@ -788,6 +798,45 @@ describe Riffer::Rig::ACP do
         turn&.kill
         turn&.join
         runtime&.close
+      end
+
+      it 'hands the session to a second prompt while the first waits for a job' do
+        session = ready_session
+        runtime = @built_runtimes.last
+        reply_that_starts_job
+        reply('Second answered.')
+        first = Thread.new { prompt_past_the_client_connection(session.session_id, 'start it') }
+        waited = @job_wait.waits.pop(timeout: 5)
+        second = Thread.new { prompt_past_the_client_connection(session.session_id, 'and now?') }
+        first_stop = first.join(5)&.value&.stop_reason
+        second_waited = @job_wait.waits.pop(timeout: 5)
+        running = runtime.running_job_count
+        kill_first_job(runtime)
+        second_stop = second.join(5)&.value&.stop_reason
+
+        assert_equal(
+          [true, 'end_turn', true, 1, 'end_turn', ['start it', 'and now?']],
+          [!waited.nil?, first_stop, !second_waited.nil?, running, second_stop, prompts_seen_by(runtime).first(2)]
+        )
+      ensure
+        [first, second].compact.each(&:kill).each(&:join)
+        runtime&.close
+      end
+
+      it 'holds a second prompt until the running turn ends' do
+        session = ready_session
+        runtime = @built_runtimes.last
+        started, gate = hold_provider
+        first = Thread.new { prompt_past_the_client_connection(session.session_id, 'one') }
+        started.pop
+        second = held_prompt(session.session_id, 'two')
+        early = prompts_seen_by(runtime)
+        2.times { gate << true }
+        stops = [first, second].map { |thread| thread.join(5)&.value&.stop_reason }
+
+        assert_equal [['one'], %w[end_turn end_turn], %w[one two]], [early, stops, prompts_seen_by(runtime)]
+      ensure
+        [first, second].compact.each(&:kill).each(&:join)
       end
 
       it 'keeps the prompt open until a job exit gets a follow-up turn' do

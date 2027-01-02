@@ -21,8 +21,8 @@ Each session loads exactly as the terminal does — settings, credentials, trust
 | ACP method                    | Support                                                                                          |
 | ----------------------------- | ------------------------------------------------------------------------------------------------ |
 | `session/new`                 | starts a session; the `sessionId` is the riffer-rig session id                                   |
-| `session/prompt`              | runs a turn, or a [command](#commands) when the text starts with `/`                             |
-| `session/cancel`              | cancels the running turn or background-job wait; it ends with `cancelled`                        |
+| `session/prompt`              | runs a turn, or a [command](#commands) when the text starts with `/`; one sent while another is unanswered is [held](#overlapping-prompts) |
+| `session/cancel`              | cancels the running turn or background-job wait, and any held prompt; each ends with `cancelled` |
 | `session/load`                | resumes a [saved session](SESSIONS.md), replaying its messages first; an unknown id is "resource not found" |
 | `session/set_config_option`   | changes the session's [model, reasoning level or web search](#session-options)                   |
 | `session/list`                | lists saved sessions for the client's `cwd` (all of them without one), titled by their first prompt, most recently updated first |
@@ -56,7 +56,7 @@ A turn that fails — a provider or network error — answers with an internal e
 
 ### Background jobs
 
-After a completed turn, or a command that started no turn, with background jobs still pending, `session/prompt` stays open to give the model follow-up turns, and the session refuses another prompt until it answers.
+After a completed turn, or a command that started no turn, with background jobs still pending, `session/prompt` stays open to give the model follow-up turns.
 
 | Wait end                | ACP does                                                                                                                        |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,6 +64,17 @@ After a completed turn, or a command that started no turn, with background jobs 
 | the client cancels      | answers `cancelled`, leaving the jobs running                                                                                     |
 | the idle timeout passes | warns and answers `end_turn` after 600 seconds, leaving the jobs and session running; later exits are handled between prompts |
 | the client disconnects  | stops waiting without a follow-up turn                                                                                            |
+
+### Overlapping prompts
+
+A `session/prompt` sent while an earlier one is unanswered is held, then runs in the order it arrived:
+
+| When it arrives                | The earlier prompt                                                       |
+| ------------------------------ | ------------------------------------------------------------------------ |
+| while a turn is running        | answers when that turn ends, without waiting for background jobs        |
+| while waiting for a job        | answers `end_turn` right away, leaving the jobs to the later prompt      |
+
+A held prompt that is cancelled, or whose client disconnects, answers `cancelled` without running.
 
 ## Session options
 
