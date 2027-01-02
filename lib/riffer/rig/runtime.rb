@@ -38,6 +38,8 @@ class Riffer::Rig::Runtime
 
   DEFAULT_MAX_STEPS = nil #: Integer?
 
+  JOB_IDLE_TIMEOUT = 600 #: Integer
+
   # @rbs @agent: Riffer::Agent
   # @rbs @cancel_flag: Riffer::Rig::Runtime::CancelFlag
   # @rbs @abort: Riffer::Rig::Runtime::Abort
@@ -407,7 +409,7 @@ class Riffer::Rig::Runtime
 
   # @rbs return: bool
   def pending_jobs?
-    @job_notices.pending?
+    !@concurrency.closed? && @job_notices.pending?
   end
 
   # @rbs timeout: Numeric?

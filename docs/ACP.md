@@ -22,7 +22,7 @@ Each session loads exactly as the terminal does — settings, credentials, trust
 | ----------------------------- | ------------------------------------------------------------------------------------------------ |
 | `session/new`                 | starts a session; the `sessionId` is the riffer-rig session id                                   |
 | `session/prompt`              | runs a turn, or a [command](#commands) when the text starts with `/`                             |
-| `session/cancel`              | cancels the running turn; it ends with `cancelled`                                               |
+| `session/cancel`              | cancels the running turn or background-job wait; it ends with `cancelled`                        |
 | `session/load`                | resumes a [saved session](SESSIONS.md), replaying its messages first; an unknown id is "resource not found" |
 | `session/set_config_option`   | changes the session's [model, reasoning level or web search](#session-options)                   |
 | `session/list`                | lists saved sessions for the client's `cwd` (all of them without one), titled by their first prompt, most recently updated first |
@@ -41,7 +41,7 @@ Prompts may contain text and resource links; a resource link is passed to the mo
 | a tool call, once its arguments are complete    | `tool_call`, in progress                                                                     |
 | that tool call finishing                        | `tool_call_update`: `completed`, or `failed` for an error (a blocked call included), with the result text |
 | a notice or warning                             | `agent_message_chunk`, as a paragraph of its own                                             |
-| a [background job](TOOLS.md#background-jobs) exiting between prompts | `agent_message_chunk`: `Background job <id> exited with status <status>: <command>`; the model hears at the next prompt |
+| a [background job](TOOLS.md#background-jobs) exiting between turns | `agent_message_chunk`: `Background job <id> exited with status <status>: <command>`; the model hears in a follow-up turn of a [waiting prompt](#background-jobs), otherwise at the next prompt |
 | the available commands                          | `available_commands_update`, after `session/new`, after a `session/load` replay, and when a reload changes them |
 | a [session option](#session-options) changing   | `config_option_update`, after a prompt whose [command](#commands) or reload changed them |
 
@@ -53,6 +53,17 @@ Prompts may contain text and resource links; a resource link is passed to the mo
 | cancelled                                              | `cancelled`          |
 
 A turn that fails — a provider or network error — answers with an internal error carrying the same message the terminal would print, and the session stays usable.
+
+### Background jobs
+
+After a completed turn, or a command that started no turn, with background jobs still pending, `session/prompt` stays open to give the model follow-up turns, and the session refuses another prompt until it answers.
+
+| Wait end                | ACP does                                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| a job exits             | runs a follow-up turn with every waiting exit and streams its reply; keeps waiting if any jobs remain                            |
+| the client cancels      | answers `cancelled`, leaving the jobs running                                                                                     |
+| the idle timeout passes | warns and answers `end_turn` after 600 seconds, leaving the jobs and session running; later exits are handled between prompts |
+| the client disconnects  | stops waiting without a follow-up turn                                                                                            |
 
 ## Session options
 

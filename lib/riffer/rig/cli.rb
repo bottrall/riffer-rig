@@ -55,7 +55,7 @@ module Riffer::Rig::CLI
       error: error,
       verbose: flags.verbose,
       json: flags.json,
-      job_idle_timeout: flags.job_idle_timeout || Riffer::Rig::Headless::JOB_IDLE_TIMEOUT
+      job_idle_timeout: flags.job_idle_timeout || Riffer::Rig::Runtime::JOB_IDLE_TIMEOUT
     )
     return headless.refuse(sessions.missing) if sessions.missing?
 

@@ -3,8 +3,6 @@
 class Riffer::Rig::Headless
   USAGE_ERROR: Integer
 
-  JOB_IDLE_TIMEOUT: Integer
-
   STDIN_TIMEOUT: Integer
 
   @break_before_text: bool
